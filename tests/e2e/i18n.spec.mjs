@@ -1,4 +1,4 @@
-import { expect, test } from './test.mjs';
+import { expect, test, openMoreShare } from './test.mjs';
 import { PUBLIC_LOCALES } from '../../src/generated/public-locales.js';
 
 import { withoutUtm } from './utm.mjs';
@@ -136,11 +136,11 @@ test('英語参加者は10問へ回答し、英語結果カード・称号・総
   await expect(resultShare.getByRole('checkbox')).toHaveCount(1);
   await expect(resultShare.locator('#result-share-include-score')).not.toBeChecked();
   await expect(resultShare.getByRole('button', { name: 'Share result', exact: true })).toBeEnabled();
-  await expect(resultShare.getByRole('button', { name: 'Copy link', exact: true })).toBeVisible();
   await expect(resultShare.getByRole('button', { name: 'Save result image', exact: true })).toBeEnabled();
   await expect(resultShare.getByRole('button', { name: 'LINE', exact: true })).toBeVisible();
-  await expect(resultShare.getByRole('button', { name: 'X', exact: true })).toBeVisible();
-  await expect(resultShare.getByRole('button', { name: 'WhatsApp', exact: true })).toBeVisible();
+  // Copy link, X and WhatsApp are folded under "More ways to share" (opened below, after the perfect-score popup closes).
+  await expect(resultShare.locator('[data-result-share-more] > summary')).toHaveText('More ways to share');
+  await expect(resultShare.locator('[data-result-share-more]')).not.toHaveAttribute('open', '');
   await expect(page.getByRole('link', { name: 'Use new questions' })).toBeVisible();
   expect(await page.evaluate(() => {
     const swap = document.querySelector('[data-action="swap-roles"]');
@@ -155,6 +155,8 @@ test('英語参加者は10問へ回答し、英語結果カード・称号・総
   await expect(page.getByRole('button', { name: 'Copy text only' })).toHaveCount(0);
   // 満点の案内がボードへのリンクに重なる前に、通常の閉じる操作で案内を消す。
   await page.getByTestId('challenge-perfect-popup').locator('.challenge-perfect-popup-close').click();
+  await openMoreShare(resultShare);
+  for (const name of ['Copy link', 'X', 'WhatsApp']) await expect(resultShare.getByRole('button', { name, exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'View the Understanding Board' }).click();
   await expect(page.getByTestId('understanding-board')).toContainText('Higher scores come first');
   await expect(page.getByTestId('understanding-board')).toContainText('10/10');
@@ -179,10 +181,13 @@ test('英語の作成完了画面も共有と保存の導線を英語で表示�
   const controls = shareScreen.locator('[data-result-share-controls]');
   await expect(controls.getByRole('button', { name: 'Challenge your friends', exact: true })).toBeVisible();
   await expect(controls.getByText('Let your friends answer the questions you created', { exact: true })).toBeVisible();
+  for (const name of ['LINE', 'Copy link']) await expect(controls.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(controls.locator('[data-result-share-more] > summary')).toHaveText('More ways to share');
+  await openMoreShare(controls);
   await expect(controls.getByRole('button', { name: 'Save invitation image', exact: true })).toBeEnabled();
-  for (const name of ['Copy link', 'X', 'LINE', 'WhatsApp']) await expect(controls.getByRole('button', { name, exact: true })).toBeVisible();
-  await expect(controls.locator('[data-result-share-row]')).toHaveCount(2);
-  await controls.locator('summary').click();
+  for (const name of ['X', 'WhatsApp']) await expect(controls.getByRole('button', { name, exact: true })).toBeVisible();
+  await expect(controls.locator('[data-result-share-row]')).toHaveCount(1);
+  await controls.locator('[data-result-share-fallback] > summary').click();
   await expect(controls.getByRole('button', { name: 'For Stories: save image + copy link', exact: true })).toBeVisible();
   expect(await controls.locator('button').allTextContents()).toHaveLength(8);
   expect((await controls.locator('button').allTextContents()).join('')).not.toMatch(/[ぁ-んァ-ン一-龯]/);

@@ -1,4 +1,4 @@
-import { expect, test } from './test.mjs';
+import { expect, test, openMoreShare } from './test.mjs';
 import { TARGET_LOCALES, LOCALE_DETAILS } from '../../src/i18n/locales.js';
 import { INVITE_SHARE_LABELS } from '../../src/platform/inviteShare.js';
 
@@ -44,6 +44,10 @@ test.describe('host invitation panel in all locales', () => {
     expect(withoutUtm(payload.url)).toBe(publicUrl);
     expect(payload.filenames).toEqual(['watachan-challenge-invitation.png']);
     expect(JSON.stringify(payload)).not.toMatch(/PRIVATE_|synthetic-management|\/manage|score|participant/i);
+    // Host top three: LINE, copy link, device share. The rest is folded under "more ways".
+    expect(await controls.locator('[data-result-share-primary] button').evaluateAll(buttons => buttons.map(b => b.dataset.resultShare))).toEqual(['line', 'copy', 'native']);
+    await expect(controls.locator('[data-result-share-more]')).not.toHaveAttribute('open', '');
+    await openMoreShare(controls);
     for (const action of ['x', 'line', 'whatsapp']) await controls.locator(`[data-result-share=${action}]`).click();
     const destinations = await page.evaluate(() => window.__SOCIAL_REQUESTS__);
     expect(destinations).toHaveLength(3);
@@ -83,7 +87,7 @@ test('host cancellation, rapid clicks, returning, copy failure and invitation PN
   await page.evaluate(() => { Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('blocked');}}});document.execCommand=()=>false; });
   await controls.locator('[data-result-share=copy]').click();await expect(controls.locator('[data-result-share-status]')).toContainText('コピーできませんでした');
   await page.evaluate(() => { Object.defineProperty(navigator,'share',{configurable:true,value:undefined}); });
-  const download = page.waitForEvent('download');await controls.locator('[data-result-share=save]').click();const file=await download;
+  await openMoreShare(controls);const download = page.waitForEvent('download');await controls.locator('[data-result-share=save]').click();const file=await download;
   expect(file.suggestedFilename()).toBe('watachan-challenge-invitation.png');
   await file.saveAs(test.info().outputPath('wata-host-invitation.png'));
   await page.locator('a.challenge-share-action.board').click();await page.goBack();await expect(page.locator('[data-result-share=native]')).toBeEnabled();

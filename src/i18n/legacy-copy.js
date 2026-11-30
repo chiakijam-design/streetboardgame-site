@@ -184,6 +184,8 @@ const UI_TEXT = new Map(Object.entries({
   'もう一度読み込む': 'Reload',
   '10問パックから選んで作る': 'Pick a 10-question pack and make a quiz',
   'ストーリー用：画像を保存＋リンクをコピー': 'For Stories: save image + copy link',
+  // 2026-11-30：共有ボタンの上位3つ以外を折りたたむ見出し
+  'ほかの方法': 'More ways to share',
   '画像を保存し、参加URLをコピーしました。ストーリーに画像を載せ、リンクスタンプにURLを貼り付けてください。': 'Image saved and link copied. Add the image to your Story and paste the link into the link sticker.',
   'Xで結果を投稿': 'Post result on X',
   '画像だけ保存': 'Save image only',
