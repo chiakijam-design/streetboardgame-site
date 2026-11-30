@@ -406,7 +406,7 @@ function creatorEditView() {
     '自分の答えを1つ選ぶと、その問題がクイズに追加されて次へ進みます。',
     `<section class="challenge-question-wrap challenge-builder" data-testid="challenge-question-editor">
       <div class="challenge-progress" aria-label="${state.questionIndex + 1}問目、全${state.cards.length}問">
-        ${Array.from({ length: state.cards.length }, (_, index) => `<span class="${index <= state.questionIndex ? 'is-active' : ''}"></span>`).join('')}
+        ${progressDots('builder')}
       </div>
       <article class="challenge-card challenge-builder-card notebook-question-card" data-testid="challenge-builder-paper-card">
         <div class="challenge-q-number notebook-card-counter">Q${state.questionIndex + 1}/${state.cards.length}</div>
@@ -770,7 +770,7 @@ function questionView(isCreator) {
       : '出題者が選んだ答えを予想してください。',
     `<section class="challenge-question-wrap challenge-answer-screen ${isCreator ? 'is-creator' : 'is-participant'}" data-testid="${isCreator ? 'creator-question' : 'participant-question'}">
       <div class="challenge-progress" aria-label="${state.questionIndex + 1}問目、全${state.cards.length}問">
-        ${Array.from({ length: state.cards.length }, (_, index) => `<span class="${index <= state.questionIndex ? 'is-active' : ''}"></span>`).join('')}
+        ${progressDots(isCreator ? 'creator' : '')}
       </div>
       ${isCreator ? '' : '<p class="challenge-answer-owner" data-testid="participant-answer-owner" data-user-copy></p>'}
       <article class="challenge-card notebook-question-card" data-testid="challenge-paper-card">
@@ -1478,6 +1478,9 @@ function bindEvents() {
   document.querySelector('[data-action="resume-create"]')?.addEventListener('click', resumeCreate);
   document.querySelector('[data-action="delete-draft"]')?.addEventListener('click', deleteCreatorDraft);
   document.querySelector('[data-action="previous-question"]')?.addEventListener('click', previousQuestion);
+  document.querySelectorAll('[data-action="jump-question"]').forEach((button) => {
+    button.addEventListener('click', () => jumpQuestion(button.dataset.kind, Number(button.dataset.index)));
+  });
   document.querySelectorAll('[data-action="answer"]').forEach((button) => {
     const questionIndex = state.questionIndex;
     button.addEventListener('click', (event) => {
@@ -1630,6 +1633,30 @@ function skipCreatorQuestion(options = {}) {
   const next = { cards, answers, editingQuestion: false, editingOriginalCard: null, error: '' };
   saveCreatorDraft({ ...state, ...next });
   setState(next);
+}
+
+// 2026-11-30：出題者は進み具合の点を押すと、答えた問題に戻れる（挑戦者は答えを送っているので戻れない・点は表示だけ）
+function progressDots(kind) {
+  return Array.from({ length: state.cards.length }, (_, index) => {
+    const cls = index <= state.questionIndex ? 'is-active' : '';
+    const canJump = kind && index !== state.questionIndex && (index < state.questionIndex || Number.isInteger(state.answers[index]));
+    return canJump
+      ? `<span class="${cls}"><button type="button" class="challenge-progress-jump" data-action="jump-question" data-kind="${kind}" data-index="${index}" aria-label="Q${index + 1}"></button></span>`
+      : `<span class="${cls}"></span>`;
+  }).join('');
+}
+
+function jumpQuestion(kind, index) {
+  if (state.loading || state.finishCount || !Number.isInteger(index) || index < 0 || index >= state.cards.length || index === state.questionIndex) return;
+  if (index > state.questionIndex && !Number.isInteger(state.answers[index])) return;
+  if (kind === 'builder') {
+    captureCreatorConsent();
+    const next = { questionIndex: index, editingQuestion: false, error: '' };
+    saveCreatorDraft({ ...state, ...next });
+    return setState(next);
+  }
+  setState({ questionIndex: index });
+  saveCurrentProgress({ questionIndex: index });
 }
 
 function previousBuilderQuestion() {
