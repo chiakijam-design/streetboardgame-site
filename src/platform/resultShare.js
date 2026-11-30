@@ -94,6 +94,10 @@ export function resultShareMarkup({ translate, escape, locale = 'ja', ready = tr
     'instagram-link': (arrow) => card('instagram-link', 'Instagram', 'リンクをコピーして投稿', 'instagram', '', arrow, `Instagram: ${translate('リンクをコピー')}`),
     instagram: (arrow) => card('instagram', 'ストーリー用：画像を保存＋リンクをコピー', copy.saveHint, 'instagram', `data-action="share-result-instagram" ${ready ? '' : 'disabled'}`, arrow),
   };
+  // 2026-11-30：参加URLの見出しは「 · 」の区切りでだけ改行する（「スト｜ーリー」のような語の途中の改行を出さない）。
+  // 区切りの「 ·」は前の語に付け、行の先頭に来ないようにする。文字は今までと同じ。
+  const summaryParts = [translate('参加URL'), ...String(translate(copy.imageSummary)).split(' · ')];
+  const fallbackSummary = summaryParts.map((part, index) => `<span class="share-summary-part">${escape(part)}${index < summaryParts.length - 1 ? ' ·' : ''}</span>`).join(' ');
   const top = [...new Set(primary)].filter((action) => cards[action]).slice(0, 3);
   const rest = RESULT_SHARE_ACTIONS.filter((action) => !top.includes(action));
   return `<div data-result-share-controls data-result-share-locale="${escape(locale)}"${showNativeHint ? ' data-native-hint-visible' : ''}>
@@ -105,7 +109,7 @@ export function resultShareMarkup({ translate, escape, locale = 'ja', ready = tr
         ${rest.map((action) => cards[action](false)).join('')}
       </div>
     </details>
-    <details data-result-share-fallback><summary>${t('参加URL')} · ${t(copy.imageSummary)}</summary>
+    <details data-result-share-fallback><summary>${fallbackSummary}</summary>
       <input type="text" readonly dir="ltr" aria-label="${t('参加URL')}" data-result-share-url>
       <p>${t('共有先によって画像やリンクが届かない場合は、リンクをコピーするか画像を保存してください。')}</p>
       <p>${t('WhatsAppでは本文とリンクを共有します。画像は別途添付してください。')}</p>
