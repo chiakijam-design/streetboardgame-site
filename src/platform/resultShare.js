@@ -69,7 +69,14 @@ const SHARE_ICONS = {
   whatsapp: '<path d="M27 15a12 12 0 0 1-18 10l-6 2 2-6A12 12 0 1 1 27 15Z"/><path d="m10 9 3 4-2 2c2 3 3 4 6 5l2-3 4 2c0 5-4 5-8 3-5-2-9-8-5-13Z"/>',
   instagram: '<rect x="4" y="4" width="24" height="24" rx="7"/><circle cx="16" cy="16" r="6"/><circle cx="23" cy="9" r="1"/>',
 };
-export function resultShareMarkup({ translate, escape, locale = 'ja', ready = true, saveAction = 'save-result-image', nativeLabel = '結果を共有', nativeHint = '参加URLを友達へ送る', showNativeHint = false, saveLabel = '結果画像を保存' }) {
+// 2026-11-30（本人の OK）：2週間（11/13〜26）の押された回数の上位3つを大きく並べ、残りは「ほかの方法」に折りたたむ。
+// どのボタンも DOM に残し、data-result-share の値・data-action・押したときの動き・計測は変えない。
+export const RESULT_SHARE_ACTIONS = ['native', 'line', 'copy', 'save', 'x', 'whatsapp', 'instagram-link', 'instagram'];
+export const RESULT_SHARE_PRIMARY = Object.freeze({
+  result: Object.freeze(['native', 'line', 'save']),
+  invite: Object.freeze(['line', 'copy', 'native']),
+});
+export function resultShareMarkup({ translate, escape, locale = 'ja', ready = true, saveAction = 'save-result-image', nativeLabel = '結果を共有', nativeHint = '参加URLを友達へ送る', showNativeHint = false, saveLabel = '結果画像を保存', primary = RESULT_SHARE_PRIMARY.result }) {
   const t = (text) => escape(translate(text));
   const copy = shareCardCopy(locale);
   const card = (action, label, hint, icon, attributes = '', arrow = false, accessibleLabel = label) => `<button type="button" class="share-card" data-result-share="${action}" aria-label="${t(accessibleLabel)}" aria-describedby="result-share-${action}-hint" ${attributes}>
@@ -77,19 +84,27 @@ export function resultShareMarkup({ translate, escape, locale = 'ja', ready = tr
     <span class="share-card-copy"><strong>${t(label)}</strong><small id="result-share-${action}-hint">${t(hint)}</small></span>
     ${arrow ? '<span class="share-card-arrow" aria-hidden="true">›</span>' : ''}
   </button>`;
+  const cards = {
+    native: (arrow) => card('native', nativeLabel, nativeHint, 'native', '', arrow),
+    copy: (arrow) => card('copy', 'リンクをコピー', '参加URLをクリップボードへ', 'copy', '', arrow),
+    save: (arrow) => card('save', saveLabel, copy.saveHint, 'save', `data-action="${saveAction}" ${ready ? '' : 'disabled'}`, arrow),
+    x: (arrow) => card('x', 'X', '参加URLつきで投稿', 'x', 'data-action="share-result-x"', arrow),
+    line: (arrow) => card('line', 'LINE', '参加URLを友達へ送る', 'line', 'data-action="share-result-line"', arrow),
+    whatsapp: (arrow) => card('whatsapp', 'WhatsApp', '参加URLを友達へ送る', 'whatsapp', '', arrow),
+    'instagram-link': (arrow) => card('instagram-link', 'Instagram', 'リンクをコピーして投稿', 'instagram', '', arrow, `Instagram: ${translate('リンクをコピー')}`),
+    instagram: (arrow) => card('instagram', 'ストーリー用：画像を保存＋リンクをコピー', copy.saveHint, 'instagram', `data-action="share-result-instagram" ${ready ? '' : 'disabled'}`, arrow),
+  };
+  const top = [...new Set(primary)].filter((action) => cards[action]).slice(0, 3);
+  const rest = RESULT_SHARE_ACTIONS.filter((action) => !top.includes(action));
   return `<div data-result-share-controls data-result-share-locale="${escape(locale)}"${showNativeHint ? ' data-native-hint-visible' : ''}>
-    ${card('native', nativeLabel, nativeHint, 'native', '', true)}
-    <div class="challenge-result-share-buttons" data-result-share-row>
-      ${card('copy', 'リンクをコピー', '参加URLをクリップボードへ', 'copy')}
-      ${card('save', saveLabel, copy.saveHint, 'save', `data-action="${saveAction}" ${ready ? '' : 'disabled'}`)}
+    <div data-result-share-primary>
+      ${top.map((action) => cards[action](true)).join('')}
     </div>
-    <div class="challenge-result-share-buttons" data-result-share-row data-result-share-social>
-      ${card('x', 'X', '参加URLつきで投稿', 'x', 'data-action="share-result-x"')}
-      ${card('line', 'LINE', '参加URLを友達へ送る', 'line', 'data-action="share-result-line"')}
-      ${card('whatsapp', 'WhatsApp', '参加URLを友達へ送る', 'whatsapp')}
-      ${card('instagram-link', 'Instagram', 'リンクをコピーして投稿', 'instagram', '', false, `Instagram: ${translate('リンクをコピー')}`)}
-    </div>
-    ${card('instagram', 'ストーリー用：画像を保存＋リンクをコピー', copy.saveHint, 'instagram', `data-action="share-result-instagram" ${ready ? '' : 'disabled'}`, true)}
+    <details data-result-share-more><summary>${t('ほかの方法')}</summary>
+      <div class="challenge-result-share-buttons" data-result-share-row>
+        ${rest.map((action) => cards[action](false)).join('')}
+      </div>
+    </details>
     <details data-result-share-fallback><summary>${t('参加URL')} · ${t(copy.imageSummary)}</summary>
       <input type="text" readonly dir="ltr" aria-label="${t('参加URL')}" data-result-share-url>
       <p>${t('共有先によって画像やリンクが届かない場合は、リンクをコピーするか画像を保存してください。')}</p>

@@ -1,4 +1,4 @@
-import { expect, test } from './test.mjs';
+import { expect, test, openMoreShare } from './test.mjs';
 
 import { withoutUtm } from './utm.mjs';
 test('OS share cancellation, rapid clicks, errors and returning preserve fallback controls', async ({ page, request }) => {
@@ -51,6 +51,7 @@ test('OS share cancellation, rapid clicks, errors and returning preserve fallbac
   await page.evaluate(() => { window.__SHARE_MODE__ = 'error'; });
   await native.click();
   await expect(controls.locator('[data-result-share-status]')).toContainText('リンクをコピー');
+  await openMoreShare(controls);
   await controls.locator('[data-result-share="copy"]').click();
   expect(withoutUtm(await page.evaluate(() => window.__SHARE_COPIED__))).toBe(new URL(page.url()).origin + `/challenge?room=${code}`);
   await page.evaluate(() => {

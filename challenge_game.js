@@ -13,7 +13,7 @@ import { challengeStartCopy } from './src/i18n/challenge-start-copy.js';
 import { participantAnswerOwnerText } from './src/i18n/challenge-participant-copy.js';
 import { weeklyQuestionPacks } from './src/challenge/packs.js';
 import { publicQuestionExamples } from './src/challenge/examples.js';
-import { resultShareMarkup, bindResultShare, shareResult, tagSharePayload, tagShareUrl } from './src/platform/resultShare.js';
+import { resultShareMarkup, bindResultShare, shareResult, tagSharePayload, tagShareUrl, RESULT_SHARE_PRIMARY } from './src/platform/resultShare.js';
 import { isPerfectResult, perfectTitle, launchConfetti, playFanfare, showPerfectSharePopup } from './src/challenge/perfect.js';
 import { INVITE_SHARE_LABELS, challengeInvitePayload, createChallengeInviteCanvas } from './src/platform/inviteShare.js';
 import { createStoryCanvas } from './src/platform/storyImage.js';
@@ -191,6 +191,8 @@ function render() {
   const openPeople = sameView && state.mode === 'manage'
     ? new Set([...app.querySelectorAll('[data-participant-details][open]')].map((detail) => detail.dataset.participantDetails))
     : null;
+  // 2026-11-30：開いた「ほかの方法」は、同じ画面の描き直しでは開いたままにする。
+  const shareMoreOpen = Boolean(sameView && app.querySelector('[data-result-share-more]')?.open);
   if (sameView && state.mode === 'result') {
     state.resultShareIncludeScore = app.querySelector('#result-share-include-score')?.checked ?? state.resultShareIncludeScore;
     state.resultDetailsOpen = app.querySelector('.challenge-result-details')?.open ?? state.resultDetailsOpen;
@@ -215,6 +217,7 @@ function render() {
                   : state.mode === 'library' ? libraryView()
                     : errorView();
   app.innerHTML = body;
+  if (shareMoreOpen) app.querySelectorAll('[data-result-share-more]').forEach((detail) => { detail.open = true; });
   if (openPeople) app.querySelectorAll('[data-participant-details]').forEach((detail) => {
     detail.open = openPeople.has(detail.dataset.participantDetails);
   });
@@ -825,7 +828,7 @@ function manageView() {
       ${resultShareMarkup({ locale: currentLocale, translate: translateText, escape: escapeHtml,
         ready: invitationImage.key === invitationKey() && Boolean(invitationImage.src),
         nativeLabel: INVITE_SHARE_LABELS[currentLocale][0], nativeHint: INVITE_SHARE_LABELS[currentLocale][2], showNativeHint: true,
-        saveLabel: INVITE_SHARE_LABELS[currentLocale][1], saveAction: 'save-invitation-image' })}
+        saveLabel: INVITE_SHARE_LABELS[currentLocale][1], saveAction: 'save-invitation-image', primary: RESULT_SHARE_PRIMARY.invite })}
       ${invitationImage.key === invitationKey() && invitationImage.error ? `<p role="status">${escapeHtml(translateText('画像を保存できませんでした。もう一度お試しください。'))}</p>` : ''}
       <div class="challenge-share-actions" aria-label="完成した理解度診断を共有・保存">
         <a class="challenge-share-action board" href="/challenge/ranking?room=${room.code}" aria-label="理解度ボードを見る">
@@ -1106,7 +1109,7 @@ function resultView() {
           <span class="challenge-section-label">SHARE YOUR RESULT</span>
           <h2 id="challenge-result-share-title">この結果、友達に伝えよう</h2>
           <label class="challenge-consent" data-testid="result-share-include-score"><input type="checkbox" id="result-share-include-score"${state.resultShareIncludeScore ? ' checked' : ''}><span>共有文にも点数を入れる（画像には点数が入ります）</span></label>
-          ${resultShareMarkup({ locale: currentLocale, translate: translateText, escape: escapeHtml, ready: Boolean(state.resultImageUrl) })}
+          ${resultShareMarkup({ locale: currentLocale, translate: translateText, escape: escapeHtml, ready: Boolean(state.resultImageUrl), primary: RESULT_SHARE_PRIMARY.result })}
 
         </section>
       </div>
