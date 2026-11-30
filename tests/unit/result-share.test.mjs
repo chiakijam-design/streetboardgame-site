@@ -82,7 +82,7 @@ test('all locales distinguish Instagram link copy from image preparation without
   const html=resultShareMarkup({locale,translate:v=>v,escape:v=>v});
   assert.ok(html.includes('data-result-share="instagram-link"'));
   assert.ok(html.includes('data-result-share="instagram"'));
-  assert.ok(html.includes(copy.imageSummary));
+  assert.ok(html.replace(/<[^>]+>/g,'').includes(copy.imageSummary));
   assert.doesNotMatch(html,/instagram\.com|投稿済み/);
   assert.throws(()=>resultSocialUrl('instagram-link','private'),/unsupported-share-action/);
  }
@@ -128,4 +128,18 @@ test('the "more ways" heading is translated in every locale', async () => {
     seen.add(locale);
   }
   assert.equal(seen.size, TARGET_LOCALES.length - 1);
+});
+
+// 2026-11-30：参加URLの見出しは「 · 」の区切りでだけ改行できる部品に分ける（文字は今までと同じ）。
+test('the join-link heading is split only at the separators and reads the same as before', async () => {
+  const { shareCardCopy } = await import('../../src/platform/shareCardCopy.js');
+  for (const locale of TARGET_LOCALES) {
+    const copy = shareCardCopy(locale);
+    const html = resultShareMarkup({ locale, translate: (value) => value, escape: (value) => value });
+    const summary = html.match(/<details data-result-share-fallback><summary>(.*?)<\/summary>/)[1];
+    const parts = [...summary.matchAll(/<span class="share-summary-part">(.*?)<\/span>/g)].map((match) => match[1]);
+    assert.deepEqual(parts, ['参加URL', ...copy.imageSummary.split(' · ')].map((part, index, all) => part + (index < all.length - 1 ? ' ·' : '')), locale);
+    assert.equal(summary.replace(/<[^>]+>/g, ''), `参加URL · ${copy.imageSummary}`, locale);
+    assert.ok(parts.every((part) => !part.startsWith('·')), locale);
+  }
 });
