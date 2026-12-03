@@ -1,5 +1,5 @@
 import { inviteQrCta } from '../i18n/qr-cta-copy.js';
-import QRCode from 'qrcode';
+import { loadQRCode } from './qr-loader.js';
 import { buildChallengeInviteText } from './share.js';
 import { LOCALE_DETAILS } from '../i18n/locales.js';
 import { challengeCopy } from '../i18n/challenge-copy.js';
@@ -107,6 +107,7 @@ export async function createChallengeInviteCanvas({ payload, creatorName, locale
   ctx.font = '700 30px "Noto Sans JP", sans-serif';
   ctx.fillText(singularCount(translate('当てるより、話すための10問。').replaceAll('10', String(questionCount)), questionCount), 540, 754, 840);
   const qr = documentRef.createElement('canvas');
+  const QRCode = await loadQRCode();
   await QRCode.toCanvas(qr, tagShareUrl(payload.url, 'save', 'invite_qr', 'qr'), { width: 360, margin: 2, errorCorrectionLevel: 'M' });
   ctx.drawImage(qr, 360, 810, 360, 360);
   ctx.font = '700 30px "Noto Sans JP", sans-serif';

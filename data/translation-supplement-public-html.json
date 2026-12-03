@@ -575,8 +575,8 @@
       ]
     },
     {
-      "id": "m206bb1a35220e9",
-      "source": "Instagramには保存した画像を投稿し、コピーした文章を貼り付けてください。",
+      "id": "mdce3a302134b06",
+      "source": "Instagramでは、保存した画像をストーリーに載せ、リンクスタンプに参加URLを貼り付けてください。",
       "contexts": [
         "result-share:challenge-and-live"
       ]
@@ -1190,6 +1190,118 @@
     {
       "id": "m2322ab25033631",
       "source": "再読み込み"
+    },
+    {
+      "id": "mf84136194974bf",
+      "source": "クイズの作り方・答え方",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "m82b7fd038c51ee",
+      "source": "この端末に30日間保存しました。はじめの画面からこのボードを開けます。",
+      "contexts": [
+        "challenge_game.js:board-later"
+      ]
+    },
+    {
+      "id": "m30130a5b0d9e01",
+      "source": "保存をやめる",
+      "contexts": [
+        "challenge_game.js:board-later"
+      ]
+    },
+    {
+      "id": "m3093a886123795",
+      "source": "このボードをあとで見る",
+      "contexts": [
+        "challenge_game.js:board-later"
+      ]
+    },
+    {
+      "id": "mb44ad018c80e4a",
+      "source": "みんなで使う端末では保存しないでください。",
+      "contexts": [
+        "challenge_game.js:board-later"
+      ]
+    },
+    {
+      "id": "m49eef2f2fe9a93",
+      "source": "あとで見るボード",
+      "contexts": [
+        "challenge_game.js:board-later"
+      ]
+    },
+    {
+      "id": "m75d95bdaffa025",
+      "source": "ためしに1問",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "m7e6cf1a8240471",
+      "source": "ためしに1問、答えを予想してみよう",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "mcd2f3ca99f35d5",
+      "source": "架空の出題者「ミナ」さんが選んだ答えを予想してください。答え合わせはこの端末の中だけで行います。",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "md7cb51493a776c",
+      "source": "当たり！",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "m4ab6c259d1452a",
+      "source": "ハズレ",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "m0bbf6500e04676",
+      "source": "ミナさんの答え：",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "m7e261f3d2fd4a7",
+      "source": "ミナさんの理由：「何もしないで、波の音を聞いていたいから」",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "mefc79da70b6345",
+      "source": "本番では、友だちがあなたの答えを予想します。外れた問題ほど「なんでそっちなの？」と話が広がります。",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "mf94d9e8daa5a40",
+      "source": "今度は自分の答えで作る",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
+    },
+    {
+      "id": "mcc90dab0c07ade",
+      "source": "別の答えで試す",
+      "contexts": [
+        "/challenge-guide:body"
+      ]
     }
   ]
 }

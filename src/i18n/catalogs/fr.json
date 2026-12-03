@@ -3030,7 +3030,7 @@
     "mdf4979c686ae82": "Enregistrer l’image du résultat",
     "m49e19a53ed0455": "Si l’image ou le lien manque, copiez le lien ou enregistrez l’image.",
     "m8aee7a753c1c53": "WhatsApp partage le texte et un lien. Joignez l’image séparément.",
-    "m206bb1a35220e9": "Publiez l’image enregistrée sur Instagram et collez le texte copié.",
+    "mdce3a302134b06": "Sur Instagram, publiez l'image enregistrée dans votre story et collez l'URL de participation dans le sticker lien.",
     "m6354dfc814a1f5": "Paramètres mis à jour. Appuyez de nouveau sur le bouton.",
     "m038c5e6e619869": "LIVE est terminé. Les nouvelles ventes et inscriptions de créateurs sont fermées. Les droits liés aux achats et remboursements antérieurs et la conservation des données existantes restent applicables.",
     "m401f35e85b958a": "Transactions et données LIVE antérieures",
@@ -3445,6 +3445,22 @@
     "m994bf77cded934": "Choisissez un pack de 10 questions et créez un quiz",
     "mec2f9788c4d31c": "Pour les stories : enregistrer l’image + copier le lien",
     "m47068bd17048db": "Image enregistrée et lien copié. Ajoutez l’image à votre story et collez le lien dans le sticker de lien.",
-    "ma67ef1b88edf53": "Autres façons de partager"
+    "ma67ef1b88edf53": "Autres façons de partager",
+    "mf84136194974bf": "Comment créer le quiz et y répondre",
+    "m82b7fd038c51ee": "Enregistré sur cet appareil pendant 30 jours. Vous pouvez ouvrir ce tableau depuis l'écran d'accueil.",
+    "m30130a5b0d9e01": "Ne plus enregistrer",
+    "m3093a886123795": "Voir ce tableau plus tard",
+    "mb44ad018c80e4a": "Ne l'enregistrez pas sur un appareil partagé.",
+    "m49eef2f2fe9a93": "Tableaux à voir plus tard",
+    "m75d95bdaffa025": "Essayez une question",
+    "m7e6cf1a8240471": "Essayez une question : devinez la réponse",
+    "mcd2f3ca99f35d5": "Devinez la réponse choisie par Mina, une créatrice fictive. La vérification se fait uniquement sur cet appareil.",
+    "md7cb51493a776c": "Bonne réponse !",
+    "m4ab6c259d1452a": "Raté",
+    "m0bbf6500e04676": "Réponse de Mina : ",
+    "m7e261f3d2fd4a7": "Raison de Mina : « Je veux juste ne rien faire et écouter les vagues. »",
+    "mefc79da70b6345": "Dans le vrai jeu, vos amis devinent vos réponses. Les questions ratées sont celles qui lancent le plus la conversation : « Pourquoi celle-là ? »",
+    "mf94d9e8daa5a40": "Créez maintenant le vôtre avec vos réponses",
+    "mcc90dab0c07ade": "Essayer une autre réponse"
   }
 }

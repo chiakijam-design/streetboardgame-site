@@ -21,12 +21,12 @@ function clientFunction(name) {
   return next<0?tail:tail.slice(0,next+1);
 }
 const code=['answerQuestion','createChallengeRoom','startRoleSwap','beginRoleSwap','deleteCreatorDraft','toCreatorDraftCard',
-  'finishConfirmationView','creatorDraft','resumeCreate','rankingView','understandingBoard','numberedCopy','manageUrl','replaceManageUrl','replaceUnavailableDraftCards'].map(clientFunction).join('\n');
+  'finishConfirmationView','creatorDraft','resumeCreate','rankingView','understandingBoard','boardLaterView','boardLaterItems','saveBoardLater','forgetBoardLater','numberedCopy','manageUrl','replaceManageUrl','replaceUnavailableDraftCards'].map(clientFunction).join('\n');
 const cards=Array.from({length:10},(_,i)=>({id:`T${i}`,sourceId:`T${i}`,title:`Topic ${i}`,choices:['A','B','C','D','E']}));
 function harness() {
   const values=new Map(),kv={async get(key,options={}){const v=values.get(key);return v?options.type==='json'?JSON.parse(v):v:null;},async put(key,v){values.set(key,String(v));}};
   const saved=new Map();let requests=0;
-  const context={pendingRoleSwap:null,QUESTION_COUNT:10,CREATOR_DRAFT_KEY:'draft',MANAGE_STATE_KEY:'wataChallengeManage',state:{mode:'creator-edit',cards:structuredClone(cards),answers:[],questionIndex:0,creatorName:'Local creator',finishCount:0,loading:false,questionSubmissionConsent:false},
+  const context={pendingRoleSwap:null,QUESTION_COUNT:10,BOARD_LATER_KEY:'board-later',BOARD_LATER_KEEP_MS:30*864e5,BOARD_LATER_MAX:10,writeStorage:(key,v)=>{saved.set(key,structuredClone(v));return true;},CREATOR_DRAFT_KEY:'draft',MANAGE_STATE_KEY:'wataChallengeManage',state:{mode:'creator-edit',cards:structuredClone(cards),answers:[],questionIndex:0,creatorName:'Local creator',finishCount:0,loading:false,questionSubmissionConsent:false},
     allCards:structuredClone(cards),questionCatalogReady:true,pickChallengeCards,hiddenQuestionIdSet:()=>new Set(),currentLocale:'ja',languagePrefix:'',validQuizLength,answeredQuestionCount,completedCreatorQuiz,challengeCopy,challengeCompletionCopy,boardCopy,
     structuredClone,Date,Number,Array,JSON,Map,Set,console,window:{},tagShareUrl,submissionEligibleCards,publicQuizCards,
     escapeHtml:x=>String(x).replaceAll('<','&lt;'),translateText:x=>x,shell:(...args)=>args,
@@ -91,4 +91,14 @@ test('empty board asks for the first friend; an opt-out result is not described 
   const c=harness().context;c.state.room={code:'ABCD23EF',questionCount:2,completedParticipants:0,maxParticipants:50};c.state.ranking=[];
   assert.match(c.rankingView()[3],/board-first-friend-prompt/);
   c.state.room.completedParticipants=1;assert.doesNotMatch(c.rankingView()[3],/board-first-friend-prompt/);
+});
+// 2026-12-03 (Astra #2-5): a board is kept on this device only after the button, for 30 days, and can be removed again.
+test('see this board later: saved by choice, listed until it expires, removable',()=>{
+  const c=harness().context;c.state.room={code:'ABCD23EF',questionCount:2,completedParticipants:0,maxParticipants:50,creatorName:'Mina'};c.state.ranking=[];
+  assert.match(c.rankingView()[3],/save-board-later/);assert.equal(c.boardLaterItems().length,0);
+  c.saveBoardLater('ABCD23EF');assert.equal(c.boardLaterItems().length,1);assert.equal(c.boardLaterItems()[0].creatorName,'Mina');
+  assert.match(c.rankingView()[3],/forget-board-later/);
+  c.saveBoardLater('bad');assert.equal(c.boardLaterItems().length,1);
+  const old=c.readStorage('board-later');old[0].savedAt=Date.now()-31*864e5;assert.equal(c.boardLaterItems().length,0);old[0].savedAt=Date.now();
+  c.forgetBoardLater('ABCD23EF');assert.equal(c.boardLaterItems().length,0);assert.match(c.rankingView()[3],/save-board-later/);
 });

@@ -62,8 +62,11 @@ function packTitle(slug, locale) {
   return SEARCH_COPY[locale].packs[slug].title;
 }
 
-function questionList(questions, copy) {
-  return `<ol class="wata-guide__questions">${questions.map((question) => `<li${question.id ? ` data-qid="${escapeHtml(question.id)}"` : ''}><b>${escapeHtml(question.title)}</b><span>${escapeHtml(copy.ui.choices)}${question.choices.map(escapeHtml).join(copy.ui.choiceSeparator)}</span></li>`).join('')}</ol>`;
+// 2026-12-03 (Astra #2-1): an example question links to the quiz maker of the same language with that question first
+// (/<locale>/challenge?question=ID; the maker already puts a public question given in the URL first).
+function questionList(questions, copy, locale = '') {
+  const maker = (id) => `${locale && locale !== 'ja' ? '/' + locale : ''}/challenge?question=${encodeURIComponent(id)}`;
+  return `<ol class="wata-guide__questions">${questions.map((question) => `<li${question.id ? ` data-qid="${escapeHtml(question.id)}"` : ''}><b>${question.id ? `<a href="${escapeHtml(maker(question.id))}">${escapeHtml(question.title)}</a>` : escapeHtml(question.title)}</b><span>${escapeHtml(copy.ui.choices)}${question.choices.map(escapeHtml).join(copy.ui.choiceSeparator)}</span></li>`).join('')}</ol>`;
 }
 
 function packLinks(locale, slugs = PACK_SLUGS) {
@@ -77,7 +80,7 @@ function section(part, locale) {
   for (const text of part.p || []) html += `<p>${inline(text)}</p>`;
   if (part.ul) html += `<ul>${part.ul.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`;
   if (part.ol) html += `<ol class="wata-guide__steps">${part.ol.map((item) => `<li>${inline(item)}</li>`).join('')}</ol>`;
-  if (part.examples) html += questionList(part.examples.map(([slug, index]) => PACK_QUESTIONS[slug][locale][index]), copy);
+  if (part.examples) html += questionList(part.examples.map(([slug, index]) => PACK_QUESTIONS[slug][locale][index]), copy, locale);
   if (part.packs) html += packLinks(locale);
   if (part.faq) html += `<dl class="wata-guide__faq">${part.faq.map(([question, answer]) => `<dt>${inline(question)}</dt><dd>${inline(answer)}</dd>`).join('')}</dl>`;
   for (const text of part.after || []) html += `<p>${inline(text)}</p>`;
@@ -148,7 +151,7 @@ export function renderLibraryPackLinks(locale) {
     .map((question) => [question.id, question])).values()];
   return `<section class="challenge-panel wata-guide" data-native-copy data-wata-guide="library" lang="${locale}"><style>${SHARED_STYLE}</style>`
     + `<h2>${escapeHtml(copy.ui.packListTitle)}</h2><p>${inline(copy.ui.packListLead)}</p>${packLinks(locale)}`
-    + (locale === 'ja' ? '' : `<details data-library-examples><summary>${escapeHtml(copy.ui.questions)}</summary>${questionList(examples, copy)}</details>`)
+    + (locale === 'ja' ? '' : `<details data-library-examples><summary>${escapeHtml(copy.ui.questions)}</summary>${questionList(examples, copy, locale)}</details>`)
     + '</section>';
 }
 
@@ -278,7 +281,7 @@ export function renderPackPage(slug, locale) {
     + `<section class="pack-hero"><p class="eyebrow">${escapeHtml(ui.packEyebrow)}</p><h1>${escapeHtml(pack.title)}</h1><p>${inline(pack.lead)}</p>`
     + `<a class="pack-create" href="${createPath}">${escapeHtml(ui.create)} ▶</a></section>`
     + card(ui.about, pack.body.map((text) => `<p>${inline(text)}</p>`).join(''))
-    + card(ui.questions, `<p>${inline(ui.questionsLead)}</p>${questionList(PACK_QUESTIONS[slug][locale], copy)}`)
+    + card(ui.questions, `<p>${inline(ui.questionsLead)}</p>${questionList(PACK_QUESTIONS[slug][locale], copy, locale)}`)
     + card(ui.scenes, list(pack.scenes))
     + card(ui.tips, list(pack.tips))
     + card(ui.talk, `<p>${inline(ui.talkLead)}</p>${list(pack.talk)}`)

@@ -565,10 +565,15 @@ export function aggregateAnswerStats(cards, participants, minimum = ANSWER_STATS
         const selected = Number(raw && typeof raw === 'object' ? raw.selected : raw);
         if (Number.isInteger(selected) && selected >= 0 && selected < choiceCount) counts[selected] += 1;
       }
-      return { counts, total: counts.reduce((sum, count) => sum + count, 0) };
+      const total = counts.reduce((sum, count) => sum + count, 0);
+      // 2026-12-03 (Astra prev #1-4): in a small group where everyone picked the same choice, the share (100%) tells
+      // each member what the others chose. Hide that question's breakdown until the counted group is larger.
+      if (total < UNANIMOUS_HIDE_BELOW && counts.some((count) => count === total)) return { counts: null, total: 0, hidden: true };
+      return { counts, total };
     }),
   };
 }
+const UNANIMOUS_HIDE_BELOW = 10;
 
 async function respondentAnswerStats(env, code, room, completedCount) {
   if (completedCount < ANSWER_STATS_MINIMUM) return { minimum: ANSWER_STATS_MINIMUM, completed: completedCount, questions: null };

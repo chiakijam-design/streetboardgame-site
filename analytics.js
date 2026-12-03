@@ -199,6 +199,10 @@
     var route = u.pathname === '/en' ? '/' : u.pathname.replace(/^\/(?:en)\//, '/').replace(/\/$/, '') || '/';
     // 2026-11-22（Gemini 見直し2）：10問パックのページ（/challenge/library/<パック>）も数える
     var packRoute = /^\/challenge\/library\/[a-z0-9-]{1,60}$/.test(route);
+    // 2026-12-03 (Astra prev #2-4): the Japanese reading pages are counted too (a fixed list of public articles only),
+    // so reports can tell which article people read before they chose a pack or started a quiz.
+    var guideRoutes = ['/guide', '/guide/self-quiz-questions', '/guide/first-meeting-questions', '/guide/couple-quiz-questions', '/guide/team-icebreaker-quiz', '/guide/kind-questions-and-answer-check'];
+    var guideRoute = guideRoutes.indexOf(route) !== -1;
     var safeQuery = true, clarityQuery = true;
     u.searchParams.forEach(function (value, key) {
       if (key === 'room') { if (!/^[A-Z2-9]{8}$/.test(value)) safeQuery = false; }
@@ -222,9 +226,10 @@
       else safeQuery = false;
     });
     var safeHash = !u.hash || route === '/about' && u.hash === '#contact-section'
-      || route === '/challenge' && u.hash === '#challenge-result-share';
+      || route === '/challenge' && u.hash === '#challenge-result-share'
+      || guideRoute && /^#[a-z0-9-]{1,40}$/.test(u.hash);
     if (u.hash) clarityQuery = false;
-    if ((publicRoutes.indexOf(route) === -1 && !packRoute) || !safeQuery || !safeHash || !jpBasicPreferenceReady()
+    if ((publicRoutes.indexOf(route) === -1 && !packRoute && !guideRoute) || !safeQuery || !safeHash || !jpBasicPreferenceReady()
       || windowObject['ga-disable-' + measurementId] === true) {
       windowObject.analyticsEnabled = false; windowObject.__WATACHAN_ANALYTICS_DISABLED__ = true;
       windowObject.gtag = windowObject.ga4Event = windowObject.trackEvent = function () {};
@@ -238,11 +243,18 @@
     queue('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
     queue('js', new Date());
     var referrer = '';
-    try { if (documentObject.referrer) { var ref = new URL(documentObject.referrer); referrer = ref.origin + '/'; } } catch (_) {}
+    try {
+      if (documentObject.referrer) {
+        var ref = new URL(documentObject.referrer); referrer = ref.origin + '/';
+        // 2026-12-03 (Astra prev #2-4): coming from one of our own listed articles, keep that article's path (no query or hash).
+        var refRoute = ref.pathname.replace(/\/$/, '') || '/';
+        if (ref.origin === u.origin && guideRoutes.indexOf(refRoute) !== -1) referrer = ref.origin + refRoute;
+      }
+    } catch (_) {}
     // Fixed screen names (never names or answers) so reports can tell screens
     // apart (2026-11-15). An invite link (?room=) opens the answering screen.
     var screenNames = { '/': 'home', '/challenge': u.searchParams.has('room') ? 'challenge_invite' : 'challenge_create', '/challenge/library': 'library', '/challenge/ranking': 'ranking', '/challenge-guide': 'guide', '/about': 'about', '/product': 'product', '/terms': 'terms', '/privacy': 'privacy', '/legal': 'operator', '/content-guidelines': 'content_guidelines', '/minor-policy': 'minor_policy' };
-    var pageContext = { page_location: u.origin + u.pathname, page_referrer: referrer, page_title: screenNames[route] || (packRoute ? 'pack' : 'other') };
+    var pageContext = { page_location: u.origin + u.pathname, page_referrer: referrer, page_title: screenNames[route] || (packRoute ? 'pack' : route === '/guide' ? 'articles' : guideRoute ? 'article' : 'other') };
     var privacy = { allow_google_signals: false, allow_ad_personalization_signals: false, ads_data_redaction: true, url_passthrough: false };
     queue('set', Object.assign({}, privacy, pageContext));
     var config = Object.assign({ send_page_view: false }, privacy, pageContext);

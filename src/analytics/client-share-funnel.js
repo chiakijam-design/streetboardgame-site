@@ -7,20 +7,25 @@ import { FUNNEL_CHANNELS, FUNNEL_STEPS } from './share-funnel.js';
 const VIA_KEY = 'watachan-share-via';
 const session = () => { try { return globalThis.sessionStorage || null; } catch { return null; } };
 
+// 2026-12-03 (Astra #1-3): remember the channel per room. A later invitation without a channel mark is counted as
+// unmarked (it no longer inherits the LINE mark of an earlier room). Only the visitor's own new quiz ("created")
+// inherits the channel of the invitation they last arrived from.
 export function rememberShareArrival(search = globalThis.location?.search || '', storage = session()) {
   try {
     const params = new URLSearchParams(search);
-    if (!params.get('room')) return '';
+    const room = params.get('room') || '';
+    if (!room) return '';
     const source = params.get('utm_source') || '';
     const via = params.get('utm_medium') === 'qr' ? 'qr' : (FUNNEL_CHANNELS.includes(source) ? source : '');
-    if (via) storage?.setItem(VIA_KEY, via);
+    if (via) { storage?.setItem(`${VIA_KEY}:${room}`, via); storage?.setItem(VIA_KEY, via); }
+    else storage?.removeItem(VIA_KEY);
     return via;
   } catch { return ''; }
 }
 
-export function shareVia(storage = session()) {
+export function shareVia(storage = session(), roomCode = '', step = '') {
   try {
-    const via = storage?.getItem(VIA_KEY) || '';
+    const via = (step === 'created' || !roomCode ? storage?.getItem(VIA_KEY) : storage?.getItem(`${VIA_KEY}:${roomCode}`)) || '';
     return FUNNEL_CHANNELS.includes(via) ? via : '';
   } catch { return ''; }
 }
@@ -32,7 +37,7 @@ function excluded(local) {
 const localStore = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 
 export function sendShareFunnel(step, locale, roomCode = '', { storage = session(), local = localStore(), fetchImpl = globalThis.fetch } = {}) {
-  const via = shareVia(storage);
+  const via = shareVia(storage, roomCode, step);
   if (excluded(local)) return false;
   if (!via || !FUNNEL_STEPS.includes(step) || typeof fetchImpl !== 'function') return false;
   const once = `watachan-funnel:${step}:${roomCode}`;

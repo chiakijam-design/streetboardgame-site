@@ -237,7 +237,15 @@ test('トップ下部から挑戦モードの説明を読み、10問クイズ作
   await expect(guideLink).toHaveCount(1);
   await guideLink.click();
   await expect(page).toHaveURL('/challenge-guide');
-  await expect(page.getByRole('heading', { level: 1, name: 'みんなに挑戦してもらう' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'クイズの作り方・答え方' })).toBeVisible(); // 2026-12-03 (Astra prev #2-5)
+  // 2026-12-03 (Astra #2-2): a one-question trial with a fictional creator, checked on this device
+  const trial = page.getByTestId('challenge-guide-try');
+  await trial.getByRole('button', { name: '海', exact: true }).click();
+  await expect(trial.getByText('当たり！', { exact: true })).toBeVisible();
+  await expect(trial.getByRole('link', { name: '今度は自分の答えで作る' })).toHaveAttribute('href', '/challenge');
+  await trial.getByRole('button', { name: '別の答えで試す' }).click();
+  await trial.getByRole('button', { name: '山', exact: true }).click();
+  await expect(trial.getByText('ハズレ', { exact: true })).toBeVisible();
   await expect(page.getByText('あなたの答えを、最大50人が予想します', { exact: true })).toBeVisible();
   await expect(page.getByTestId('challenge-guide-hero')).toBeVisible();
   await expect(page.getByText('PLAY SCENE', { exact: true })).toBeVisible();

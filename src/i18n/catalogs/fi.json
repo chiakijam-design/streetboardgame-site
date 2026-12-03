@@ -3030,7 +3030,7 @@
     "mdf4979c686ae82": "Tallenna tuloskuva",
     "m49e19a53ed0455": "Jos kuva tai linkki puuttuu, kopioi linkki tai tallenna kuva.",
     "m8aee7a753c1c53": "WhatsApp jakaa tekstin ja linkin. Liitä kuva erikseen.",
-    "m206bb1a35220e9": "Julkaise tallennettu kuva Instagramissa ja liitä kopioitu teksti.",
+    "mdce3a302134b06": "Julkaise Instagramissa tallennettu kuva tarinaasi ja liitä osallistumislinkki linkkitarraan.",
     "m6354dfc814a1f5": "Asetukset päivitetty. Paina painiketta uudelleen.",
     "m038c5e6e619869": "LIVE on päättynyt. Uusi myynti ja sisällöntuottajien rekisteröinti on suljettu. Aiempiin ostoihin ja hyvityksiin liittyvät oikeudet sekä olemassa olevien tietojen säilytys jatkuvat.",
     "m401f35e85b958a": "Aiemmat LIVE-tapahtumat ja tiedot",
@@ -3445,6 +3445,22 @@
     "m994bf77cded934": "Valitse 10 kysymyksen paketti ja tee tietovisa",
     "mec2f9788c4d31c": "Tarinoihin: tallenna kuva + kopioi linkki",
     "m47068bd17048db": "Kuva tallennettu ja linkki kopioitu. Lisää kuva tarinaasi ja liitä linkki linkkitarraan.",
-    "ma67ef1b88edf53": "Lisää jakotapoja"
+    "ma67ef1b88edf53": "Lisää jakotapoja",
+    "mf84136194974bf": "Näin teet visan ja vastaat siihen",
+    "m82b7fd038c51ee": "Tallennettu tälle laitteelle 30 päiväksi. Voit avata taulun aloitusnäkymästä.",
+    "m30130a5b0d9e01": "Lopeta tallennus",
+    "m3093a886123795": "Katso tämä taulu myöhemmin",
+    "mb44ad018c80e4a": "Älä tallenna sitä jaetulle laitteelle.",
+    "m49eef2f2fe9a93": "Myöhemmin katsottavat taulut",
+    "m75d95bdaffa025": "Kokeile yhtä kysymystä",
+    "m7e6cf1a8240471": "Kokeile yhtä kysymystä: arvaa vastaus",
+    "mcd2f3ca99f35d5": "Arvaa vastaus, jonka keksitty visan tekijä Mina valitsi. Vastaus tarkistetaan vain tällä laitteella.",
+    "md7cb51493a776c": "Oikein!",
+    "m4ab6c259d1452a": "Väärin",
+    "m0bbf6500e04676": "Minan vastaus: ",
+    "m7e261f3d2fd4a7": "Minan syy: ”Haluan vain olla tekemättä mitään ja kuunnella aaltoja.”",
+    "mefc79da70b6345": "Oikeassa pelissä ystäväsi arvaavat sinun vastauksesi. Juuri väärin arvatut kysymykset saavat parhaat keskustelut alkuun: ”Miksi juuri se?”",
+    "mf94d9e8daa5a40": "Tee nyt oma omilla vastauksillasi",
+    "mcc90dab0c07ade": "Kokeile toista vastausta"
   }
 }

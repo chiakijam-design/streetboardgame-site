@@ -3030,7 +3030,7 @@
     "mdf4979c686ae82": "Uložiť obrázok výsledku",
     "m49e19a53ed0455": "Ak chýba obrázok alebo odkaz, skopírujte odkaz alebo uložte obrázok.",
     "m8aee7a753c1c53": "WhatsApp zdieľa text a odkaz. Obrázok priložte samostatne.",
-    "m206bb1a35220e9": "Zverejnite uložený obrázok na Instagrame a vložte skopírovaný text.",
+    "mdce3a302134b06": "Na Instagrame zverejnite uložený obrázok v príbehu a vložte odkaz na pripojenie do nálepky s odkazom.",
     "m6354dfc814a1f5": "Nastavenia boli aktualizované. Stlačte tlačidlo znova.",
     "m038c5e6e619869": "LIVE bolo ukončené. Nové predaje a registrácie tvorcov sú uzavreté. Práva z predchádzajúcich nákupov a vrátení platieb a uchovávanie existujúcich údajov zostávajú v platnosti.",
     "m401f35e85b958a": "Predchádzajúce transakcie LIVE a údaje",
@@ -3445,6 +3445,22 @@
     "m994bf77cded934": "Vyberte balík 10 otázok a vytvorte kvíz",
     "mec2f9788c4d31c": "Pre príbehy: uložiť obrázok + kopírovať odkaz",
     "m47068bd17048db": "Obrázok bol uložený a odkaz skopírovaný. Pridajte obrázok do príbehu a vložte odkaz do nálepky s odkazom.",
-    "ma67ef1b88edf53": "Ďalšie spôsoby zdieľania"
+    "ma67ef1b88edf53": "Ďalšie spôsoby zdieľania",
+    "mf84136194974bf": "Ako vytvoriť kvíz a odpovedať naň",
+    "m82b7fd038c51ee": "Uložené v tomto zariadení na 30 dní. Tabuľu otvoríte z úvodnej obrazovky.",
+    "m30130a5b0d9e01": "Prestať ukladať",
+    "m3093a886123795": "Zobraziť túto tabuľu neskôr",
+    "mb44ad018c80e4a": "Neukladajte ju v zdieľanom zariadení.",
+    "m49eef2f2fe9a93": "Tabule na neskôr",
+    "m75d95bdaffa025": "Vyskúšajte jednu otázku",
+    "m7e6cf1a8240471": "Vyskúšajte jednu otázku: hádajte odpoveď",
+    "mcd2f3ca99f35d5": "Hádajte odpoveď, ktorú zvolila Mina, vymyslená autorka kvízu. Odpoveď sa kontroluje len v tomto zariadení.",
+    "md7cb51493a776c": "Správne!",
+    "m4ab6c259d1452a": "Vedľa",
+    "m0bbf6500e04676": "Minina odpoveď: ",
+    "m7e261f3d2fd4a7": "Minin dôvod: „Chcem len nič nerobiť a počúvať vlny.“",
+    "mefc79da70b6345": "V skutočnej hre hádajú vaše odpovede priatelia. Práve netrafené otázky najlepšie rozprúdia rozhovor: „Prečo práve toto?“",
+    "mf94d9e8daa5a40": "Teraz si vytvorte vlastný so svojimi odpoveďami",
+    "mcc90dab0c07ade": "Skúsiť inú odpoveď"
   }
 }

@@ -98,7 +98,12 @@ export function resultShareMarkup({ translate, escape, locale = 'ja', ready = tr
   // 区切りの「 ·」は前の語に付け、行の先頭に来ないようにする。文字は今までと同じ。
   const summaryParts = [translate('参加URL'), ...String(translate(copy.imageSummary)).split(' · ')];
   const fallbackSummary = summaryParts.map((part, index) => `<span class="share-summary-part">${escape(part)}${index < summaryParts.length - 1 ? ' ·' : ''}</span>`).join(' ');
-  const top = [...new Set(primary)].filter((action) => cards[action]).slice(0, 3);
+  // 2026-12-03 (Astra #2-7): on a device without the share sheet, "copy link" takes the first place instead of the native share
+  // button (which would only answer "unavailable"); the remaining places are filled in the usual order.
+  const canNativeShare = typeof globalThis.window === 'undefined' || typeof globalThis.navigator?.share === 'function';
+  const wanted = [...new Set(primary.map((action) => (action === 'native' && !canNativeShare ? 'copy' : action)))];
+  for (const action of ['copy', 'line', 'save', 'x', 'whatsapp']) if (wanted.length < 3 && !wanted.includes(action) && !primary.includes(action)) wanted.push(action);
+  const top = wanted.filter((action) => cards[action] && (canNativeShare || action !== 'native')).slice(0, 3);
   const rest = RESULT_SHARE_ACTIONS.filter((action) => !top.includes(action));
   return `<div data-result-share-controls data-result-share-locale="${escape(locale)}"${showNativeHint ? ' data-native-hint-visible' : ''}>
     <div data-result-share-primary>
@@ -113,7 +118,7 @@ export function resultShareMarkup({ translate, escape, locale = 'ja', ready = tr
       <input type="text" readonly dir="ltr" aria-label="${t('参加URL')}" data-result-share-url>
       <p>${t('共有先によって画像やリンクが届かない場合は、リンクをコピーするか画像を保存してください。')}</p>
       <p>${t('WhatsAppでは本文とリンクを共有します。画像は別途添付してください。')}</p>
-      <p>${t('Instagramには保存した画像を投稿し、コピーした文章を貼り付けてください。')}</p>
+      <p>${t('Instagramでは、保存した画像をストーリーに載せ、リンクスタンプに参加URLを貼り付けてください。')}</p>
     </details>
     <p role="status" aria-live="polite" data-result-share-status></p>
   </div>`;

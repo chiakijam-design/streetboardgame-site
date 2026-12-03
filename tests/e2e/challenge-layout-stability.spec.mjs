@@ -25,7 +25,7 @@ test('初期HTMLはH1と領域を確保し、カタログ取得で開始画面�
   const app = page.locator('#challenge-app');
   await expect(app).toHaveAttribute('aria-busy', 'true');
   await expect(app.locator('.challenge-app-placeholder')).toBeVisible();
-  await expect(app.locator('h1')).toContainText('私のこと、ちゃんと');
+  await expect(app.locator('h1')).toContainText('クイズを作る'); // 2026-12-03 (Astra prev #2-5)
   const initial = await app.evaluate((element) => ({
     height: element.getBoundingClientRect().height,
     overflow: getComputedStyle(element).overflow,

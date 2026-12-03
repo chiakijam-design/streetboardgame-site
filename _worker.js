@@ -145,7 +145,8 @@ async function handleRequest(request, env) {
     if (intlGuide) {
       const canonicalPath = intlGuidePath(intlGuide.locale, intlGuide.key);
       if (rawPath !== canonicalPath) return Response.redirect(url.origin + canonicalPath + url.search, 301);
-      return new Response(request.method === 'HEAD' ? null : renderIntlGuide(intlGuide.locale, intlGuide.key), {
+      // 2026-12-03 (Astra #1-2): the example questions in the English, Spanish and Portuguese articles also follow the hidden-question list
+      return new Response(request.method === 'HEAD' ? null : stripHiddenQuestions(renderIntlGuide(intlGuide.locale, intlGuide.key), await hiddenQuestionIds(env)), {
         status: 200,
         headers: { 'content-type': 'text/html; charset=UTF-8', 'cache-control': 'public, max-age=0, must-revalidate' },
       });

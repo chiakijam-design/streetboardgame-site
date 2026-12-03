@@ -3030,7 +3030,7 @@
     "mdf4979c686ae82": "Sonuç görselini kaydet",
     "m49e19a53ed0455": "Görsel veya bağlantı eksikse bağlantıyı kopyalayın ya da görseli kaydedin.",
     "m8aee7a753c1c53": "WhatsApp metin ve bağlantı paylaşır. Görseli ayrıca ekleyin.",
-    "m206bb1a35220e9": "Kaydedilen görseli Instagram’da paylaşın ve kopyalanan metni yapıştırın.",
+    "mdce3a302134b06": "Instagram'da kaydedilen görseli hikâyende paylaş ve katılım URL'sini bağlantı çıkartmasına yapıştır.",
     "m6354dfc814a1f5": "Ayarlar güncellendi. Düğmeye tekrar basın.",
     "m038c5e6e619869": "LIVE sona erdi. Yeni satışlar ve içerik üreticisi kayıtları kapalıdır. Önceki satın alma ve iade hakları ile mevcut verilerin saklanması geçerliliğini korur.",
     "m401f35e85b958a": "Geçmiş LIVE işlemleri ve verileri",
@@ -3445,6 +3445,22 @@
     "m994bf77cded934": "10 soruluk bir paket seç ve test hazırla",
     "mec2f9788c4d31c": "Hikâyeler için: görseli kaydet + bağlantıyı kopyala",
     "m47068bd17048db": "Görsel kaydedildi ve bağlantı kopyalandı. Görseli hikâyene ekle ve bağlantıyı bağlantı çıkartmasına yapıştır.",
-    "ma67ef1b88edf53": "Diğer paylaşım yolları"
+    "ma67ef1b88edf53": "Diğer paylaşım yolları",
+    "mf84136194974bf": "Quiz nasıl hazırlanır ve yanıtlanır",
+    "m82b7fd038c51ee": "Bu cihaza 30 günlüğüne kaydedildi. Bu panoyu başlangıç ekranından açabilirsin.",
+    "m30130a5b0d9e01": "Kaydetmeyi bırak",
+    "m3093a886123795": "Bu panoya sonra bak",
+    "mb44ad018c80e4a": "Ortak kullanılan bir cihaza kaydetme.",
+    "m49eef2f2fe9a93": "Sonra bakılacak panolar",
+    "m75d95bdaffa025": "Bir soru dene",
+    "m7e6cf1a8240471": "Bir soru dene: cevabı tahmin et",
+    "mcd2f3ca99f35d5": "Hayali bir quiz hazırlayıcısı olan Mina'nın seçtiği cevabı tahmin et. Cevap yalnızca bu cihazda kontrol edilir.",
+    "md7cb51493a776c": "Doğru!",
+    "m4ab6c259d1452a": "Yanlış",
+    "m0bbf6500e04676": "Mina'nın cevabı: ",
+    "m7e261f3d2fd4a7": "Mina'nın nedeni: “Hiçbir şey yapmadan dalgaların sesini dinlemek istiyorum.”",
+    "mefc79da70b6345": "Gerçek oyunda arkadaşların senin cevaplarını tahmin eder. En güzel sohbetleri bilemedikleri sorular başlatır: “Neden o?”",
+    "mf94d9e8daa5a40": "Şimdi kendi cevaplarınla bir tane oluştur",
+    "mcc90dab0c07ade": "Başka bir cevap dene"
   }
 }

@@ -24,10 +24,16 @@ test('three or more completed answers return choice totals only, never names or 
 });
 
 test('incomplete or malformed answers are ignored', () => {
-  const stats = aggregateAnswerStats(cards, [done([0, 1]), done([0, 1]), done([0, 1]), done([9, -1]), done([0])]);
+  const stats = aggregateAnswerStats(cards, [done([0, 1]), done([1, 1]), done([0, 2]), done([9, -1]), done([0])]);
   assert.equal(stats.completed, 4);
-  assert.deepEqual(stats.questions[0].counts, [3, 0, 0, 0, 0]);
+  assert.deepEqual(stats.questions[0].counts, [2, 1, 0, 0, 0]);
   assert.equal(stats.questions[1].total, 3);
+  // 2026-12-03 (Astra prev #1-4): when everyone in a small counted group picked the same choice, the breakdown is hidden
+  const same = aggregateAnswerStats(cards, [done([0, 1]), done([0, 2]), done([0, 1])]);
+  assert.equal(same.questions[0].hidden, true);
+  assert.equal(same.questions[0].counts, null);
+  assert.equal(same.questions[0].total, 0);
+  assert.deepEqual(same.questions[1].counts, [0, 2, 1, 0, 0]);
 });
 
 test('managed participant answers ({selected, correct} objects) are counted the same way', () => {

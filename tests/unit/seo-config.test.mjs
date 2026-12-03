@@ -61,7 +61,7 @@ test('sitemapは正規URL・正確な更新日だけを掲載する', async () =
   }
   // 各ページに実際に行った内容の更新日を記録する。
   assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/'), '2026-11-25');
-  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/challenge/library'), '2026-11-16');
+  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/challenge/library'), '2026-12-03'); // 2026-12-03 (Astra prev #2-14): the library catalogue changed (count, links)
   // 2026-11-27 (Codex review 11/26 #2-5): the creator and guide titles now say what the page is for.
   for (const updatedUrl of [
     'https://www.streetboardgame.com/challenge',
