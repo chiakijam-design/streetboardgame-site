@@ -71,8 +71,9 @@ for (const scene of ['host', 'result']) for (const [locale, width] of [['ja', 39
     }
     await expect(page.locator('[data-action=copy-url]')).toHaveCount(0);
     // 2026-11-30: the top three stay large and visible; the rest is folded under a closed "more ways" panel.
-    const primary = scene === 'host' ? ['line', 'copy', 'native'] : ['native', 'line', 'save'];
-    const rest = [scene === 'host' ? 'save' : 'copy', 'x', 'whatsapp', 'instagram-link', 'instagram'];
+    // 2026-12-03 (Astra #2-7): this fixture has no share sheet, so the result screen shows "copy link" in the native button's place
+    const primary = scene === 'host' ? ['line', 'copy', 'native'] : ['copy', 'line', 'save'];
+    const rest = [scene === 'host' ? 'save' : 'native', 'x', 'whatsapp', 'instagram-link', 'instagram'];
     const checkBox = async (action) => {
       const button = controls.locator(`[data-result-share="${action}"]`);
       await expect(button).toBeVisible();
