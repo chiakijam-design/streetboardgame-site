@@ -135,7 +135,9 @@ test('英語参加者は10問へ回答し、英語結果カード・称号・総
   // 2026-11-21: the only checkbox is the optional score line (unchecked); there is no board opt-in.
   await expect(resultShare.getByRole('checkbox')).toHaveCount(1);
   await expect(resultShare.locator('#result-share-include-score')).not.toBeChecked();
-  await expect(resultShare.getByRole('button', { name: 'Share result', exact: true })).toBeEnabled();
+  // 2026-12-03 (Astra #2-7): without a share sheet (e.g. Chrome on Linux) the result screen shows copy link first and folds the device share button under more ways, so check it by its attribute wherever it is
+  await expect(resultShare.locator('[data-result-share=native]')).toHaveAttribute('aria-label', 'Share result');
+  await expect(resultShare.locator('[data-result-share=native]')).toBeEnabled();
   await expect(resultShare.getByRole('button', { name: 'Save result image', exact: true })).toBeEnabled();
   await expect(resultShare.getByRole('button', { name: 'LINE', exact: true })).toBeVisible();
   // Copy link, X and WhatsApp are folded under "More ways to share" (opened below, after the perfect-score popup closes).

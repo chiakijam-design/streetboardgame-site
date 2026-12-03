@@ -560,7 +560,9 @@ test('出題者10問→共有URL→挑戦者10問→答え合わせ・点数入�
     // 2026-11-21: the only checkbox is the optional score line (unchecked); there is no board opt-in.
     await expect(resultShare.getByRole('checkbox')).toHaveCount(1);
     await expect(resultShare.locator('#result-share-include-score')).not.toBeChecked();
-    await expect(resultShare.getByRole('button', { name: '結果を共有', exact: true })).toBeEnabled();
+    // 2026-12-03 (Astra #2-7): without a share sheet (e.g. Chrome on Linux) the result screen shows copy link first and folds the device share button under more ways, so check it by its attribute wherever it is
+    await expect(resultShare.locator('[data-result-share=native]')).toHaveAttribute('aria-label', '結果を共有');
+    await expect(resultShare.locator('[data-result-share=native]')).toBeEnabled();
     await expect(resultShare.getByRole('button', { name: '結果画像を保存', exact: true })).toBeEnabled();
     await expect(resultShare.getByRole('button', { name: 'LINE', exact: true })).toBeVisible();
     // 2026-11-30: result top three are device share, LINE and save image; copy link, X and WhatsApp are under "ほかの方法".
