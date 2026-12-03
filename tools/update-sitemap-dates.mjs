@@ -16,6 +16,8 @@ export const SOURCES = {
   'https://www.streetboardgame.com/guide/couple-quiz-questions': [{ file: 'guide/couple-quiz-questions.html' }],
   'https://www.streetboardgame.com/guide/team-icebreaker-quiz': [{ file: 'guide/team-icebreaker-quiz.html' }],
   'https://www.streetboardgame.com/guide/kind-questions-and-answer-check': [{ file: 'guide/kind-questions-and-answer-check.html' }],
+  // 2026-12-03 (Astra prev #2-14): the question library page (its catalogue text and links are built from these files)
+  'https://www.streetboardgame.com/challenge/library': [{ file: 'src/challenge/library-catalog.js' }, { file: 'src/generated/library-catalog.js' }],
 };
 
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');

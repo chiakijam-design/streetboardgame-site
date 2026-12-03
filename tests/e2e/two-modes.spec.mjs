@@ -237,7 +237,15 @@ test('トップ下部から挑戦モードの説明を読み、10問クイズ作
   await expect(guideLink).toHaveCount(1);
   await guideLink.click();
   await expect(page).toHaveURL('/challenge-guide');
-  await expect(page.getByRole('heading', { level: 1, name: 'みんなに挑戦してもらう' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'クイズの作り方・答え方' })).toBeVisible(); // 2026-12-03 (Astra prev #2-5)
+  // 2026-12-03 (Astra #2-2): a one-question trial with a fictional creator, checked on this device
+  const trial = page.getByTestId('challenge-guide-try');
+  await trial.getByRole('button', { name: '海', exact: true }).click();
+  await expect(trial.getByText('当たり！', { exact: true })).toBeVisible();
+  await expect(trial.getByRole('link', { name: '今度は自分の答えで作る' })).toHaveAttribute('href', '/challenge');
+  await trial.getByRole('button', { name: '別の答えで試す' }).click();
+  await trial.getByRole('button', { name: '山', exact: true }).click();
+  await expect(trial.getByText('ハズレ', { exact: true })).toBeVisible();
   await expect(page.getByText('あなたの答えを、最大50人が予想します', { exact: true })).toBeVisible();
   await expect(page.getByTestId('challenge-guide-hero')).toBeVisible();
   await expect(page.getByText('PLAY SCENE', { exact: true })).toBeVisible();
@@ -552,7 +560,9 @@ test('出題者10問→共有URL→挑戦者10問→答え合わせ・点数入�
     // 2026-11-21: the only checkbox is the optional score line (unchecked); there is no board opt-in.
     await expect(resultShare.getByRole('checkbox')).toHaveCount(1);
     await expect(resultShare.locator('#result-share-include-score')).not.toBeChecked();
-    await expect(resultShare.getByRole('button', { name: '結果を共有', exact: true })).toBeEnabled();
+    // 2026-12-03 (Astra #2-7): without a share sheet (e.g. Chrome on Linux) the result screen shows copy link first and folds the device share button under more ways, so check it by its attribute wherever it is
+    await expect(resultShare.locator('[data-result-share=native]')).toHaveAttribute('aria-label', '結果を共有');
+    await expect(resultShare.locator('[data-result-share=native]')).toBeEnabled();
     await expect(resultShare.getByRole('button', { name: '結果画像を保存', exact: true })).toBeEnabled();
     await expect(resultShare.getByRole('button', { name: 'LINE', exact: true })).toBeVisible();
     // 2026-11-30: result top three are device share, LINE and save image; copy link, X and WhatsApp are under "ほかの方法".

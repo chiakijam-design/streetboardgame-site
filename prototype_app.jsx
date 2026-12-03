@@ -450,7 +450,7 @@ export function ChallengeGuide() {
             lineHeight: 1.35,
             textShadow: `4px 4px 0 ${theme.cyan}`,
           }}>
-            みんなに挑戦してもらう
+            クイズの作り方・答え方
           </h1>
           <p style={{
             margin: '10px 0 0',
@@ -479,6 +479,8 @@ export function ChallengeGuide() {
             1〜10問後は正解とすれ違いを振り返る答え合わせレポートを確認できます。
           </p>
         </section>
+
+        <GuideTryOneQuestion />
 
         <section aria-label="おすすめの利用場面" style={{
           padding: '15px',
@@ -653,6 +655,46 @@ export function ChallengeGuide() {
       </div>
       <SiteFooter />
     </main>
+  );
+}
+
+// 2026-12-03 (Astra #2-2): without an invite, a visitor can try one question as the answering side. The creator is
+// fictional, the check happens only on this device (nothing is sent), and the end leads to making one's own quiz.
+// The question and choices are library card Q519, so every language already has them.
+const GUIDE_TRY = { title: '日帰りで行くなら', choices: ['温泉', 'テーマパーク', '海', '山', '食べ歩き'], answer: 2 };
+const GUIDE_TRY_COLORS = ['#FF8A3D', '#FFE26B', '#5BD4E8', '#8BD46E', '#C99BFF'];
+function GuideTryOneQuestion() {
+  const [picked, setPicked] = useState(null);
+  const done = picked !== null;
+  return (
+    <section data-testid="challenge-guide-try" aria-labelledby="challenge-guide-try-title" style={guideCardStyle()}>
+      <span style={aboutLabelStyle(theme.yellow)}>ためしに1問</span>
+      <h2 id="challenge-guide-try-title" style={{ margin: '12px 0 0', color: theme.pinkDeep, fontSize: 20, lineHeight: 1.5 }}>ためしに1問、答えを予想してみよう</h2>
+      <p style={paragraph()}>架空の出題者「ミナ」さんが選んだ答えを予想してください。答え合わせはこの端末の中だけで行います。</p>
+      <p style={{ margin: '12px 0 8px', fontSize: 17, fontWeight: 900 }}>Q. {GUIDE_TRY.title}</p>
+      <div style={{ display: 'grid', gap: 8 }}>
+        {GUIDE_TRY.choices.map((choice, index) => (
+          <button key={choice} type="button" disabled={done} aria-pressed={picked === index}
+            onClick={() => setPicked(index)}
+            style={{ ...secondaryButton(), background: done && index === GUIDE_TRY.answer ? GUIDE_TRY_COLORS[index] : picked === index ? '#FFF9D7' : theme.white,
+              boxShadow: `3px 3px 0 ${GUIDE_TRY_COLORS[index]}`, cursor: done ? 'default' : 'pointer', opacity: done && index !== GUIDE_TRY.answer && picked !== index ? 0.55 : 1 }}>
+            {choice}
+          </button>
+        ))}
+      </div>
+      {done ? (
+        <div role="status" style={{ marginTop: 12 }}>
+          <p style={{ margin: 0, fontSize: 20, fontWeight: 900, color: picked === GUIDE_TRY.answer ? theme.pinkDeep : theme.black }}>{picked === GUIDE_TRY.answer ? '当たり！' : 'ハズレ'}</p>
+          <p style={paragraph()}><span>ミナさんの答え：</span><b>{GUIDE_TRY.choices[GUIDE_TRY.answer]}</b></p>
+          <p style={paragraph()}>ミナさんの理由：「何もしないで、波の音を聞いていたいから」</p>
+          <p style={paragraph()}>本番では、友だちがあなたの答えを予想します。外れた問題ほど「なんでそっちなの？」と話が広がります。</p>
+          <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+            <a href="/challenge" style={{ ...primaryButton(), display: 'flex', textDecoration: 'none' }}>今度は自分の答えで作る</a>
+            <button type="button" onClick={() => setPicked(null)} style={secondaryButton()}>別の答えで試す</button>
+          </div>
+        </div>
+      ) : null}
+    </section>
   );
 }
 

@@ -25,14 +25,19 @@ function sortedCategories(catalog) {
     .sort((a, b) => b.questions.length - a.questions.length || a.index - b.index);
 }
 
+// 2026-12-03 (Astra #1-10): each question title opens the creation screen with that question first (/challenge?question=ID),
+// as the text above promises ("どのお題もクイズ作成画面でそのまま選べます").
 function questionItem(question) {
-  return `<li data-qid="${escapeHtml(question.id)}"><b>${escapeHtml(question.title)}</b><span>選択肢：${question.choices.map(escapeHtml).join('／')}</span></li>`;
+  return `<li data-qid="${escapeHtml(question.id)}"><b><a href="/challenge?question=${encodeURIComponent(question.id)}">${escapeHtml(question.title)}</a></b><span>選択肢：${question.choices.map(escapeHtml).join('／')}</span></li>`;
 }
 
 function packSection(packs, byId) {
   const items = packs.map((pack) => {
-    const included = pack.questionIds.map((id) => byId.get(id)).filter(Boolean);
-    const extra = pack.questionIds.length - included.length;
+    // 2026-12-03 (Astra prev #1-11): list the same first 10 questions the creation screen uses (pack order, spares not shown);
+    // the ones added by the operator (not built in) are counted in the note.
+    const firstTen = pack.questionIds.slice(0, 10);
+    const included = firstTen.map((id) => byId.get(id)).filter(Boolean);
+    const extra = firstTen.length - included.length;
     const list = included.length
       ? `<ul class="library-catalog__titles">${included.map((question) => `<li data-qid="${escapeHtml(question.id)}">${escapeHtml(question.title)}</li>`).join('')}</ul>`
       : '';

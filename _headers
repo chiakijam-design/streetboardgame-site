@@ -47,6 +47,10 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/vendor/*
   Cache-Control: public, max-age=31536000, immutable
+# 2026-12-03 (Astra prev #2-12): translation scripts are named by a hash of their content, so the static delivery keeps them for a year too.
+# (The locale .json files in the same folder are read only by the Worker through the ASSETS binding, never by browsers.)
+/locale-assets/*
+  Cache-Control: public, max-age=31536000, immutable
 
 # assets直下の更新可能な画像
 /assets/apple-touch-icon.png

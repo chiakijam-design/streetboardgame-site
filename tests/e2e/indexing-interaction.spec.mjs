@@ -16,8 +16,9 @@ function visibleText(html) {
 
 test('Bing指摘の5ページはJS実行前からページ固有のH1を返す', async ({ page, request }) => {
   for (const [path, heading] of [
-    ['/', 'わたし理解度診断'], ['/challenge', '私のこと、ちゃんと'],
-    ['/challenge-guide', 'みんなに挑戦してもらう'], ['/about', 'About'], ['/product', '製品版もあります'],
+    // 2026-12-03 (Astra prev #2-5): the first heading says what each page does
+    ['/', 'わたし理解度診断'], ['/challenge', 'みんなに挑戦してもらうクイズを作る'],
+    ['/challenge-guide', 'クイズの作り方・答え方'], ['/about', 'About'], ['/product', '製品版もあります'],
   ]) {
     const response = await request.get(path);
     expect(response.status()).toBe(200);

@@ -51,7 +51,8 @@ test('schema.org types are never translated', async () => {
 
 test('the challenge heading reads as one sentence and the pack list has its own heading', async () => {
   // 2026-11-25（Gemini 見直し2）：トップの3行とクイズの2行を、どの言語でも同じ1つの文にした
-  const expected = { en: 'You know me really well, right?', es: 'Me conoces de verdad, ¿no?', pt: 'Você me conhece de verdade, né?' };
+  // 2026-12-03（Astra 前回②-5）：作成画面の見出しは、このページでできること（クイズを作る）にした。キャッチコピーは上の帯に残る
+  const expected = { en: 'Create a quiz for everyone to try', es: 'Crear un cuestionario para que todos lo prueben', pt: 'Criar um questionário para todos experimentarem' };
   for (const [locale, text] of Object.entries(expected)) assert.deepEqual(h1(await get(`/${locale}/challenge`)), [text], locale);
   for (const locale of ['ja', 'en', 'es', 'pt']) {
     const path = (locale === 'ja' ? '' : '/' + locale) + '/challenge/library';

@@ -250,11 +250,9 @@ h1 {
   .legal-nav { padding: 13px; }
   .legal-nav ul { display: grid; grid-template-columns: 1fr 1fr; }
   .legal-nav a { width: 100%; line-height: 1.35; }
-  .data-table,
-  .data-table tbody,
-  .data-table tr,
+  /* 2026-12-03 (Astra #1-4): keep the table (column names stay at the top of each column) and let it scroll sideways
+     inside its own box on narrow screens, instead of stacking every cell without its column name. */
+  .data-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
   .data-table th,
-  .data-table td { display: block; width: 100%; }
-  .data-table tr + tr { margin-top: 10px; }
-  .data-table td { border-top: 0; }
+  .data-table td { min-width: 9.5em; }
 }

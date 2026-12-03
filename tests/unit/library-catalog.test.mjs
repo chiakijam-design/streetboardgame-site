@@ -21,7 +21,8 @@ test('catalog section escapes text and lists every built-in question once', () =
   assert.match(html, /&quot;a&quot;／b/);
   const full = renderLibraryCatalogSection();
   for (const category of LIBRARY_CATALOG) for (const question of category.questions) {
-    assert.ok(full.includes(`<b>${question.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</b>`), question.id);
+    // 2026-12-03 (Astra #1-10): each title links to the creation screen with that question first
+    assert.ok(full.includes(`<b><a href="/challenge?question=${encodeURIComponent(question.id)}">${question.title.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</a></b>`), question.id);
   }
   const page = '<main><div id="challenge-app"></div></main>';
   const injected = injectLibraryCatalog(page);

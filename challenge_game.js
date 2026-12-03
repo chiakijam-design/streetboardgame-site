@@ -52,7 +52,7 @@ import { trackAnalyticsEvent, trackGamePlay } from './src/analytics/events.js';
 import { sendChallengeDailyAction } from './src/analytics/client-daily-actions.js';
 import { rememberShareArrival, sendShareFunnel } from './src/analytics/client-share-funnel.js';
 import { sendChallengeShareAction } from './src/analytics/client-share-actions.js';
-import QRCode from 'qrcode';
+import { loadQRCode } from './src/platform/qr-loader.js';
 
 const COLORS = ['#77bb62', '#3f78bd', '#f5c83b', '#d3313b', '#ef8730'];
 const COLOR_NAMES = ['緑', '青', '黄', '赤', '橙'];
@@ -710,16 +710,18 @@ function createStartView() {
   const preferredCard = allCards.find((card) => card.id === preferredCardId);
   const preferredPack = questionPackBySlug(preferredPackSlug, isEnglish);
   const preferredPackQuestions = questionPackCards(allCards, preferredPackSlug, isEnglish, QUESTION_COUNT);
-  const historyItems = manageHistory();
+  const historyItems = manageHistory().slice(0, 5); // 2026-12-03 (Astra #1-5): the list shows the newest 5; older tokens stay usable until they expire
   const startCopy = challengeStartCopy(currentLocale, translateText);
+  // 2026-12-03 (Astra prev #2-5): the first heading says what this page does (make a quiz); the catchphrase stays in the top bar.
   return shell(
     'わたし理解度診断',
-    '私のこと、ちゃんと分かってるよね？',
+    'みんなに挑戦してもらうクイズを作る',
     startCopy.intro,
     `<nav class="challenge-feature-nav" aria-label="挑戦モードのメニュー">
       <a href="/challenge/library">お題ライブラリ</a>
       ${historyItems.length === 1 ? `<a href="${manageUrl(historyItems[0].code)}">主催者用回答管理</a>` : ''}
     </nav>
+    ${boardLaterListView()}
     ${historyItems.length > 1 ? `<details class="challenge-panel challenge-manage-history" data-testid="manage-history"><summary>主催者用回答管理</summary><ul>${historyItems.map((item) => `<li><a href="${manageUrl(item.code)}"><span data-user-copy>${escapeHtml(item.creatorName || '')}</span> <small>${escapeHtml(new Date(Number(item.updatedAt) || Date.now()).toLocaleString(document.documentElement.lang || 'ja', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</small></a></li>`).join('')}</ul></details>` : ''}
     ${draft ? `<section class="challenge-panel challenge-resume" data-testid="creator-resume">
       <span class="challenge-section-label">途中保存あり</span>
@@ -1140,6 +1142,7 @@ function resultView() {
           ${reviewLines.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}
         </div>
         <small>回答内容をもとに用意された文章から総評を作成しています。</small>
+        ${answerCheckGuideLink()}
       </section>
     </section>
     </details>
@@ -1152,6 +1155,13 @@ function resultView() {
       <a class="challenge-secondary" href="/">トップへ戻る</a>
     </section>
   `;
+}
+
+// 2026-12-03 (Astra #2-4): right after the answer check, one question to keep talking and the "answer check tips" article.
+// The article is written in Japanese only, so other languages show nothing here.
+function answerCheckGuideLink() {
+  if (currentLocale !== 'ja') return '';
+  return `<p class="challenge-note" data-testid="answer-check-guide">外れた問題は「なんでそっちを選んだの？」と理由をひと言だけ聞くと、話が広がります。<a href="/guide/kind-questions-and-answer-check">答え合わせのコツを読む</a></p>`;
 }
 
 // Respondents see aggregated choice shares only when the server returns them
@@ -1259,7 +1269,14 @@ async function refreshBoard() {
   const data = await response.json();
   if (state.roomCode !== roomCode || state.mode !== mode) return;
   if (!response.ok) throw new Error(data.error || 'room-not-found');
-  setState({ ranking: data.participants || [] });
+  // 2026-12-03 (Astra #1-7): a successful refresh also updates the finished count (used by the empty-board text) and clears an earlier refresh error
+  const completed = Number(data.room?.completedParticipants);
+  const patch = { ranking: data.participants || [], error: '' };
+  if (Number.isFinite(completed)) {
+    if (state.room) patch.room = { ...state.room, completedParticipants: completed };
+    if (state.mode === 'result' && state.result) patch.result = { ...state.result, completedParticipants: completed };
+  }
+  setState(patch);
 }
 
 function rankingView() {
@@ -1270,7 +1287,8 @@ function rankingView() {
       <a class="challenge-secondary" href="/challenge?room=${state.room.code}">このクイズに挑戦する</a>
       <button class="challenge-secondary" data-action="copy-url" data-copy-value="${escapeHtml(tagShareUrl(challengeUrl(state.room.code), 'copy', 'board'))}">挑戦用URLをコピー</button>
       <a class="challenge-secondary" href="/challenge">自分も作る</a>
-    </section>`);
+    </section>
+    ${boardLaterView(state.room.code)}`);
 }
 
 function weeklyPacksView() {
@@ -1319,7 +1337,7 @@ function libraryView() {
 }
 
 function publicQuestionExamplesView() {
-  return '<section class="challenge-library-examples" data-testid="public-question-examples"><h2>遊び方</h2><p>遊び方の見本です。実際の回答・利用実績ではありません。</p>' + publicQuestionExamples(allCards, isEnglish).map(card => '<article class="challenge-trend-group"><h3>' + escapeHtml(translateText(card.title)) + '</h3><ol>' + card.choices.map(choice => '<li>' + escapeHtml(translateText(choice)) + '</li>').join('') + '</ol><p><strong>' + escapeHtml(translateText(card.choices[0])) + '</strong> = <strong>' + escapeHtml(translateText(card.choices[0])) + '</strong> → ○</p><p>答え合わせの例：出題者と同じ選択肢を選ぶと1問正解です。</p></article>').join('') + '</section>';
+  return '<section class="challenge-library-examples" data-testid="public-question-examples"><h2>遊び方</h2><p>遊び方の見本です。実際の回答・利用実績ではありません。</p>' + /* 2026-12-03 (Astra #1-9): only after the review status of the questions has been read */ (questionCatalogReady ? publicQuestionExamples(allCards, isEnglish) : []).map(card => '<article class="challenge-trend-group"><h3>' + escapeHtml(translateText(card.title)) + '</h3><ol>' + card.choices.map(choice => '<li>' + escapeHtml(translateText(choice)) + '</li>').join('') + '</ol><p><strong>' + escapeHtml(translateText(card.choices[0])) + '</strong> = <strong>' + escapeHtml(translateText(card.choices[0])) + '</strong> → ○</p><p>答え合わせの例：出題者と同じ選択肢を選ぶと1問正解です。</p></article>').join('') + '</section>';
 }
 
 function recentQuestionTrendsView() {
@@ -1420,10 +1438,13 @@ function bindEvents() {
   const resultDetails = app.querySelector('[data-testid="challenge-result-details"]');
   resultDetails?.addEventListener('toggle', () => { state.resultDetailsOpen = resultDetails.open; });
   document.querySelector('[data-action="start-create"]')?.addEventListener('click', startCreate);
+  // 2026-12-03 (Astra #1-1): going back to the name screen in the middle of creating keeps the chosen questions and answers;
+  // pressing the start button then only renames the draft and returns to the same question.
   document.querySelector('[data-action="back-create"]')?.addEventListener('click', () => setState({
     mode: 'create',
     error: '',
     editingQuestion: false,
+    renamingDraft: true,
   }));
   document.querySelector('[data-action="skip-question"]')?.addEventListener('click', skipCreatorQuestion);
   document.querySelector('[data-action="edit-question"]')?.addEventListener('click', () => {
@@ -1493,6 +1514,8 @@ function bindEvents() {
     button.addEventListener('click', () => copyValue(button));
   });
   document.querySelector('[data-action="save-recent-challenge"]')?.addEventListener('click', saveRecentChallenge);
+  document.querySelector('[data-action="save-board-later"]')?.addEventListener('click', (event) => saveBoardLater(event.currentTarget.dataset.room));
+  document.querySelector('[data-action="forget-board-later"]')?.addEventListener('click', (event) => forgetBoardLater(event.currentTarget.dataset.room));
   document.querySelector('[data-action="refresh-manage"]')?.addEventListener('click', loadManageRoom);
   document.querySelector('[data-action="retry-question-submit"]')?.addEventListener('click', submitCreatorQuestionCandidates);
   document.querySelector('[data-action="report-question"]')?.addEventListener('click', (event) => reportQuestion(event.currentTarget));
@@ -1526,9 +1549,20 @@ function bindEvents() {
 function startCreate() {
   const name = document.getElementById('creator-name')?.value.trim().slice(0, 12) || '';
   if (!name) return showNameRequired('creator-name', { creatorName: '' });
+  if (state.renamingDraft && Array.isArray(state.cards) && state.cards.length === QUESTION_COUNT) {
+    const renamed = { ...state, creatorName: name, error: '', mode: 'creator-edit', editingQuestion: false, renamingDraft: false };
+    saveCreatorDraft(renamed);
+    return setState(renamed);
+  }
   if (allCards.length < QUESTION_COUNT) return setState({ error: 'questions-unavailable' });
   const preferredPack = questionPackBySlug(preferredPackSlug, isEnglish);
-  const packedCards = questionPackCards(allCards, preferredPackSlug, isEnglish, QUESTION_COUNT);
+  let packedCards = questionPackCards(allCards, preferredPackSlug, isEnglish, QUESTION_COUNT);
+  // 2026-12-03 (Astra prev #1-11): as the pack page says, when some pack questions are under review, other public
+  // questions fill the quiz up to 10 (before, creation stopped with an error).
+  if (preferredPack && packedCards.length > 0 && packedCards.length < QUESTION_COUNT) {
+    const used = new Set(packedCards.map((card) => String(card.id)));
+    packedCards = [...packedCards, ...pickChallengeCards(allCards.filter((card) => !used.has(String(card.id))), QUESTION_COUNT - packedCards.length)];
+  }
   if (preferredPack && packedCards.length !== QUESTION_COUNT) {
     return setState({ error: 'questions-unavailable' });
   }
@@ -2325,6 +2359,7 @@ async function createChallengeResultCanvas(result) {
     if (!result.code) return loadResultImage(RESULT_QR_IMAGE_SRC);
     try {
       const qr = document.createElement('canvas');
+      const QRCode = await loadQRCode();
       await QRCode.toCanvas(qr, joinUrl, { width: 184, margin: 1, errorCorrectionLevel: 'M' });
       return qr;
     } catch { return loadResultImage(RESULT_QR_IMAGE_SRC); }
@@ -2618,7 +2653,7 @@ function saveCurrentProgress(patch) {
 }
 
 function saveCreatorDraft(value) {
-  writeStorage(CREATOR_DRAFT_KEY, {
+  const saved = writeStorage(CREATOR_DRAFT_KEY, {
     creatorName: value.creatorName,
     cards: value.cards,
     answers: value.answers,
@@ -2626,6 +2661,23 @@ function saveCreatorDraft(value) {
     questionSubmissionConsent: value.questionSubmissionConsent !== false,
     updatedAt: Date.now(),
   });
+  // 2026-12-03 (Astra #1-6): when the device cannot keep the draft (storage full or blocked), say so instead of moving on silently.
+  // The answers stay on screen; the message (already translated for every locale) asks the player to keep this tab open.
+  showDraftSaveWarning(!saved);
+  return saved;
+}
+
+function showDraftSaveWarning(on) {
+  let note = document.getElementById('draft-save-warning');
+  if (!on) { note?.remove(); return; }
+  if (!note) {
+    note = document.createElement('p');
+    note.id = 'draft-save-warning';
+    note.setAttribute('role', 'status');
+    Object.assign(note.style, { position: 'fixed', left: '12px', right: '12px', bottom: '12px', zIndex: '50', margin: '0', padding: '10px 14px', borderRadius: '10px', background: '#fff4e5', color: '#7a3e00', border: '1px solid #f0c48a', fontSize: '14px', textAlign: 'center' });
+    document.body.append(note);
+  }
+  note.textContent = translateText('この端末に保存できませんでした。このタブは閉じずに開いたままにしてください。');
 }
 
 function creatorDraft() {
@@ -2678,11 +2730,55 @@ function saveParticipantToken(code, token) {
   }
 }
 
+// 2026-12-03 (Astra #1-5): keep every manage token until it expires (30 days, as the screen says), up to 50 on this device.
+// Only the list of recent quizzes shows the newest 5, so saving a 6th quiz no longer drops the first quiz's manage access.
+// 2026-12-03 (Astra #2-5): "see this board later". Only when the person presses the button, this device keeps the
+// board's room code (no answers, no tokens) for 30 days; the start screen lists them, and "stop saving" removes one.
+const BOARD_LATER_KEY = 'watachan-board-later:v1';
+const BOARD_LATER_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+const BOARD_LATER_MAX = 10;
+function boardLaterItems() {
+  const value = readStorage(BOARD_LATER_KEY);
+  const now = Date.now();
+  return Array.isArray(value)
+    ? value.filter((item) => item && /^[A-Z2-9]{8}$/.test(item.code) && Number(item.savedAt) > 0 && now - Number(item.savedAt) <= BOARD_LATER_KEEP_MS)
+    : [];
+}
+function saveBoardLater(code) {
+  if (!/^[A-Z2-9]{8}$/.test(code || '')) return;
+  const next = [{ code, creatorName: String(state.room?.creatorName || '').slice(0, 12), savedAt: Date.now() },
+    ...boardLaterItems().filter((item) => item.code !== code)].slice(0, BOARD_LATER_MAX);
+  const saved = writeStorage(BOARD_LATER_KEY, next);
+  setState({ boardLaterSaved: saved ? code : '', boardLaterFailed: !saved });
+}
+function forgetBoardLater(code) {
+  writeStorage(BOARD_LATER_KEY, boardLaterItems().filter((item) => item.code !== code));
+  setState({ boardLaterSaved: '', boardLaterFailed: false });
+}
+function boardLaterView(code) {
+  const saved = boardLaterItems().some((item) => item.code === code);
+  return `<section class="challenge-panel" data-testid="board-later">
+    ${saved
+      ? `<p class="challenge-note" role="status">${escapeHtml(translateText('この端末に30日間保存しました。はじめの画面からこのボードを開けます。'))}</p>
+         <button class="challenge-secondary" data-action="forget-board-later" data-room="${escapeHtml(code)}">${escapeHtml(translateText('保存をやめる'))}</button>`
+      : `<button class="challenge-secondary" data-action="save-board-later" data-room="${escapeHtml(code)}">${escapeHtml(translateText('このボードをあとで見る'))}</button>
+         <p class="challenge-note">${escapeHtml(translateText('みんなで使う端末では保存しないでください。'))}</p>
+         ${state.boardLaterFailed ? `<p class="challenge-error" role="alert">${escapeHtml(translateText('この端末に保存できませんでした。このタブは閉じずに開いたままにしてください。'))}</p>` : ''}`}
+  </section>`;
+}
+function boardLaterListView() {
+  const items = boardLaterItems().slice(0, 5);
+  if (!items.length) return '';
+  return `<details class="challenge-panel challenge-manage-history" data-testid="board-later-list"><summary>${escapeHtml(translateText('あとで見るボード'))}</summary><ul>${items.map((item) => `<li><a href="${languagePrefix}/challenge/ranking?room=${encodeURIComponent(item.code)}"><span data-user-copy>${escapeHtml(item.creatorName || '')}</span> <small>${escapeHtml(new Date(Number(item.savedAt)).toLocaleDateString(document.documentElement.lang || 'ja', { month: 'numeric', day: 'numeric' }))}</small></a></li>`).join('')}</ul></details>`;
+}
+
+const MANAGE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+const MANAGE_KEEP_MAX = 50;
 function saveManageRoom(code, token, creatorName) {
   const next = [
     { code, token, creatorName, updatedAt: Date.now() },
     ...manageHistory().filter((item) => item.code !== code),
-  ].slice(0, 5);
+  ].slice(0, MANAGE_KEEP_MAX);
   return writeStorage(MANAGE_HISTORY_KEY, next);
 }
 
@@ -2716,8 +2812,9 @@ function paintRecentChallengeSave() {
 
 function manageHistory() {
   const value = readStorage(MANAGE_HISTORY_KEY);
+  const now = Date.now();
   return Array.isArray(value)
-    ? value.filter((item) => /^[A-Z2-9]{8}$/.test(item.code) && /^[a-f0-9]{48}$/i.test(item.token))
+    ? value.filter((item) => /^[A-Z2-9]{8}$/.test(item.code) && /^[a-f0-9]{48}$/i.test(item.token) && !(Number(item.updatedAt) > 0 && now - Number(item.updatedAt) > MANAGE_KEEP_MS))
     : [];
 }
 

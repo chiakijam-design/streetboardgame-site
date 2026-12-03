@@ -54,7 +54,25 @@ export function translateText(value) {
     if (legacy !== raw) return translator.translate(legacy);
   }
   const direct = translator.translate(raw);
-  return direct !== raw ? direct : translator.translate(translateLegacyEnglish(raw));
+  if (direct !== raw) return direct;
+  const shorter = translateShortQuizCount(raw);
+  if (shorter !== undefined) return shorter;
+  return translator.translate(translateLegacyEnglish(raw));
+}
+
+// 2026-12-03 (Astra #1-8): quizzes can have 1-10 questions, but the catalogs hold the 10-question wording
+// ("{0}問目、全10問", "{0}/10問 正解", the result image text). For a shorter quiz, translate the same sentence
+// with 10 and put the real total back into the one "10" of the translation. If that is not unambiguous, keep the source.
+function translateShortQuizCount(raw) {
+  const m = raw.match(/全(\d+)問|\/(\d+)問/);
+  const total = m && (m[1] || m[2]);
+  if (!total || total === '10' || Number(total) > 10 || Number(total) < 1) return undefined;
+  const base = raw.replace(`全${total}問`, '全10問').replace(`/${total}問`, '/10問');
+  if (base === raw) return undefined;
+  const translated = translateText(base);
+  if (translated === base) return undefined;
+  const tens = translated.match(/(?<!\d)10(?!\d)/g) || [];
+  return tens.length === 1 ? translated.replace(/(?<!\d)10(?!\d)/, total) : undefined;
 }
 
 
