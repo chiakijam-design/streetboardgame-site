@@ -43,7 +43,8 @@ export async function localePageResponse(request, env, url, rawPath, path, handl
         if (shared.personalized) headers.set('cache-control', 'no-store');
         return new Response(shared.html, { status: 200, headers });
       }
-      if (hiddenIds && hiddenIds.size) return new Response(stripHiddenQuestions(await prepared.text(), hiddenIds), { status: 200, headers });
+      // 2026-12-04（Astra 見直し03）：非公開の一覧が読めない（null）ときも、お題の部分を外して返す
+      if (request.method !== 'HEAD' && (hiddenIds === null || hiddenIds?.size)) return new Response(stripHiddenQuestions(await prepared.text(), hiddenIds), { status: 200, headers });
       return new Response(request.method === 'HEAD' ? null : prepared.body, { status: 200, headers });
     }
   }
