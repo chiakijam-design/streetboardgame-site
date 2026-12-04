@@ -67,7 +67,8 @@ UPDATE_GOLDEN=1 node --test tests/unit/questions-api-golden.test.mjs
 
 | PR | 移したもの | 移した先 | 読み先を向け直したテスト |
 |---|---|---|---|
-| 1本目 | 安全の見出し（CSP・nonce・国ごとの計測の選び方・AdSense・言語の外枠・問題の字の先読み）と定期処理 | `src/worker/security-headers.js`・`src/worker/scheduled.js` | analytics-guard・clarity-config |
+| 1本目（#86） | 安全の見出し（CSP・nonce・国ごとの計測の選び方・AdSense・言語の外枠・問題の字の先読み）と定期処理 | `src/worker/security-headers.js`・`src/worker/scheduled.js` | analytics-guard・clarity-config |
+| 2本目 | ページの SEO の印の書きかえ（題・説明・canonical・OGP・構造化データ・noscript・10問パック一覧の印・招待の og:url）と、説明ページ（遊び方・About・製品版）の中身 | `src/worker/page-meta.js`・`src/worker/info-pages.js` | なし（文字列で読むテストの対象は移していない） |
 
 ## `src/challenge/api.js`（W3：DB の読み書きを1か所に）
 

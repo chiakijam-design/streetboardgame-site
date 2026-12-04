@@ -36,5 +36,5 @@ pnpm test                                 # 単体テスト＋画面テスト
 
 - 生成物はリポジトリに保存し、そのまま本番に出ます。自動テストは作り直して差分が出ないことを確かめます。
 - Worker の振り分けを含むローカル確認には `tools/test-server.mjs` を使います。
-- Worker の入口は `_worker.js`（道の振り分け）。役目ごとの処理は `src/worker/` に分けています（作り直し W1・2026-12-04〜）：`src/worker/security-headers.js`（すべての応答の安全の見出し・CSP・国ごとの計測の選び方・AdSense・言語の外枠）、`src/worker/scheduled.js`（定期処理）。
+- Worker の入口は `_worker.js`（道の振り分け）。役目ごとの処理は `src/worker/` に分けています（作り直し W1・2026-12-04〜）：`src/worker/security-headers.js`（すべての応答の安全の見出し・CSP・国ごとの計測の選び方・AdSense・言語の外枠）、`src/worker/scheduled.js`（定期処理）、`src/worker/page-meta.js`（ページの題・説明・OGP・構造化データの書きかえ）、`src/worker/info-pages.js`（遊び方・About・製品版の題・説明・よくある質問）。
 - 運用・プライバシーの設定は [docs/PRIVACY_OPERATIONS.md](./docs/PRIVACY_OPERATIONS.md)、公開の手順は [DEPLOY_CLOUDFLARE.md](./DEPLOY_CLOUDFLARE.md)、資料の一覧は [docs/README.md](./docs/README.md)。
