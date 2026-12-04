@@ -17,7 +17,7 @@ P0-W（安全網）で足した golden のテストもここに書く。作り�
 
 - 偽の D1：`migrations/` を番号順に全部入れたメモリの中の SQLite（本番と同じ表）。SQL の中の `'now'` は止めた時計を読む。
 - 偽の ASSETS：リポジトリのファイルをそのまま配る。`.assetsignore` に書いたファイルは本番と同じく配らない（404）。GET・HEAD 以外は 405。本物と違う所（ETag・307 の転送・圧縮）は golden に入れない。
-- 時計：2026-12-05 00:00 JST で止め、1手ごとに1秒進める。部屋のコード・鍵・ハッシュ・UUID・CSP の nonce は伏せる。組み立てのたびに変わるファイル名の印（`dist/…-HASH.js` など）も伏せるので、`challenge_game.js` を分けても HTML の golden は揺れない。
+- 時計：2026-12-05 00:00 JST で止め、1手ごとに1秒進める。部屋のコード・鍵・ハッシュ・UUID・CSP の nonce は伏せる。組み立てのたびに変わるファイル名の印（`dist/…-HASH.js` など）も伏せるので、`challenge_game.js` を分けても HTML の golden は揺れない。道の名前（golden のキー）の中の同じ印も伏せる（2026-12-04 本人OK。例 `GET /dist/challenge_game-<hash>.js`）。束の中身が同じかは、golden ではなく束を比べる確かめで見る（`docs/refactor/wata-split.md`）。
 - 外への通信は止めてある（本物のサービスを呼ばない）。
 
 ### golden がずれたとき
