@@ -71,7 +71,10 @@ UPDATE_GOLDEN=1 node --test tests/unit/questions-api-golden.test.mjs
 | 2本目（#87） | ページの SEO の印の書きかえ（題・説明・canonical・OGP・構造化データ・noscript・10問パック一覧の印・招待の og:url）と、説明ページ（遊び方・About・製品版）の中身 | `src/worker/page-meta.js`・`src/worker/info-pages.js` | なし（文字列で読むテストの対象は移していない） |
 | 3本目（#88） | ない住所の案内ページ（404・訳つき）と、静的なファイルのキャッシュの決まり（1年キャッシュの名前の形・「?v=」つき・llms.txt・共有画像） | `src/worker/not-found.js`・`src/worker/static-assets.js` | codex-growth-20261127 |
 | 4本目（#89） | 転送・410・昔の住所（終わったページ・組み立ての中間ファイル・「.html」の住所・言語のトップの「/」・昔のゲーム・昔の Wix）と、API の入口（workers.dev での運営の画面の遮断を含む） | `src/worker/redirects.js`・`src/worker/api-routes.js` | なし |
-| 5本目 | 10問パックのページ・英西葡の読みもの・改定前の規約・規約などのページ・運営の画面・説明ページの段 | `src/worker/content-pages.js`・`src/worker/legal-pages.js`・`src/worker/ops-page.js`・`src/worker/info-page-route.js` | seo-config・codex-review-20261126（パックの段・改定前の規約の段） |
+| 5本目（#90） | 10問パックのページ・英西葡の読みもの・改定前の規約・規約などのページ・運営の画面・説明ページの段 | `src/worker/content-pages.js`・`src/worker/legal-pages.js`・`src/worker/ops-page.js`・`src/worker/info-page-route.js` | seo-config・codex-review-20261126（パックの段・改定前の規約の段） |
+| 6本目 | 言語のページ・クイズの画面・どの段にも当たらない住所の静的なファイル。使われていない jsonResponse を削除。tools/test-server.mjs の HASHED_BUILD_ASSET_PATH を本番と同じ1か所から読む | `src/worker/locale-pages.js`・`src/worker/challenge-pages.js`・`src/worker/static-assets.js` | codex-review-20261126（言語のページの段） |
+
+W1 で `_worker.js` は 961行 → 約100行（入口と段の順番だけ）になった。表の上の「今の場所」の行番号は W1 の前のもの。
 
 ## `src/challenge/api.js`（W3：DB の読み書きを1か所に）
 

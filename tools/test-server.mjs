@@ -10,7 +10,8 @@ globalThis.fetch = guardTestFetch(globalThis.fetch.bind(globalThis));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const host = '127.0.0.1';
 const port = Number(process.env.TEST_PORT || 4173);
-const HASHED_BUILD_ASSET_PATH = /^\/(?:dist\/(?:[a-z0-9_]+-[a-z0-9]{8}\.js|[a-z0-9-]+-[a-f0-9]{12}\.css)|assets\/vendor\/react(?:-dom)?\.production\.min-[a-f0-9]{12}\.js)$/i;
+// 2026-12-04（W1）：1年キャッシュするファイルの名前の形は、本番の Worker と同じ決まり（src/worker/static-assets.js）を読む。
+import { HASHED_BUILD_ASSET_PATH } from '../src/worker/static-assets.js';
 
 class MemoryKV {
   constructor() { this.values = new Map(); }
