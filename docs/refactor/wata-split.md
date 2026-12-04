@@ -60,6 +60,7 @@ W3-2 で、呼ぶ側は元の `bind` の引数の式を、そのままの順で�
    ```
 
    「移した宣言」は、PR の説明に名前を全部書く（ただの値の定数と、それを書きかえる関数といっしょに移した変数だけ）。
+   分けたファイルどうしの束の中の並びは、ファイルを足すと変わってよいので、`--moved` には src/challenge-game/ にある移した宣言を（前の PR の分も）全部書く。W2 を終えた時点の全部は25：W2-1 の12・W2-2 の10・W2-3 の3（下の表）。
 4. `challenge_game.js` を文字列で読む単体テスト8本は、読み先を「入口と分けたファイル全部」に向け直す（期待する中身は変えない）。
    `tools/export-localization-source.mjs`・`tools/prepare-translation-corpus.mjs`（訳の元の棚卸し）の読むファイルにも、分けたファイルを足す。
    単体テストは `tests/helpers/challenge-game-source.mjs` から読む（入口と src/challenge-game/ のファイル全部）。
