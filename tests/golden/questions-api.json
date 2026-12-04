@@ -1495,17 +1495,17 @@
         "event_key": "<sha#5>",
         "session_id": "<uuid#27>",
         "device_hash": "<sha#6>",
-        "ip_hash": "<sha#3>",
+        "ip_hash": "<sha#7>",
         "question_id": "Q001",
         "mode": "challenge",
         "event": "shown",
         "created_at": 1796396412000
       },
       {
-        "event_key": "<sha#7>",
+        "event_key": "<sha#8>",
         "session_id": "<uuid#27>",
         "device_hash": "<sha#6>",
-        "ip_hash": "<sha#3>",
+        "ip_hash": "<sha#7>",
         "question_id": "Q001",
         "mode": "challenge",
         "event": "skipped",
@@ -1533,19 +1533,19 @@
     ],
     "question_submission_limits": [
       {
-        "rate_key": "2026-12-04:6881fdfdc716ffdf2201d55e2b3f590461e2234cebd62fa05fd7609bbd0e5bc0",
+        "rate_key": "2026-12-04:e683184b986ada5700f1f5fafa596f8dcf090120cd328b7888e3ec460a1abfc8",
         "question_count": 3,
         "expires_at": 1796569222000
       },
       {
-        "rate_key": "2026-12-04:e8115d0c91aecb4e31a10f8300a04b8e504e0a01ae159f6fb647c7c7e1b746da",
+        "rate_key": "2026-12-04:0e2fb2d140206be88cacf82b4776309613cb0bd9ba4966a9f5990c9b473e31f8",
         "question_count": 20,
         "expires_at": 1796569224000
       }
     ],
     "question_report_rate_limits": [
       {
-        "rate_key": "1796396400000:6881fdfdc716ffdf2201d55e2b3f590461e2234cebd62fa05fd7609bbd0e5bc0",
+        "rate_key": "1796396400000:b43cb7cd0a44bed2e6c076f39299bd6dff9ef43b2cb165ab84cac9b206749ce0",
         "window_start": 1796396400000,
         "report_count": 3,
         "expires_at": 1796400000000
