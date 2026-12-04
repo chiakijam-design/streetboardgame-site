@@ -26,8 +26,8 @@ import {recountLibraryCatalog,stripHiddenQuestions,trimPackQuestions} from '../.
 import {renderLibraryCatalogSection} from '../../src/challenge/library-catalog.js';
 import {renderPackPage} from '../../src/content/search-copy.js';
 import {pickChallengeCards} from '../../src/challenge/data.js';
-// 2026-12-04（W1）：パックのページの段は src/worker/content-pages.js、改定前の規約の段は src/worker/legal-pages.js に移した（中身は同じ）。言語のページの段はまだ _worker.js。
-const game=fs.readFileSync('challenge_game.js','utf8'),worker=['_worker.js','src/worker/content-pages.js','src/worker/legal-pages.js'].map((f)=>fs.readFileSync(f,'utf8')).join('\n');
+// 2026-12-04（W1）：パックのページの段は src/worker/content-pages.js、改定前の規約の段は src/worker/legal-pages.js、言語のページの段は src/worker/locale-pages.js に移した（中身は同じ）。
+const game=fs.readFileSync('challenge_game.js','utf8'),worker=['src/worker/locale-pages.js','src/worker/content-pages.js','src/worker/legal-pages.js'].map((f)=>fs.readFileSync(f,'utf8')).join('\n');
 const fnSrc=(name)=>{const s=game.indexOf(`function ${name}(`);const t=game.slice(s);const n=t.slice(1).search(/\n(?:async )?function /);return n<0?t:t.slice(0,n+1);};
 test('#1-9 a draft question hidden after saving is swapped out on resume / publish, and the server refuses it',()=>{
  const toCard=(c)=>({...c,sourceId:c.id,choices:c.choices.slice(0,5)});
