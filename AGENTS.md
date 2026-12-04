@@ -38,7 +38,7 @@ e2e のテストで固めてある画面の形は、本人が決めたもので�
 
 ## 作り
 
-- 本体の JavaScript を分けるのは別の大工事として見送り中（大きいのは34言語の文言。QR などは約5%）。
+- 本体の JavaScript は、2026-12-04 の作り直し（W1〜W4）で役目ごとに分けた：振り分けは `src/worker/`、D1 の文は `src/db/`、クイズの画面は `src/challenge-game/`（`challenge_game.js` は状態・起動・描画の入口だけ）、古い文言は `src/i18n/legacy-ui-text.js`（表）・`legacy-patterns.js`（決まり）・`legacy-copy.js`（引き方）。束の中身が前と同じかは `scripts/compare-bundle/compare.mjs` で比べる。
 
 # 文書の管理
 
