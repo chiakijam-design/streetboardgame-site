@@ -624,7 +624,8 @@ function sanitizeCards(value) {
       throw apiError('invalid-card', 400);
     }
     return {
-      id: String(card && card.id || '').slice(0, 24),
+      // 2026-12-05（F1 Codex 08）：お題の番号は sourceId と同じ80文字まで（英語の採用お題 CUSEN… は25文字で、24文字で切ると元のお題に数えられなかった）
+      id: String(card && card.id || '').slice(0, 80),
       sourceId: /^[A-Za-z0-9_-]{2,80}$/.test(String(card && card.sourceId || ''))
         ? String(card.sourceId)
         : '',
@@ -1016,6 +1017,10 @@ function approvedLibraryCard(row) {
 
 async function recordQuestionPlays(env, cards, playedAt) {
   const d1 = await ensureD1(env);
+  // 2026-12-05（F1 Codex 08）：前の版で24文字に切られて保存された英語の採用お題（CUSEN…）は、残っている元の番号で引く。
+  // 本文と選択肢が公開中のお題と同じときだけ数える（下の照合はそのまま）。
+  cards = cards.map((card) => (String(card.id || '').length === 24 && /^CUSEN/.test(card.id || '') && String(card.sourceId || '').startsWith(card.id)
+    ? { ...card, id: card.sourceId } : card));
   const ids = cards.map((card) => card.id);
   const catalog = new Map();
   if (d1) {

@@ -7,7 +7,8 @@ import { consumeCostBudget, costBudgetResponse } from '../cost/guard.js';
 import { ensureQuestionSchema } from '../db/question-schema.js';
 import { questionSubmissionInsertStatement, readPendingQuestionSubmissionsPage, readQuestionSubmissionsForOperations, countPendingQuestionSubmissions, readQuestionSubmissionForReview, questionSubmissionReviewStatement } from '../db/question-submissions.js';
 import { questionSubmissionFlagsInsertStatement } from '../db/question-submission-flags.js';
-import { readPublicQuestionCatalog, readQuestionCatalogForOperations, readQuestionCatalogReportTarget, quarantineQuestionCatalogRow, approvedQuestionCatalogInsertStatement, saveQuestionCatalogRow, readQuestionCatalogRowForOperations } from '../db/question-catalog.js';
+import { isSubmissionSourceMode, sourceModeLanguage, catalogIdPrefix, catalogIdLanguage } from './question-language.js';
+import { readPublicQuestionCatalog, readNonApprovedQuestionIds, readQuestionCatalogForOperations, readQuestionCatalogReportTarget, quarantineQuestionCatalogRow, approvedQuestionCatalogInsertStatement, saveQuestionCatalogRow, readQuestionCatalogRowForOperations } from '../db/question-catalog.js';
 import { readQuestionSelectionStats, addQuestionSelectionStatAfterInsert, readQuestionSelectionStatsForOperations } from '../db/question-selection-stats.js';
 import { insertQuestionSelectionEventWithinLimit, readQuestionSelectionEventKey } from '../db/question-selection-events.js';
 import { insertQuestionReport, countQuestionReports, readQuestionReportsForOperations } from '../db/question-reports.js';
@@ -161,13 +162,20 @@ async function createSubmissions(request, env) {
 async function publicCatalog(env) {
   const result = await readPublicQuestionCatalog(env.REMOTE_DB);
   const rows = (result?.results || []).map(mapCatalogRow);
+  // 2026-12-05（F1 Codex 02）：非公開にした投稿のお題も番号だけは知らせる（下書きに残ったお題を再開のときに差し替えるため。
+  // 前は既定のお題だけで、部屋を作るときにサーバーが断っても、読み込み直しても同じお題が残った）。
+  const hiddenResult = await readNonApprovedQuestionIds(env.REMOTE_DB);
+  const hiddenIds = [...new Set([
+    ...rows.filter((row) => row.status !== 'approved').map((row) => row.id),
+    ...(hiddenResult?.results || []).map((row) => String(row.question_id)),
+  ])];
   // Public data carries only what the game needs: ID, title, choices, category,
   // plus the kind (built-in / user-made / candidate) and language used to pick
   // cards. Report counts, quarantine notes and history stay admin-only
   // (2026-11-15). Built-in questions taken out of use are listed by ID only.
   return {
     questions: rows.filter((row) => row.status === 'approved').map(publicQuestion),
-    hiddenIds: rows.filter((row) => row.status !== 'approved').map((row) => row.id),
+    hiddenIds,
   };
 }
 
@@ -406,9 +414,10 @@ async function reviewSubmission(request, env, submissionId) {
       choices: body.choices || JSON.parse(current.choices_json),
       sourceQuestionId: current.source_question_id,
     });
-    const isEnglishSubmission = String(current.source_mode || '').endsWith('-en');
+    // 2026-12-05（F1 Codex 10）：番号の頭は投稿した画面の言語で決める（src/questions/question-language.js）
+    const submissionLanguage = sourceModeLanguage(current.source_mode);
     // 2026-12-04（Astra 見直し07）：番号は候補ごとに決まった値（採用のたびに新しい番号を作らない）。
-    catalogId = `${isEnglishSubmission ? 'CUSEN' : 'CUS'}${(await sha256Hex(`question-submission:${submissionId}`)).slice(0, 20).toUpperCase()}`;
+    catalogId = `${catalogIdPrefix(submissionLanguage)}${(await sha256Hex(`question-submission:${submissionId}`)).slice(0, 20).toUpperCase()}`;
     statements.push(
       questionSubmissionReviewStatement(env.REMOTE_DB, decision, now, reviewNote, catalogId, submissionId),
       approvedQuestionCatalogInsertStatement(
@@ -416,7 +425,7 @@ async function reviewSubmission(request, env, submissionId) {
         catalogId,
         question.sourceQuestionId,
         question.title,
-        sanitizeShortText(body.category, 60) || (isEnglishSubmission ? 'Community questions' : 'みんなのお題'),
+        sanitizeShortText(body.category, 60) || (submissionLanguage !== 'ja' ? 'Community questions' : 'みんなのお題'),
         JSON.stringify(question.choices),
         1,
         1,
@@ -499,8 +508,7 @@ function sanitizeQuestion(value) {
 }
 
 function normalizeSourceMode(value) {
-  if (value === 'challenge' || value === 'live-challenge'
-    || value === 'challenge-en' || value === 'live-challenge-en') return value;
+  if (isSubmissionSourceMode(value)) return value;
   throw apiError('question-source-mode-invalid', 400);
 }
 
@@ -531,7 +539,7 @@ function mapCatalogRow(row) {
     quarantinedAt: row.quarantined_at == null ? null : Number(row.quarantined_at),
     quarantineReason: row.quarantine_reason || '',
     previousStatus: row.previous_status || '',
-    language: String(row.question_id || '').startsWith('CUSEN') ? 'en' : 'ja',
+    language: catalogIdLanguage(row.question_id),
   };
 }
 
@@ -548,7 +556,7 @@ function mapSubmissionRow(row) {
   return {
     id: row.submission_id,
     sourceMode: row.source_mode,
-    language: String(row.source_mode || '').endsWith('-en') ? 'en' : 'ja',
+    language: sourceModeLanguage(row.source_mode),
     sourceQuestionId: row.source_question_id || null,
     title: row.title,
     choices: parseChoices(row.choices_json),

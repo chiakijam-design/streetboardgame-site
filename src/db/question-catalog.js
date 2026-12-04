@@ -17,6 +17,12 @@ export function readPublicQuestionCatalog(db) {
   `).all();
 }
 
+// 2026-12-05（F1 Codex 02）：公開をやめたお題の番号（既定のお題も、採用したあと非公開にした投稿のお題も）。
+// 本文は読まない。投稿のお題は採用してはじめてこの表に入るので、審査前の候補の番号は入らない。
+export function readNonApprovedQuestionIds(db) {
+  return db.prepare("SELECT question_id FROM question_catalog WHERE status <> 'approved'").all();
+}
+
 export function readQuestionCatalogForOperations(db) {
   return db.prepare(`
       SELECT q.question_id, q.source_kind, q.source_ref, q.title, q.category, q.choices_json, q.status,

@@ -6,6 +6,7 @@ import { pickChallengeCards } from '../../challenge/data.js';
 import { questionPackBySlug, questionPackCards, packStartPlan } from '../../challenge/packs.js';
 import { changedQuestionCandidates, hiddenQuestionIdSet, recordQuestionSelectionEvent, submitQuestionCandidates } from '../../questions/catalog.js';
 import { editedQuestionValue } from '../../i18n/display-copy.js';
+import { submissionSourceMode } from '../../questions/question-language.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { QUESTION_COUNT, CREATOR_DRAFT_KEY, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState } from '../../../challenge_game.js';
@@ -298,7 +299,8 @@ async function submitCreatorQuestionCandidates() {
   try {
     const result = await submitQuestionCandidates({
       consent: true,
-      sourceMode: isEnglish ? 'challenge-en' : 'challenge',
+      // 2026-12-05（F1 Codex 10）：書いた画面の言語で送る（スペイン語の画面の問題を英語として送らない）
+      sourceMode: submissionSourceMode(currentLocale),
       questions: state.questionSubmissionCandidates,
     });
     setState({
