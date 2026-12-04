@@ -5,5 +5,4 @@
 
 /watachan    /  301
 /watachan/   /  301
-/contact     /about?to=contact  301
-/contact/    /about?to=contact  301
+# /contact と /contact/ は Worker が /about?to=contact へ転送する（?analytics=exclude を引き継ぐため・2026-12-05 F1 Codex 07）

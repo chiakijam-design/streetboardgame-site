@@ -14,6 +14,13 @@ import { adsenseConfigFor, injectAdsenseConfig, ADSENSE_CSP } from '../ads/adsen
 const CLARITY_COLLECT_SOURCES = Array.from('abcdefghijklmnopqrstuvwxyz',
   (letter) => `https://${letter}.clarity.ms/collect`).join(' ');
 
+// 2026-12-05（F1 Codex 06）：計測の対象ではないが、テンプレートを書き換えて返す HTML（主催者用回答管理）。
+export function rewrittenPrivateHtmlPath(path) {
+  const parts = String(path || '').split('/').filter(Boolean);
+  if (PUBLIC_LOCALES.includes(parts[0])) parts.shift();
+  return parts.join('/') === 'challenge/manage';
+}
+
 export async function withSecurityHeaders(response, request, env, pvMode = 'consent', googleRegion = null) {
   if (response.status === 101 || response.webSocket) return response;
   const headers = new Headers(response.headers);
@@ -62,9 +69,13 @@ export async function withSecurityHeaders(response, request, env, pvMode = 'cons
     headers.set('cross-origin-opener-policy', 'same-origin');
     headers.set('cross-origin-resource-policy', 'same-origin');
   }
-  if (isHtml && response.ok && !env?.__STATIC_HTML_BUILD && pvPublicPath(requestPath, PUBLIC_LOCALES)) {
+  // 2026-12-05（F1 Codex 06）：主催者用回答管理（/challenge/manage・言語つきも）は計測の対象ではないが、
+  // 同じく nonce・言語を書き換えた HTML なので、キャッシュしない（AGENTS.md「HTML はキャッシュしない」）。
+  if (isHtml && response.ok && !env?.__STATIC_HTML_BUILD && (pvPublicPath(requestPath, PUBLIC_LOCALES) || rewrittenPrivateHtmlPath(requestPath))) {
     // Apply to GET and HEAD; never share country-specific rewritten HTML.
     // Underlying static assets retain their independent cache policy.
+    headers.delete('etag');
+    headers.delete('last-modified');
     headers.set('cache-control', 'private, no-store');
     headers.set('cdn-cache-control', 'no-store');
     headers.set('cloudflare-cdn-cache-control', 'no-store');

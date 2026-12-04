@@ -21,11 +21,19 @@ export async function challengePageResponse(request, env, url, rawPath, path) {
 
   if (CHALLENGE_PAGE_PATHS.has(path)) {
     const challengeUrl = new URL('/challenge.html', url.origin);
+    // 2026-12-05（F1 Codex 06）：書き換える HTML の元は、いつも中身ごと受け取る（条件付きの見出しを渡さない）。
+    // 元が 200 で返らないとき（一時的な障害など）は、そのまま空の本文で 304 などを作らず、再読み込みできる 503 にする。
+    const templateHeaders = new Headers(request.headers);
+    templateHeaders.delete('if-none-match');
+    templateHeaders.delete('if-modified-since');
     const response = await env.ASSETS.fetch(new Request(challengeUrl.toString(), {
       method: 'GET',
-      headers: request.headers,
+      headers: templateHeaders,
     }));
+    if (response.status !== 200) return templateUnavailable(request);
     const headers = new Headers(response.headers);
+    headers.delete('etag');
+    headers.delete('last-modified');
     headers.set('content-type', 'text/html; charset=UTF-8');
     if (url.searchParams.has('room') || path === '/challenge/manage' || path === '/challenge/ranking') {
       headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
@@ -49,4 +57,12 @@ export async function challengePageResponse(request, env, url, rawPath, path) {
       headers,
     });
   }
+}
+
+// 2026-12-05（F1 Codex 06・13）：元の HTML を受け取れなかったときの応答（検索ロボットにも一時的な障害と分かるように）
+export function templateUnavailable(request) {
+  return new Response(request.method === 'HEAD' ? null : 'Service Unavailable', {
+    status: 503,
+    headers: { 'content-type': 'text/plain; charset=UTF-8', 'cache-control': 'no-store', 'retry-after': '60', 'x-robots-tag': 'noindex' },
+  });
 }

@@ -60,7 +60,9 @@
       "/creator-terms", "/creator-terms/",
       "/refund-policy", "/refund-policy/",
       "/content-guidelines", "/content-guidelines/",
-      "/minor-policy", "/minor-policy/"
+      "/minor-policy", "/minor-policy/",
+      // 2026-12-05（F1 Gemini 3）：改定前の規約は「.html」なしの住所でも Worker を通す（案内・noindex・CSS の差し替え）
+      "/legal-history/*"
     ]
   },
   "triggers": {

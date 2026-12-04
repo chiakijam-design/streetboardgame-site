@@ -1,5 +1,6 @@
 // 2026-12-04（作り直し W1）：_worker.js の handleRequest から移した、規約などのページと改定前の規約の段。
 // 中身は変えていない。自分の住所なら応答を返し、違えば何も返さない。
+import { LEGAL_STYLE_PATH } from '../generated/build-styles.js';
 
 const LEGAL_PAGE_FILES = Object.freeze({
   '/terms': '/terms.html',
@@ -28,6 +29,8 @@ export async function legalHistoryResponse(request, env, url, path) {
       body = (await response.text())
         .replace(/(href="|"url":")((?:https:\/\/www\.streetboardgame\.com)?)\/(creator-terms|refund-policy)"/g, (match, attr, origin, page) => `${attr}${origin}/legal-history/${era}${page}.html"`)
         .replace(/<body\b[^>]*>/i, '$&' + notice)
+        // 2026-12-05（F1 Codex 16・Gemini 3）：原本が読む古い CSS は組み立てで消えているので、今の法務の CSS に差し替える
+        .replace(/(<link\b[^>]*\bdata-build-style="legal"[^>]*\bhref=")[^"]*(")/i, (match, head, tail) => `${head}${LEGAL_STYLE_PATH}${tail}`)
         // 2026-11-27（Codex 見直し 11/26 ①-10）：ページの中の robots の印も HTTP の印とそろえる（保存している原本は変えない）
         .replace(/(<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=)["'][^"']*["']/i, '$1"noindex, nofollow, noarchive"');
     }
