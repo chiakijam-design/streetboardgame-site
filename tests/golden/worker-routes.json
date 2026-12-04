@@ -5577,7 +5577,7 @@
         "h1": "ページが見つかりません"
       }
     },
-    "GET /dist/challenge_game-RBH67JRN.js": {
+    "GET /dist/challenge_game-<hash>.js": {
       "status": 200,
       "headers": {
         "cache-control": "public, max-age=31536000, immutable",
@@ -5593,7 +5593,7 @@
       },
       "body": "passthrough"
     },
-    "GET /dist/accessibility-0bb20daede3c.css": {
+    "GET /dist/accessibility-<hash>.css": {
       "status": 200,
       "headers": {
         "cache-control": "public, max-age=31536000, immutable",
@@ -5609,7 +5609,7 @@
       },
       "body": "passthrough"
     },
-    "GET /locale-assets/en-d566d64f1276.js": {
+    "GET /locale-assets/en-<hash>.js": {
       "status": 200,
       "headers": {
         "cache-control": "public, max-age=31536000, immutable",

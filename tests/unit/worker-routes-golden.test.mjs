@@ -201,7 +201,12 @@ test('_worker.js の道ごとの応答が golden（tests/golden/worker-routes.js
     const cspTable = {};
     const routes = {};
     for (const route of ROUTES) {
-      const key = [route[0], route[1], route[2]?.country ? `cf=${route[2].country}` : ''].filter(Boolean).join(' ');
+      // 2026-12-04 本人OK：道の名前（golden のキー）の中の、組み立てのたびに変わる束のファイル名の印
+      // （例 dist/challenge_game-RBH67JRN.js の RBH67JRN）だけを、本文と同じく伏せる。
+      // 伏せないと、クイズの画面の束を作り直すだけ（作り直し W2・W4。働きは同じ）で golden がずれる。
+      // 住所ごとの応答（状態・見出し・中身の指紋・題など）は今までどおり全部比べる。
+      // 束の中身が同じかは、別に scripts/ の束を比べる確かめで1文字ずつ見る（docs/refactor/wata-split.md）。
+      const key = [route[0], maskText(route[1]), route[2]?.country ? `cf=${route[2].country}` : ''].filter(Boolean).join(' ');
       assert.equal(routes[key], undefined, `同じ道が2回ある：${key}`);
       routes[key] = await describe(await worker.fetch(requestFor(route), env), cspTable);
     }
