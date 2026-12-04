@@ -5,20 +5,30 @@
 const CACHE_MS = 60 * 1000;
 let cached = { at: 0, ids: null };
 
+// 2026-12-04（Astra 見直し03）：返す値は3通り。
+// - Set：読めた非公開のお題（0件なら空の Set）
+// - 空の Set：D1 がつながっていない環境（手元の試験）。前もって作ったページは審査済みの既定のお題だけなので、隠すものはない
+// - null：D1 はあるが、まだ一度も読めていない（状態が分からない）。ページはお題の部分だけを出さず、部屋の作成は止めてやり直してもらう
 export async function hiddenQuestionIds(env, now = Date.now()) {
   if (cached.ids && now - cached.at < CACHE_MS) return cached.ids;
+  const db = env?.REMOTE_DB;
+  if (typeof db?.prepare !== 'function') return cached.ids || new Set();
   try {
-    const result = await env?.REMOTE_DB?.prepare("SELECT question_id FROM question_catalog WHERE status <> 'approved'").all();
-    if (!result) return cached.ids;
-    cached = { at: now, ids: new Set((result.results || []).map((row) => String(row.question_id))) };
-  } catch {
-    // Keep the last known list; the pages themselves only hold reviewed built-in questions.
+    const result = await db.prepare("SELECT question_id FROM question_catalog WHERE status <> 'approved'").all();
+    if (result) cached = { at: now, ids: new Set((result.results || []).map((row) => String(row.question_id))) };
+  } catch (error) {
+    // お題の表がまだない DB（作りたての DB）は、審査したお題がない＝非公開は0件。
+    if (/no such table/i.test(String(error?.message || error || ''))) cached = { at: now, ids: new Set() };
+    // それ以外の失敗は、最後に読めた一覧を使う。一度も読めていなければ状態不明（null）。
   }
   return cached.ids;
 }
 
+// ids が null（状態が分からない）ときは、お題の行（data-qid）を全部出さない。見出し・解説はそのまま残す。
 export function stripHiddenQuestions(html, ids) {
-  if (!html || !ids || !ids.size || !html.includes('data-qid=')) return html;
+  if (!html || !html.includes('data-qid=')) return html;
+  if (ids === null) return recountLibraryCatalog(html.replace(/<li data-qid="([^"]+)"[^>]*>[\s\S]*?<\/li>/g, ''));
+  if (!ids || !ids.size) return html;
   return recountLibraryCatalog(html.replace(/<li data-qid="([^"]+)"[^>]*>[\s\S]*?<\/li>/g, (item, id) => (ids.has(id) ? '' : item)));
 }
 

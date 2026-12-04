@@ -131,6 +131,8 @@ async function createRoom(request, env) {
   }
   // 2026-11-27（Codex 見直し 11/26 ①-9）：途中保存のあとに非公開になった共通のお題を、新しいクイズに入れない
   const hidden = await hiddenQuestionIds(env);
+  // 2026-12-04（Astra 見直し03）：非公開の一覧が読めないときは作らずに、やり直してもらう（作成者の下書きは画面と端末に残る）
+  if (hidden === null) throw apiError('question-check-unavailable', 503);
   if (hidden?.size && cards.some((card) => hidden.has(card.sourceId) || hidden.has(card.id))) {
     throw apiError('question-hidden', 409);
   }
