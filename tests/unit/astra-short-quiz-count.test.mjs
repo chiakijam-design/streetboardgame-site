@@ -32,7 +32,10 @@ test('guide trial, answer-check article link, lazy QR library and page headings'
   assert.match(guide, /data-testid="challenge-guide-try"/);
   assert.match(guide, /<h1[^>]*>クイズの作り方・答え方<\/h1>/);
   const game = challengeGameSource();
-  assert.match(game, /function answerCheckGuideLink\(\) \{\s*if \(currentLocale !== 'ja'\) return '';/);
+  // 2026-12-05 (owner): Japanese and English have the line (each links to its own article); other languages show nothing.
+  assert.match(game, /function answerCheckGuideLink\(\) \{\s*const guide = ANSWER_CHECK_GUIDE\[currentLocale\];\s*if \(!guide\) return '';/);
+  assert.match(game, /ja: \['[^']+', '\/guide\/kind-questions-and-answer-check', '答え合わせのコツを読む'\]/);
+  assert.match(game, /en: \['[^']+', '\/en\/guide\/after-the-reveal-conversation-ideas', 'What to talk about after the reveal'\]/);
   assert.match(game, /'みんなに挑戦してもらうクイズを作る'/);
   assert.doesNotMatch(game, /from 'qrcode'/);
   assert.match(QR_CODE_ASSET, /^\/assets\/vendor\/qrcode-[a-f0-9]{12}\.js$/);
