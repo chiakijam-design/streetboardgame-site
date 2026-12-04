@@ -16,7 +16,7 @@ import JA from './copy-ja.js';
 import EN from './copy-en.js';
 import ES from './copy-es.js';
 import PT from './copy-pt.js';
-import { INTL_GUIDES, INTL_GUIDE_LOCALES, INTL_GUIDE_KEYS } from './intl-guides.js';
+import { INTL_GUIDES, INTL_GUIDE_LOCALES, intlGuideKeys } from './intl-guides.js';
 
 const ORIGIN = 'https://www.streetboardgame.com';
 export const SEARCH_COPY = Object.freeze({ ja: JA, en: EN, es: ES, pt: PT });
@@ -296,22 +296,23 @@ export function renderPackPage(slug, locale) {
 }
 
 // 2026-11-27 (Codex review 11/26 #2-1): reading pages for the English, Spanish and Portuguese searches
-// (/en/guide/, /es/guide/, /pt/guide/ and two articles each). Text: src/content/intl-guides.js.
+// (/en/guide/, /es/guide/, /pt/guide/ and two articles each; English has a third one since 2026-12-05).
+// Text: src/content/intl-guides.js. An article only some languages have gets hreflang for those languages only.
 export const intlGuidePath = (locale, key) => `/${locale}/guide/` + (key ? INTL_GUIDES[locale].articles[key].slug : '');
 export function intlGuidePaths() {
-  return INTL_GUIDE_LOCALES.flatMap((locale) => [intlGuidePath(locale), ...INTL_GUIDE_KEYS.map((key) => intlGuidePath(locale, key))]);
+  return INTL_GUIDE_LOCALES.flatMap((locale) => [intlGuidePath(locale), ...intlGuideKeys(locale).map((key) => intlGuidePath(locale, key))]);
 }
 export function matchIntlGuide(path) {
   const match = /^\/(en|es|pt)\/guide(?:\/([a-z0-9-]+))?\/?$/.exec(path);
   if (!match || !INTL_GUIDES[match[1]]) return null;
   if (!match[2]) return { locale: match[1], key: null };
-  const key = INTL_GUIDE_KEYS.find((item) => INTL_GUIDES[match[1]].articles[item].slug === match[2]);
+  const key = intlGuideKeys(match[1]).find((item) => INTL_GUIDES[match[1]].articles[item].slug === match[2]);
   return key ? { locale: match[1], key } : null;
 }
 export function intlGuideLinks(locale, heading) {
   const guide = INTL_GUIDES[locale];
   return (heading === '' ? '' : `<h2>${escapeHtml(guide.label)}</h2>`)
-    + `<ul class="wata-guide__reading">${INTL_GUIDE_KEYS.map((key) => `<li><a href="${intlGuidePath(locale, key)}">${escapeHtml(guide.articles[key].title)}</a></li>`).join('')}`
+    + `<ul class="wata-guide__reading">${intlGuideKeys(locale).map((key) => `<li><a href="${intlGuidePath(locale, key)}">${escapeHtml(guide.articles[key].title)}</a></li>`).join('')}`
     + `<li><a href="${intlGuidePath(locale)}">${escapeHtml(guide.back)}</a></li></ul>`;
 }
 export function renderIntlGuide(locale, key) {
@@ -324,17 +325,19 @@ export function renderIntlGuide(locale, key) {
   const path = intlGuidePath(locale, key);
   const url = ORIGIN + path;
   const image = ORIGIN + (locale === 'en' ? '/assets/ogp-challenge-en-v2.jpg?v=20261115-jpg' : `/assets/locale-share-v2/${locale}.jpg`);
-  const alternates = INTL_GUIDE_LOCALES.map((language) => `<link rel="alternate" hreflang="${language}" href="${ORIGIN + intlGuidePath(language, key)}">`).join('')
-    + `<link rel="alternate" hreflang="x-default" href="${ORIGIN + intlGuidePath('en', key)}">`;
+  // Languages that have this page (every language has the index and the shared articles).
+  const pageLanguages = INTL_GUIDE_LOCALES.filter((language) => !key || INTL_GUIDES[language].articles[key]);
+  const alternates = pageLanguages.map((language) => `<link rel="alternate" hreflang="${language}" href="${ORIGIN + intlGuidePath(language, key)}">`).join('')
+    + (pageLanguages.includes('en') ? `<link rel="alternate" hreflang="x-default" href="${ORIGIN + intlGuidePath('en', key)}">` : '');
   const crumbs = [[ui.siteName, ORIGIN + prefix(locale) + '/'], [guide.label, ORIGIN + intlGuidePath(locale)]].concat(article ? [[article.title, url]] : []);
   const structured = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
       article
-        ? { '@type': 'Article', headline: article.title, description, inLanguage: locale, datePublished: '2026-11-27', dateModified: '2026-11-27', mainEntityOfPage: url, image,
+        ? { '@type': 'Article', headline: article.title, description, inLanguage: locale, datePublished: article.published || '2026-11-27', dateModified: article.modified || article.published || '2026-11-27', mainEntityOfPage: url, image,
           author: { '@type': 'Organization', name: 'STREET BOARD GAME', url: ORIGIN + '/about' }, publisher: { '@type': 'Organization', name: 'STREET BOARD GAME', url: ORIGIN + '/' } }
         : { '@type': 'CollectionPage', name: title, url, inLanguage: locale,
-          hasPart: INTL_GUIDE_KEYS.map((item) => ({ '@type': 'Article', headline: guide.articles[item].title, url: ORIGIN + intlGuidePath(locale, item) })) },
+          hasPart: intlGuideKeys(locale).map((item) => ({ '@type': 'Article', headline: guide.articles[item].title, url: ORIGIN + intlGuidePath(locale, item) })) },
       { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })) },
     ],
   }).replace(/[<>&\u2028\u2029]/g, (char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
@@ -345,10 +348,11 @@ export function renderIntlGuide(locale, key) {
     ? article.parts.map((part) => card(section(part, locale))).join('')
       + card(`<p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(guide.playNow)} ▶</a></p><p><a href="${libraryPath}">${escapeHtml(guide.packsLink)}</a></p>`)
       + card(intlGuideLinks(locale))
-    : card(`<ul class="wata-guide__packs">${INTL_GUIDE_KEYS.map((item) => `<li><a href="${intlGuidePath(locale, item)}">${escapeHtml(guide.articles[item].title)}</a><span>${escapeHtml(guide.articles[item].description)}</span></li>`).join('')}</ul>`)
+    : card(`<ul class="wata-guide__packs">${intlGuideKeys(locale).map((item) => `<li><a href="${intlGuidePath(locale, item)}">${escapeHtml(guide.articles[item].title)}</a><span>${escapeHtml(guide.articles[item].description)}</span></li>`).join('')}</ul>`)
       + card(`<p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(guide.playNow)} ▶</a></p><p><a href="${libraryPath}">${escapeHtml(guide.packsLink)}</a></p>`);
+  // An article other languages do not have links to their guide lists instead.
   const languages = INTL_GUIDE_LOCALES.filter((language) => language !== locale)
-    .map((language) => `<a href="${intlGuidePath(language, key)}" hreflang="${language}" lang="${language}">${escapeHtml(SEARCH_COPY[language].ui.languageName)}</a>`).join('');
+    .map((language) => `<a href="${intlGuidePath(language, pageLanguages.includes(language) ? key : null)}" hreflang="${language}" lang="${language}">${escapeHtml(SEARCH_COPY[language].ui.languageName)}</a>`).join('');
   return '<!doctype html>\n'
     + `<html lang="${locale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`
     + `<title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="index, follow, max-image-preview:large">`
