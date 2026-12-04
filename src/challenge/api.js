@@ -1,5 +1,5 @@
 import { recordQuestionSelections } from '../questions/trends.js';
-import { recordOpsEvent } from '../ops/events.js';
+import { recordOpsEvent, redactRoute } from '../ops/events.js';
 import { enforceChallengeRateLimit, CHALLENGE_PLAY_LIMITS } from './rate-limit.js';
 import { CHALLENGE_DAILY_ACTIONS, recordDailyAction } from '../analytics/daily-actions.js';
 import { validShareAction, recordShareAction } from '../analytics/share-actions.js';
@@ -111,7 +111,8 @@ export async function handleChallengeApi(request, env, path) {
       await recordOpsEvent(env, {
         category: 'application', severity: 'critical', eventType: 'challenge-api-error',
         message: error?.message || 'challenge-api-error',
-        metadata: { path, method: request.method, status, traceId },
+        // 2026-12-04（Astra 見直し05）：部屋の番号は記録しない（固定の経路名と事故番号だけ）
+        metadata: { path: redactRoute(path), method: request.method, status, traceId },
       }).catch(() => {});
       return jsonResponse({ error: 'internal-error', traceId }, status);
     }
@@ -337,8 +338,8 @@ async function submitAnswer(request, env, code) {
   if (!participant) return jsonResponse({ error: 'participant-forbidden' }, 403);
 
   const body = await readJson(request);
-  const questionIndex = Number(body.questionIndex);
-  const choice = Number(body.choice);
+  const questionIndex = strictIndex(body.questionIndex);
+  const choice = strictIndex(body.choice);
   if (!Number.isInteger(questionIndex) || questionIndex < 0 || questionIndex >= room.cards.length) {
     return jsonResponse({ error: 'invalid-question-index' }, 400);
   }
@@ -611,9 +612,17 @@ function sanitizeCards(value) {
   });
 }
 
+// 2026-12-04（Astra 見直し17）：null・空の文字・true などを Number で 0（最初の選択肢）にしない。
+// 受け付けるのは整数と、数字だけの文字（昔の送り方）。それ以外は NaN にして、呼ぶ側で入力エラーにする。
+function strictIndex(value) {
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string' && /^\d{1,3}$/.test(value)) return Number(value);
+  return Number.NaN;
+}
+
 function sanitizeAnswers(value) {
   if (!Array.isArray(value) || !validQuizLength(value.length)) return [];
-  const answers = value.slice(0, CHALLENGE_QUESTION_COUNT).map(Number);
+  const answers = value.slice(0, CHALLENGE_QUESTION_COUNT).map(strictIndex);
   return Array.from({ length: answers.length }, (_, index) => answers[index])
     .every((answer) => Number.isInteger(answer) && answer >= 0 && answer <= 4)
     ? answers
