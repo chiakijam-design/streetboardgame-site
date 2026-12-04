@@ -1,4 +1,4 @@
-import { resultQrCta, shareHashtag } from './src/i18n/qr-cta-copy.js';
+import './src/i18n/qr-cta-copy.js';
 import { loadPersonalQuestions, changePersonalQuestions, autoSavePersonalQuestion, personalQuestionCard, personalQuestionBatch, restorePersonalQuestion, submissionEligibleCards, publicQuizCards } from './src/questions/personal-library.js';
 import { personalQuestionCopy } from './src/i18n/personal-question-copy.js';
 import { personalHistoryCopy, personalCompactCopy } from './src/i18n/personal-question-history-copy.js';
@@ -14,7 +14,7 @@ import { participantAnswerOwnerText } from './src/i18n/challenge-participant-cop
 import { weeklyQuestionPacks } from './src/challenge/packs.js';
 import { publicQuestionExamples } from './src/challenge/examples.js';
 import { resultShareMarkup, bindResultShare, shareResult, tagSharePayload, tagShareUrl, RESULT_SHARE_PRIMARY } from './src/platform/resultShare.js';
-import { isPerfectResult, perfectTitle, launchConfetti, playFanfare, showPerfectSharePopup } from './src/challenge/perfect.js';
+import { isPerfectResult, launchConfetti, playFanfare, showPerfectSharePopup } from './src/challenge/perfect.js';
 import { INVITE_SHARE_LABELS, challengeInvitePayload, createChallengeInviteCanvas } from './src/platform/inviteShare.js';
 import { createStoryCanvas } from './src/platform/storyImage.js';
 import { mergeChallengeCards, pickChallengeCards } from './src/challenge/data.js';
@@ -36,23 +36,27 @@ import {
 import { createQuizFeedbackSoundPlayer } from './src/platform/quizFeedbackSound.js';
 import { renderNotebookQuestionCard } from './src/challenge/question-card.js';
 import { updateAdHost } from './src/ads/adsense.js';
-import { AD_PLACEMENTS } from './src/ads/placement-policy.js';
-import { localizedQuestionCard, wrapLocalizedText, editedQuestionValue } from './src/i18n/display-copy.js';
+import './src/ads/placement-policy.js';
+import { localizedQuestionCard, editedQuestionValue } from './src/i18n/display-copy.js';
 import { buildQuestionConversationInsights } from './src/challenge/insights.js';
 import {
-  getChallengeResultTier,
-  getChallengeResultTierEnglish,
   getChallengeReviewLines,
   getChallengeReviewLinesEnglish,
 } from './src/challenge/result.js';
 import { isEnglish, localizeDom, languagePrefix, currentLocale, translateText, protectUserCopy, localizedAlert, localizedConfirm } from './src/i18n/runtime.js';
 import { stripLocalePrefix } from './src/i18n/locales.js';
-import { localizedCanvasContext, collectProtectedUserCopy } from './src/i18n/canvas-copy.js';
+import { collectProtectedUserCopy } from './src/i18n/canvas-copy.js';
 import { trackAnalyticsEvent, trackGamePlay } from './src/analytics/events.js';
-import { sendChallengeDailyAction } from './src/analytics/client-daily-actions.js';
+import './src/analytics/client-daily-actions.js';
 import { rememberShareArrival, sendShareFunnel } from './src/analytics/client-share-funnel.js';
-import { sendChallengeShareAction } from './src/analytics/client-share-actions.js';
-import { loadQRCode } from './src/platform/qr-loader.js';
+import './src/analytics/client-share-actions.js';
+import './src/platform/qr-loader.js';
+import { saveCurrentProgress, saveCreatorDraft, creatorDraft, saveParticipantDraft, participantDraft, participantDraftKey, participantToken, saveParticipantToken, boardLaterItems, saveBoardLater, forgetBoardLater, saveManageRoom, saveRecentChallenge, paintRecentChallengeSave, manageHistory, removeStorage, challengeUrl, manageUrl, replaceManageUrl } from './src/challenge-game/storage.js';
+import { escapeHtml, numberedCopy, localizedResultTier, setScreenTitle, errorMessage } from './src/challenge-game/copy.js';
+import { trackChallengeShare, currentAdCandidate, trackDailyResultAction, trackShareButtonPress, scheduleDailyReportView, trackCurrentCreatorQuestionShown } from './src/challenge-game/analytics.js';
+import { loadResultImage, prepareResultImage, resultSharePayload } from './src/challenge-game/result-image.js';
+
+export { QUESTION_COUNT, CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_STATE_KEY, RESULT_GIRL_IMAGE_SRC, RESULT_QR_IMAGE_SRC, app, state, questionCatalogReady, dailyResultAttempt, setState, MANAGE_KEEP_MS };
 
 const COLORS = ['#77bb62', '#3f78bd', '#f5c83b', '#d3313b', '#ef8730'];
 const COLOR_NAMES = ['緑', '青', '黄', '赤', '橙'];
@@ -131,19 +135,8 @@ let personalLibrarySnapshot = { items: [] };
 let questionCatalogReady = false;
 let invitationImage = { key: '', src: '', busy: false, error: false };
 function invitationKey() { return state.room ? JSON.stringify([currentLocale, state.room.code, state.room.creatorName]) : ''; }
-const trackedCreatorQuestions = new WeakSet();
 
-function trackChallengeShare(method, contentType) {
-  trackAnalyticsEvent('share', {
-    method,
-    content_type: contentType,
-    item_id: contentType,
-    game_type: 'challenge',
-    play_mode: 'async',
-  });
-}
 let resultFeedbackKey = '';
-let dailyReportObserver = null;
 let dailyResultAttempt = 0;
 let resultFeedbackObserver = null;
 let resultFeedbackTimer = 0;
@@ -176,12 +169,6 @@ function readCreatorQuickStart(expectedMode) {
 function setState(patch) {
   state = { ...state, ...patch };
   render();
-}
-
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
-  }[character]));
 }
 
 function render() {
@@ -265,97 +252,6 @@ function render() {
   updateAdHost(app, currentAdCandidate(), translateText('広告'));
 }
 
-// The four approved ad scenes (docs/ADVERTISING_PLACEMENT_POLICY.md). The ad
-// sits after the whole game root: after the result, share controls and board.
-const LIBRARY_LONG_BROWSE_MS = 30_000;
-let libraryBrowseStartedAt = 0;
-let libraryLongBrowseCompleted = false;
-let libraryBrowseTimer = 0;
-let libraryScrollListener = null;
-function trackLibraryBrowse() {
-  if (state.mode !== 'library' || state.loading) {
-    libraryBrowseStartedAt = 0;
-    clearTimeout(libraryBrowseTimer);
-    if (libraryScrollListener) window.removeEventListener('scroll', libraryScrollListener);
-    libraryScrollListener = null;
-    return;
-  }
-  if (libraryBrowseStartedAt || libraryLongBrowseCompleted) return;
-  libraryBrowseStartedAt = Date.now();
-  const check = () => {
-    const scrolled = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight * 0.6;
-    if (libraryLongBrowseCompleted || !scrolled || Date.now() - libraryBrowseStartedAt < LIBRARY_LONG_BROWSE_MS) return;
-    libraryLongBrowseCompleted = true;
-    window.removeEventListener('scroll', libraryScrollListener);
-    libraryScrollListener = null;
-    if (state.mode === 'library') updateAdHost(app, currentAdCandidate(), translateText('広告'));
-  };
-  libraryScrollListener = check;
-  window.addEventListener('scroll', libraryScrollListener, { passive: true });
-  libraryBrowseTimer = setTimeout(check, LIBRARY_LONG_BROWSE_MS);
-}
-
-function currentAdCandidate() {
-  trackLibraryBrowse();
-  if (state.loading || state.editingQuestion) return null;
-  const blocking = {
-    isCreatingQuestions: ['creator-edit', 'creator-answer'].includes(state.mode),
-    isAnsweringQuestions: state.mode === 'participant-answer',
-  };
-  if (state.mode === 'result' && state.result) {
-    const answered = state.result.answers?.length || 0;
-    return { placement: AD_PLACEMENTS.RESULT_AFTER_DISPLAY, context: { ...blocking,
-      resultDisplayed: Boolean(state.resultImageUrl || state.resultImageError),
-      answeredQuestionCount: answered, totalQuestionCount: answered } };
-  }
-  if (state.mode === 'ranking' && state.room && state.ranking) {
-    return { placement: AD_PLACEMENTS.AFTER_UNDERSTANDING_BOARD, context: { ...blocking, understandingBoardViewed: true } };
-  }
-  if (state.mode === 'library') {
-    return { placement: AD_PLACEMENTS.LIBRARY_AFTER_LONG_BROWSE, context: { ...blocking, libraryLongBrowseCompleted } };
-  }
-  if (state.mode === 'create') {
-    return { placement: AD_PLACEMENTS.BEFORE_NEW_DIAGNOSIS, context: { ...blocking, beforeDiagnosisStart: true } };
-  }
-  return null;
-}
-
-function trackDailyResultAction(metric) {
-  sendChallengeDailyAction(state.result?.code, state.participantToken, dailyResultAttempt, metric);
-}
-
-function trackShareButtonPress(action) {
-  if (state.mode === 'manage') {
-    sendChallengeShareAction({ code: state.room?.code, surface: 'invite', action, manageToken: state.manageToken });
-  } else if (state.mode === 'result') {
-    sendChallengeShareAction({ code: state.result?.code, surface: 'result', action,
-      participantToken: state.participantToken, attempt: dailyResultAttempt });
-  }
-}
-
-function scheduleDailyReportView() {
-  dailyReportObserver?.disconnect();
-  const report = app.querySelector('[data-testid="challenge-ai-review"]');
-  if (!report || !state.result) return;
-  if (!('IntersectionObserver' in window)) return;
-  dailyReportObserver = new IntersectionObserver(entries => {
-    if (!entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.25)) return;
-    dailyReportObserver.disconnect();
-    trackDailyResultAction('answer_report_viewed');
-  }, { threshold: 0.25 });
-  dailyReportObserver.observe(report);
-}
-
-function trackCurrentCreatorQuestionShown() {
-  if (!questionCatalogReady || state.mode !== 'creator-edit' || state.editingQuestion) return;
-  const card = state.cards[state.questionIndex];
-  if (!card || trackedCreatorQuestions.has(card)) return;
-  const questionId = String(card.sourceId || '');
-  if (!questionId) return;
-  trackedCreatorQuestions.add(card);
-  recordQuestionSelectionEvent(questionId, 'challenge', 'shown');
-}
-
 function finishEarlyControls() {
   const count = answeredQuestionCount(state.cards, state.answers);
   const copy = challengeCompletionCopy(currentLocale, count, state.cards.length);
@@ -375,22 +271,6 @@ function finishConfirmationView() {
       <button class="challenge-primary" data-action="confirm-finish" ${!count || state.loading ? 'disabled' : ''}>${escapeHtml(copy.label)}</button>
       <button class="challenge-secondary" data-action="cancel-finish">${escapeHtml(translateText('キャンセル'))}</button>
     </section>`);
-}
-
-// 2026-11-21 (Codex review #19): a one-question quiz reads in the singular in languages that
-// inflect the noun (the translated text is written for 10 questions).
-const SINGULAR_FIXES = {
-  en: [[/\bthe same 1 questions\b/gi, 'the same question'], [/\b1 questions\b/g, '1 question'], [/\ball 1 answers\b/gi, 'the answer'], [/\b1 answers\b/g, '1 answer']],
-  es: [[/\blas mismas 1 preguntas\b/gi, 'la misma pregunta'], [/\blas 1 preguntas\b/gi, 'la pregunta'], [/\b1 preguntas\b/g, '1 pregunta'], [/\b1 respuestas\b/g, '1 respuesta']],
-  pt: [[/\bas mesmas 1 perguntas\b/gi, 'a mesma pergunta'], [/\bàs 1 perguntas\b/gi, 'à pergunta'], [/\bas 1 perguntas\b/gi, 'a pergunta'], [/\b1 perguntas\b/g, '1 pergunta'], [/\b1 respostas\b/g, '1 resposta']],
-  fr: [[/\b1 questions\b/g, '1 question'], [/\b1 réponses\b/g, '1 réponse']],
-  de: [[/\b1 Fragen\b/g, '1 Frage'], [/\b1 Antworten\b/g, '1 Antwort']],
-  it: [[/\b1 domande\b/g, '1 domanda'], [/\b1 risposte\b/g, '1 risposta']],
-};
-function numberedCopy(source, count) {
-  const text = translateText(source).replaceAll('10', String(count));
-  if (Number(count) !== 1) return text;
-  return (SINGULAR_FIXES[currentLocale] || []).reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
 }
 
 function creatorEditView() {
@@ -1056,17 +936,6 @@ function joinView() {
       <p class="challenge-note">回答内容は答え合わせと主催者の回答確認に使用されます。本名・学校名など個人が特定できる名前は入力しないでください。回答途中はこの端末へ自動保存されます。</p>
     </section>`,
   );
-}
-
-function localizedResultTier(result) {
-  const total = result.answers.length;
-  const tier = isEnglish ? getChallengeResultTierEnglish(result.score, total) : getChallengeResultTier(result.score, total);
-  // ja/en show the 4-line comment; other locales keep the translated 2-line message.
-  const message = ['ja', 'en'].includes(currentLocale) && tier.messageLong ? tier.messageLong : tier.message;
-  const base = total < QUESTION_COUNT ? { ...tier, message: challengeCopy(currentLocale, 'talk') } : { ...tier, message };
-  return isPerfectResult(result)
-    ? { ...base, title: perfectTitle(result.creatorName, currentLocale), baseTitle: tier.title, perfect: true }
-    : base;
 }
 
 function resultView() {
@@ -2290,288 +2159,6 @@ async function loadResult(token = state.participantToken) {
   });
 }
 
-function loadResultImage(src) {
-  return new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = src;
-  });
-}
-
-function resultRoundRect(context, x, y, width, height, radius) {
-  const safeRadius = Math.min(radius, width / 2, height / 2);
-  context.beginPath();
-  context.moveTo(x + safeRadius, y);
-  context.arcTo(x + width, y, x + width, y + height, safeRadius);
-  context.arcTo(x + width, y + height, x, y + height, safeRadius);
-  context.arcTo(x, y + height, x, y, safeRadius);
-  context.arcTo(x, y, x + width, y, safeRadius);
-  context.closePath();
-}
-
-function splitResultText(text, maxLength = 18, maxLines = 3) {
-  const value = translateText(String(text || ''));
-  if (!value) return [];
-  if (!['ja', 'en'].includes(currentLocale)) return wrapLocalizedText(value, currentLocale, maxLines);
-  const lines = [];
-  value.split('\n').forEach((paragraph) => {
-    const graphemes = typeof Intl.Segmenter === 'function'
-      ? [...new Intl.Segmenter(currentLocale, { granularity: 'grapheme' }).segment(paragraph)].map((part) => part.segment)
-      : Array.from(paragraph);
-    const length = currentLocale === 'ja' || currentLocale === 'en' ? maxLength : Math.max(maxLength, Math.ceil(graphemes.length / maxLines));
-    for (let index = 0; index < graphemes.length; index += length) {
-      lines.push(graphemes.slice(index, index + length).join(''));
-    }
-  });
-  return lines.slice(0, maxLines);
-}
-
-function wrapEnglishLines(context, text, maxWidth, maxLines) {
-  const lines = [];
-  String(text || '').split('\n').forEach((paragraph) => {
-    let line = '';
-    paragraph.split(/\s+/).filter(Boolean).forEach((word) => {
-      const next = line ? `${line} ${word}` : word;
-      if (line && context.measureText(next).width > maxWidth) {
-        lines.push(line);
-        line = word;
-      } else line = next;
-    });
-    if (line) lines.push(line);
-  });
-  return lines.slice(0, maxLines);
-}
-
-function drawResultLines(context, lines, x, y, lineHeight, maxWidth) {
-  lines.forEach((line, index) => maxWidth === undefined
-    ? context.fillText(line, x, y + index * lineHeight)
-    : context.fillText(line, x, y + index * lineHeight, maxWidth));
-}
-
-async function createChallengeResultCanvas(result) {
-  await document.fonts?.ready?.catch(() => {});
-  // 2026-11-21 (Codex review #5): the QR on the result image opens this quiz's public join URL
-  // (never the management URL), so people who see the image can try the same questions.
-  // 2026-11-23（本人の指示）：結果の画像の QR から来た人も数えられるように印を付ける
-  const joinUrl = `${location.origin}${languagePrefix}/challenge?room=${encodeURIComponent(result.code || '')}&utm_source=share&utm_medium=qr&utm_campaign=result_image`;
-  const roomQr = async () => {
-    if (!result.code) return loadResultImage(RESULT_QR_IMAGE_SRC);
-    try {
-      const qr = document.createElement('canvas');
-      const QRCode = await loadQRCode();
-      await QRCode.toCanvas(qr, joinUrl, { width: 184, margin: 1, errorCorrectionLevel: 'M' });
-      return qr;
-    } catch { return loadResultImage(RESULT_QR_IMAGE_SRC); }
-  };
-  const [girlImage, qrImage] = await Promise.all([
-    loadResultImage(RESULT_GIRL_IMAGE_SRC),
-    roomQr(),
-  ]);
-  const tier = localizedResultTier(result);
-  const participantName = String(result.participant?.name || (isEnglish ? 'Player' : '回答者'));
-  const creatorName = String(result.creatorName || (isEnglish ? 'Creator' : '出題者'));
-  const canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = 1350;
-  protectUserCopy([participantName, creatorName]);
-  const context = currentLocale === 'ja' || currentLocale === 'en' ? canvas.getContext('2d')
-    : localizedCanvasContext(canvas.getContext('2d'), translateText, document.documentElement.dir);
-
-  context.fillStyle = '#ec4683';
-  if (tier.perfect) {
-    const gold = context.createLinearGradient(0, 0, canvas.width, canvas.height);
-    gold.addColorStop(0, '#fff3a8');
-    gold.addColorStop(0.45, '#f7b500');
-    gold.addColorStop(1, '#b8860b');
-    context.fillStyle = gold;
-  }
-  context.fillRect(0, 0, canvas.width, canvas.height);
-
-  context.fillStyle = '#191919';
-  resultRoundRect(context, 68, 50, 944, 1250, 42);
-  context.fill();
-
-  context.fillStyle = '#ffffff';
-  resultRoundRect(context, 88, 70, 904, 1210, 34);
-  context.fill();
-
-  context.fillStyle = '#191919';
-  resultRoundRect(context, 88, 70, 904, 132, 34);
-  context.fill();
-  context.fillStyle = '#ffffff';
-  context.font = '900 22px "Noto Sans JP", sans-serif';
-  context.textAlign = 'left';
-  context.fillText(isEnglish ? 'KNOW ME QUIZ' : 'わたし理解度診断', 132, 112);
-  context.font = '700 25px "Noto Sans JP", sans-serif';
-  context.fillText(isEnglish ? `How well do you know ${creatorName}?` : '私のこと、ちゃんと分かってるよね？', 132, 151);
-  context.font = '700 19px "Noto Sans JP", sans-serif';
-  context.fillStyle = '#ffe26b';
-  context.fillText(numberedCopy(isEnglish ? '10 questions made for conversation.' : '当てるより、話すための10問。', result.answers.length), 132, 184);
-
-  context.fillStyle = tier.tagBg;
-  resultRoundRect(context, 760, 92, 176, 50, 25);
-  context.fill();
-  context.strokeStyle = '#ffffff';
-  context.lineWidth = 4;
-  resultRoundRect(context, 760, 92, 176, 50, 25);
-  context.stroke();
-  context.fillStyle = tier.tagColor;
-  context.font = '900 21px "Noto Sans JP", sans-serif';
-  context.textAlign = 'center';
-  context.fillText(tier.tag, 848, 125);
-
-  context.fillStyle = '#fff8f1';
-  resultRoundRect(context, 140, 248, 800, 344, 30);
-  context.fill();
-  context.strokeStyle = tier.perfect ? '#d4a017' : '#ec4683';
-  context.setLineDash([18, 16]);
-  context.lineWidth = 6;
-  resultRoundRect(context, 140, 248, 800, 344, 30);
-  context.stroke();
-  context.setLineDash([]);
-
-  context.fillStyle = tier.perfect ? '#a87400' : '#ec4683';
-  context.font = '700 31px "Noto Sans JP", sans-serif';
-  context.textAlign = 'left';
-  const scoreLabelLines = isEnglish
-    ? [`${participantName} on`, `${creatorName}’s quiz`]
-    : [`${participantName}さんの`, `${creatorName}さん理解度`];
-  drawResultLines(context, scoreLabelLines, 202, 326, 42, 420);
-
-  context.shadowColor = '#191919';
-  context.shadowOffsetX = 8;
-  context.shadowOffsetY = 8;
-  context.font = '900 116px "Noto Sans JP", sans-serif';
-  context.fillText(`${result.score}/${result.answers.length}`, 202, 500);
-  context.shadowOffsetX = 0;
-  context.shadowOffsetY = 0;
-
-  context.fillStyle = '#ffe36f';
-  resultRoundRect(context, 210, 514, 148, 50, 25);
-  context.fill();
-  context.strokeStyle = '#191919';
-  context.lineWidth = 4;
-  resultRoundRect(context, 210, 514, 148, 50, 25);
-  context.stroke();
-  context.fillStyle = '#191919';
-  context.font = '900 24px "Noto Sans JP", sans-serif';
-  context.textAlign = 'center';
-  context.fillText(isEnglish ? 'CORRECT' : '問正解', 284, 547);
-
-  context.fillStyle = '#55c9dd';
-  context.globalAlpha = 0.18;
-  context.beginPath();
-  context.arc(764, 418, 128, 0, Math.PI * 2);
-  context.fill();
-  context.globalAlpha = 1;
-  if (girlImage) {
-    context.save();
-    context.shadowColor = 'rgba(0,0,0,.18)';
-    context.shadowBlur = 18;
-    context.shadowOffsetY = 10;
-    context.drawImage(girlImage, 642, 286, 238, 284);
-    context.restore();
-  }
-
-  context.fillStyle = '#191919';
-  resultRoundRect(context, 408, 628, 264, 46, 23);
-  context.fill();
-  context.fillStyle = '#ffe36f';
-  context.font = '900 25px "Noto Sans JP", sans-serif';
-  context.textAlign = 'center';
-  context.fillText(isEnglish ? 'YOUR TITLE' : '今日の称号', 540, 660);
-
-  context.fillStyle = tier.perfect ? '#a87400' : '#ec4683';
-  // English titles wrap between words (e.g. "King of <long name>"), not mid-word.
-  context.font = '900 54px "Noto Sans JP", sans-serif';
-  let titleLines = currentLocale === 'en' ? wrapEnglishLines(context, tier.title, 760, 2) : splitResultText(tier.title, 11, 2);
-  if (currentLocale === 'en' && titleLines.length > 1) {
-    context.font = '900 46px "Noto Sans JP", sans-serif';
-    titleLines = wrapEnglishLines(context, tier.title, 760, 2);
-  }
-  context.font = `900 ${titleLines.length > 1 ? 46 : 54}px "Noto Sans JP", sans-serif`;
-  drawResultLines(context, titleLines, 540, 740, 58, !['ja', 'en'].includes(currentLocale) ? 760 : undefined);
-
-  context.fillStyle = '#ffffff';
-  resultRoundRect(context, 150, 816, 780, 248, 26);
-  context.fill();
-  context.strokeStyle = '#191919';
-  context.lineWidth = 6;
-  resultRoundRect(context, 150, 816, 780, 248, 26);
-  context.stroke();
-  context.fillStyle = '#191919';
-  context.font = '900 31px "Noto Sans JP", sans-serif';
-  const messageLines = currentLocale === 'en' ? wrapEnglishLines(context, tier.message, 720, 4) : splitResultText(tier.message, 20, 4);
-  drawResultLines(context, messageLines, 540, 878, 47, !['ja', 'en'].includes(currentLocale) ? 730 : undefined);
-
-  context.fillStyle = '#ffe36f';
-  resultRoundRect(context, 156, 1094, 768, 132, 26);
-  context.fill();
-  context.strokeStyle = '#191919';
-  context.lineWidth = 5;
-  resultRoundRect(context, 156, 1094, 768, 132, 26);
-  context.stroke();
-  context.fillStyle = '#191919';
-  context.font = '900 28px "Noto Sans JP", sans-serif';
-  // 2026-11-22（Gemini 見直し22）：結果の画像を見た友達に、QR から同じクイズに挑戦できると伝える
-  context.fillText(resultQrCta(currentLocale), 448, 1134, 300);
-  context.fillStyle = '#d63a75';
-  context.font = '900 22px "Noto Sans JP", sans-serif';
-  context.fillText(isEnglish ? 'Which answers matched?' : 'どこが当たった？', 448, 1168);
-  context.fillStyle = '#191919';
-  context.font = '700 22px "Noto Sans JP", sans-serif';
-  context.fillText(`streetboardgame.com  /  ${shareHashtag(currentLocale)}`, 448, 1202);
-  if (qrImage) {
-    context.fillStyle = '#ffffff';
-    resultRoundRect(context, 776, 1106, 108, 108, 18);
-    context.fill();
-    context.drawImage(qrImage, 784, 1114, 92, 92);
-  }
-
-  return canvas;
-}
-
-async function prepareResultImage() {
-  if (!state.result || state.resultImageBusy || state.resultImageUrl) return;
-  const result = state.result;
-  state.resultImageBusy = true;
-  try {
-    const canvas = await createChallengeResultCanvas(result);
-    if (state.result !== result || state.mode !== 'result') return;
-    const imageUrl = canvas.toDataURL('image/png');
-    let storyUrl = '';
-    try { storyUrl = createStoryCanvas(canvas, { locale: currentLocale, direction: document.documentElement.dir || 'ltr', background: isPerfectResult(state.result) ? 'gold' : '#ec4683', crop: { x: 68, y: 50, width: 944, height: 1250, radius: 42 } }).toDataURL('image/png'); } catch { /* optional */ }
-    trackDailyResultAction('result_image_ready');
-    setState({
-      resultImageUrl: imageUrl,
-      resultStoryUrl: storyUrl,
-      resultImageBusy: false,
-      resultImageError: '',
-    });
-  } catch (error) {
-    if (state.result !== result || state.mode !== 'result') return;
-    setState({
-      resultImageBusy: false,
-      resultImageError: '結果画像を作成できませんでした。ページを再読み込みしてください。',
-    });
-  }
-}
-
-function resultSharePayload() {
-  return {
-    src: state.resultImageUrl,
-    filename: 'watachan-challenge-score.png',
-    storySrc: state.resultStoryUrl,
-    storyFilename: 'watachan-challenge-score-story.png',
-    title: translateText(isEnglish ? 'Know Me Quiz | Score result card' : 'わたし理解度診断｜点数入り結果カード'),
-    // 2026-11-21 (Codex review #5): the story text also carries the join URL (for the link sticker).
-    text: resultShareText(), caption: resultShareText(),
-    url: `${location.origin}${languagePrefix}/challenge?room=${state.result.code}`,
-    campaign: 'result',
-  };
-}
-
 // Perfect score: gold card + confetti + fanfare, then a share popup a few seconds later.
 const PERFECT_POPUP_DELAY_MS = 3500;
 let celebratedResult = null;
@@ -2607,154 +2194,6 @@ function stopPerfectCelebration() {
   closePerfectPopup = () => {};
 }
 
-// 2026-11-22（Gemini 見直し15）：日英以外は、日本語の題の訳があるときだけ使う（なければページに最初から入っているその言語の題を残す）
-function setScreenTitle(english, japanese) {
-  if (currentLocale === 'ja') { document.title = japanese; return; }
-  if (currentLocale === 'en') { document.title = english; return; }
-  const translated = translateText(japanese);
-  if (translated && translated !== japanese) document.title = translated;
-}
-
-function resultShareText({ includeUrl = true } = {}) {
-  const tier = localizedResultTier(state.result);
-  const shareUrl = `${location.origin}${languagePrefix}/challenge?room=${state.result.code}`;
-  const lines = isEnglish
-    ? [
-        `I guessed ${state.result.creatorName}’s answers!`,
-        numberedCopy('Which ones matched? Check the answers and try the same 10 questions.', state.result.answers.length),
-        `My title: “${translateText(tier.title)}”`,
-        shareHashtag(currentLocale),
-      ]
-    : [
-        `${state.result.creatorName}の「わたし理解度診断」で答えを予想してみた📒`,
-        'どこが当たった？答え合わせしてみて👇',
-        `称号は「${tier.title}」`,
-        '#わたちゃん',
-      ];
-  // 2026-11-21 (Codex review #22): the score goes into the share text only when the person ticks it.
-  if (document.getElementById('result-share-include-score')?.checked) {
-    lines.splice(1, 0, numberedCopy('{0}/10問 正解', state.result.answers.length).replace('{0}', String(state.result.score)));
-  }
-  if (includeUrl) {
-    lines.push(
-      numberedCopy(isEnglish ? 'Try the same 10 questions here:' : '同じ10問に挑戦するURLはこちら👇', state.result.answers.length),
-      shareUrl,
-    );
-  }
-  return lines.map((line) => translateText(line)).join('\n');
-}
-
-function saveCurrentProgress(patch) {
-  if (state.mode === 'creator-answer' || state.mode === 'creator-edit') {
-    saveCreatorDraft({ ...state, ...patch });
-  } else if (state.mode === 'participant-answer') {
-    saveParticipantDraft({ ...state, ...patch });
-  }
-}
-
-function saveCreatorDraft(value) {
-  const saved = writeStorage(CREATOR_DRAFT_KEY, {
-    creatorName: value.creatorName,
-    cards: value.cards,
-    answers: value.answers,
-    questionIndex: value.questionIndex,
-    questionSubmissionConsent: value.questionSubmissionConsent !== false,
-    updatedAt: Date.now(),
-  });
-  // 2026-12-03 (Astra #1-6): when the device cannot keep the draft (storage full or blocked), say so instead of moving on silently.
-  // The answers stay on screen; the message (already translated for every locale) asks the player to keep this tab open.
-  showDraftSaveWarning(!saved);
-  return saved;
-}
-
-function showDraftSaveWarning(on) {
-  let note = document.getElementById('draft-save-warning');
-  if (!on) { note?.remove(); return; }
-  if (!note) {
-    note = document.createElement('p');
-    note.id = 'draft-save-warning';
-    note.setAttribute('role', 'status');
-    Object.assign(note.style, { position: 'fixed', left: '12px', right: '12px', bottom: '12px', zIndex: '50', margin: '0', padding: '10px 14px', borderRadius: '10px', background: '#fff4e5', color: '#7a3e00', border: '1px solid #f0c48a', fontSize: '14px', textAlign: 'center' });
-    document.body.append(note);
-  }
-  note.textContent = translateText('この端末に保存できませんでした。このタブは閉じずに開いたままにしてください。');
-}
-
-function creatorDraft() {
-  const draft = readStorage(CREATOR_DRAFT_KEY);
-  return draft && typeof draft.creatorName === 'string'
-    && Array.isArray(draft.cards) && validQuizLength(draft.cards.length)
-    && Array.isArray(draft.answers)
-    ? draft
-    : null;
-}
-
-function saveParticipantDraft(value) {
-  if (!state.roomCode) return;
-  writeStorage(participantDraftKey(state.roomCode), {
-    participantName: value.participantName || state.participantName,
-    answers: value.answers || [],
-    questionIndex: Number(value.questionIndex) || 0,
-    updatedAt: Date.now(),
-  });
-}
-
-function participantDraft(code) {
-  const draft = readStorage(participantDraftKey(code));
-  return draft && Array.isArray(draft.answers) ? draft : null;
-}
-
-function participantDraftKey(code) {
-  return `watachan-challenge-participant-draft:${code}:v1`;
-}
-
-function participantToken(code) {
-  for (const storageName of ['localStorage', 'sessionStorage']) {
-    try {
-      const token = window[storageName].getItem(`watachan-challenge-token:${code}`);
-      if (token) return token;
-    } catch {
-      // Access to one storage area must not prevent trying the other.
-    }
-  }
-  return '';
-}
-
-function saveParticipantToken(code, token) {
-  for (const storageName of ['localStorage', 'sessionStorage']) {
-    try {
-      window[storageName].setItem(`watachan-challenge-token:${code}`, token);
-    } catch {
-      // The active game keeps its token in state even if neither store works.
-    }
-  }
-}
-
-// 2026-12-03 (Astra #1-5): keep every manage token until it expires (30 days, as the screen says), up to 50 on this device.
-// Only the list of recent quizzes shows the newest 5, so saving a 6th quiz no longer drops the first quiz's manage access.
-// 2026-12-03 (Astra #2-5): "see this board later". Only when the person presses the button, this device keeps the
-// board's room code (no answers, no tokens) for 30 days; the start screen lists them, and "stop saving" removes one.
-const BOARD_LATER_KEY = 'watachan-board-later:v1';
-const BOARD_LATER_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
-const BOARD_LATER_MAX = 10;
-function boardLaterItems() {
-  const value = readStorage(BOARD_LATER_KEY);
-  const now = Date.now();
-  return Array.isArray(value)
-    ? value.filter((item) => item && /^[A-Z2-9]{8}$/.test(item.code) && Number(item.savedAt) > 0 && now - Number(item.savedAt) <= BOARD_LATER_KEEP_MS)
-    : [];
-}
-function saveBoardLater(code) {
-  if (!/^[A-Z2-9]{8}$/.test(code || '')) return;
-  const next = [{ code, creatorName: String(state.room?.creatorName || '').slice(0, 12), savedAt: Date.now() },
-    ...boardLaterItems().filter((item) => item.code !== code)].slice(0, BOARD_LATER_MAX);
-  const saved = writeStorage(BOARD_LATER_KEY, next);
-  setState({ boardLaterSaved: saved ? code : '', boardLaterFailed: !saved });
-}
-function forgetBoardLater(code) {
-  writeStorage(BOARD_LATER_KEY, boardLaterItems().filter((item) => item.code !== code));
-  setState({ boardLaterSaved: '', boardLaterFailed: false });
-}
 function boardLaterView(code) {
   const saved = boardLaterItems().some((item) => item.code === code);
   return `<section class="challenge-panel" data-testid="board-later">
@@ -2773,117 +2212,6 @@ function boardLaterListView() {
 }
 
 const MANAGE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
-const MANAGE_KEEP_MAX = 50;
-function saveManageRoom(code, token, creatorName) {
-  const next = [
-    { code, token, creatorName, updatedAt: Date.now() },
-    ...manageHistory().filter((item) => item.code !== code),
-  ].slice(0, MANAGE_KEEP_MAX);
-  return writeStorage(MANAGE_HISTORY_KEY, next);
-}
-
-function saveRecentChallenge() {
-  if (!state.roomCode || !state.manageToken || !state.room) return;
-  // 2026-11-21 (Codex review #7): only report success when the device actually kept it.
-  const saved = saveManageRoom(state.roomCode, state.manageToken, state.room.creatorName);
-  state.recentChallengeSave = { code: state.roomCode, saved };
-  paintRecentChallengeSave();
-}
-
-function paintRecentChallengeSave() {
-  if (state.recentChallengeSave?.code !== state.roomCode) return;
-  const { saved } = state.recentChallengeSave;
-  const message = document.querySelector('[data-testid="recent-challenge-save-message"]');
-  const button = document.querySelector('[data-action="save-recent-challenge"]');
-  if (!saved) {
-    if (message) message.textContent = translateText('この端末に保存できませんでした。このタブは閉じずに開いたままにしてください。');
-    return;
-  }
-  if (message) {
-    message.textContent = isEnglish
-      ? 'Saved to recent quizzes on this device.'
-      : 'この端末の「最近作った診断」に保存しました。';
-  }
-  if (button) {
-    button.textContent = isEnglish ? 'Saved to recent quizzes' : '最近作った診断に保存済み';
-    button.disabled = true;
-  }
-}
-
-function manageHistory() {
-  const value = readStorage(MANAGE_HISTORY_KEY);
-  const now = Date.now();
-  return Array.isArray(value)
-    ? value.filter((item) => /^[A-Z2-9]{8}$/.test(item.code) && /^[a-f0-9]{48}$/i.test(item.token) && !(Number(item.updatedAt) > 0 && now - Number(item.updatedAt) > MANAGE_KEEP_MS))
-    : [];
-}
-
-function readStorage(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key) || 'null');
-  } catch (error) {
-    return null;
-  }
-}
-
-function removeStorage(key) {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // Draft cleanup must not turn a successful server action into a UI error.
-  }
-}
-
-function writeStorage(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch (error) {
-    // 保存容量不足でもゲーム進行は継続する。呼び出し元が知らせられるように失敗を返す。
-    return false;
-  }
-}
-
-function challengeUrl(code) {
-  return `${location.origin}${languagePrefix}/challenge?room=${code}&share=${CHALLENGE_SHARE_VERSION}`;
-}
-
-function manageUrl(code) {
-  return `${languagePrefix}/challenge/manage?room=${code}`;
-}
-
-function replaceManageUrl(code, token) {
-  if (typeof window.__WATACHAN_REPLACE_MANAGE_URL__ === 'function'
-    && window.__WATACHAN_REPLACE_MANAGE_URL__(code, token, manageUrl(code))) return;
-  const nextState = { ...(history.state || {}), [MANAGE_STATE_KEY]: { code, token } };
-  history.replaceState(nextState, '', manageUrl(code));
-}
-
-function errorMessage(code) {
-  return ({
-    'name-required': '名前を入力してください。',
-    'room-full': 'このクイズは上限の50人に達しました。',
-    'room-not-found': 'クイズが見つからないか、有効期限が切れています。',
-    'questions-unavailable': '問題データを読み込めませんでした。',
-    'question-catalog-unavailable': '問題データを読み込めませんでした。', // 2026-11-22（Gemini 見直し32）：汎用の通信エラーにしない
-    'question-incomplete': '問題文と5つの選択肢をすべて入力してください。',
-    'participant-forbidden': '参加情報を確認できません。もう一度URLを開いてください。',
-    'answers-already-submitted': 'この参加者の回答はすでに確定しています。',
-    'answers-not-submitted': '10問の回答が完了していません。',
-    'ranking-registration-failed': '結果を理解度ボードへ載せられませんでした。',
-    'ranking-unregistration-failed': '結果を理解度ボードから外せませんでした。',
-    'retry-failed': '再挑戦を開始できませんでした。',
-    'manage-forbidden': '主催者用URLを確認できません。',
-    'draft-not-found': '途中保存データが見つかりません。',
-    'draft-question-replaced': '使えなくなったお題を、別のお題に入れ替えました。この問題の答えを選び直してください。',
-    'question-hidden': '使えなくなったお題が入っています。ページを読み込み直して、お題を入れ替えてください。',
-    'copy-failed': '自動コピーできませんでした。URL欄を長押ししてコピーしてください。',
-    'library-failed': '人気のお題を読み込めませんでした。',
-    'question-report-reason-required': '通報理由を選んでください。',
-    'question-report-not-available': 'このお題は通報対象ではないか、すでに非公開です。',
-    'question-report-failed': '通報を送信できませんでした。時間をおいてもう一度お試しください。',
-  })[code] || '通信に失敗しました。時間をおいてもう一度お試しください。';
-}
 
 async function bootChallenge() {
   // The ordinary start screen does not need catalog data to paint. Keep its

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadManagedQuestionCards } from '../../src/questions/catalog.js';
 import { buildChallengeInviteText } from '../../src/platform/share.js';
+import { challengeGameSource } from '../helpers/challenge-game-source.mjs';
 
 test('#10 the 10-question invite says names and scores are listed, not that publishing is optional', () => {
   const text = buildChallengeInviteText({ creatorName: 'ゆう', url: 'https://example.test/challenge?room=ABCDEFGH' });
@@ -22,7 +23,7 @@ test('#16 a failed review lookup never returns the bundled (possibly hidden) que
 });
 
 test('#11 invitation, board and management screens start before the question catalog arrives', () => {
-  const src = readFileSync(new URL('../../challenge_game.js', import.meta.url), 'utf8');
+  const src = challengeGameSource();
   const boot = src.slice(src.indexOf('async function bootChallenge'), src.indexOf('function startChallengeMode'));
   assert.ok(boot.indexOf("['join', 'ranking', 'manage'].includes(state.mode)") < boot.indexOf('await catalogLoad'));
   assert.match(boot, /setState\(\{ error: 'question-catalog-unavailable' \}\)/);
@@ -57,7 +58,7 @@ test('#2 two rooms get different og:url values (public join URL only)', async ()
 });
 
 test('#7 #8 #12 #18 source checks', () => {
-  const src = readFileSync(new URL('../../challenge_game.js', import.meta.url), 'utf8');
+  const src = challengeGameSource();
   assert.match(src, /const saved = saveManageRoom\(/);
   assert.match(src, /return writeStorage\(MANAGE_HISTORY_KEY, next\);/);
   assert.match(src, /input\.id = 'share-url-fallback';/);
@@ -69,7 +70,7 @@ test('#7 #8 #12 #18 source checks', () => {
 });
 
 test('#5 #6 #17 source checks', () => {
-  const src = readFileSync(new URL('../../challenge_game.js', import.meta.url), 'utf8');
+  const src = challengeGameSource();
   assert.match(src, /await QRCode\.toCanvas\(qr, joinUrl/);
   assert.match(src, /caption: resultShareText\(\),/);
   assert.match(src, /quickStart && !quickStartHasDraft\) return 'creator-edit'/);
@@ -89,7 +90,7 @@ test('#3 #9 #13 #19 #20 #21 #22 #23 #24 checks', async () => {
   const publicHtml = readFileSync(new URL('../../src/i18n/public-html.js', import.meta.url), 'utf8');
   assert.match(publicHtml, /locale === 'en' \? `\$\{origin\}\/assets\/ogp-challenge-en-v2\.jpg/);
   assert.match(publicHtml, /#\(\?:webpage\|breadcrumb\|faq\)\$/);
-  const src = readFileSync(new URL('../../challenge_game.js', import.meta.url), 'utf8');
+  const src = challengeGameSource();
   assert.match(src, /the same 1 questions/);
   assert.match(src, /id="result-share-include-score"/);
   assert.match(src, /data-testid="jump-to-result-share"/);

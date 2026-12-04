@@ -10,11 +10,14 @@ import { boardCopy } from '../../src/i18n/challenge-board-copy.js';
 import { tagShareUrl } from '../../src/platform/resultShare.js';
 import { submissionEligibleCards, publicQuizCards } from '../../src/questions/personal-library.js';
 import { pickChallengeCards } from '../../src/challenge/data.js';
+import { challengeGameSources } from '../helpers/challenge-game-source.mjs';
 
 // Execute the real client flow functions against the real API and a fresh KV.
 // DOM layout / browser rendering remain separate E2E checks; no bundler or network here.
-const source=readFileSync(new URL('../../challenge_game.js',import.meta.url),'utf8');
+// 2026-12-04（W2）：関数は入口と分けたファイルのどれかにある。名前の関数があるファイルの中で、前と同じように切り出す。
+const sources=challengeGameSources().map(([,text])=>text);
 function clientFunction(name) {
+  const source=sources.find((text)=>new RegExp(`(?:async )?function ${name}\\(`).test(text))??'';
   const start=source.search(new RegExp(`(?:async )?function ${name}\\(`));
   assert.ok(start>=0,name);
   const tail=source.slice(start),next=tail.slice(1).search(/\n(?:async )?function /);

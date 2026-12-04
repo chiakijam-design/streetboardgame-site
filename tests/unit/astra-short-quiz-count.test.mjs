@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { challengeGameSource } from '../helpers/challenge-game-source.mjs';
 
 test('short quiz score and progress are translated in en, es and pt-br', async () => {
   const original = globalThis.window;
@@ -30,7 +31,7 @@ test('guide trial, answer-check article link, lazy QR library and page headings'
   const guide = infoPageMarkup['/challenge-guide'];
   assert.match(guide, /data-testid="challenge-guide-try"/);
   assert.match(guide, /<h1[^>]*>クイズの作り方・答え方<\/h1>/);
-  const game = await readFile(new URL('../../challenge_game.js', import.meta.url), 'utf8');
+  const game = challengeGameSource();
   assert.match(game, /function answerCheckGuideLink\(\) \{\s*if \(currentLocale !== 'ja'\) return '';/);
   assert.match(game, /'みんなに挑戦してもらうクイズを作る'/);
   assert.doesNotMatch(game, /from 'qrcode'/);
