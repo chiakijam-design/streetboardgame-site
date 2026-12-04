@@ -1,0 +1,91 @@
+// 表 question_catalog（お題の一覧）の D1 の読み書き。2026-12-04（W3）：src/challenge/api.js・src/questions/api.js から文を1文字も変えずに移した。
+
+export function readQuestionCatalogRowsForPlays(db, ids) {
+  return db.prepare(`
+      SELECT question_id, status, title AS catalog_title, category AS catalog_category, choices_json AS catalog_choices
+      FROM question_catalog WHERE question_id IN (${ids.map(() => '?').join(', ')})
+    `).bind(...ids).all();
+}
+
+export function readPublicQuestionCatalog(db) {
+  return db.prepare(`
+    SELECT question_id, source_kind, source_ref, title, category, choices_json,
+      status, use_challenge, use_live, updated_at
+    FROM question_catalog
+    WHERE status = 'approved' OR source_kind = 'static'
+    ORDER BY updated_at DESC
+  `).all();
+}
+
+export function readQuestionCatalogForOperations(db) {
+  return db.prepare(`
+      SELECT q.question_id, q.source_kind, q.source_ref, q.title, q.category, q.choices_json, q.status,
+        q.use_challenge, q.use_live, q.created_at, q.updated_at,
+        q.quarantined_at, q.quarantine_reason, q.previous_status,
+        (SELECT COUNT(*) FROM question_reports r WHERE r.question_id = q.question_id) AS report_count,
+        (SELECT MAX(reported_at) FROM question_reports r WHERE r.question_id = q.question_id) AS last_reported_at
+      FROM question_catalog q
+      ORDER BY q.updated_at DESC
+      LIMIT 1000
+    `).all();
+}
+
+export function readQuestionCatalogReportTarget(db, questionId) {
+  return db.prepare(`
+    SELECT question_id, source_kind, status
+    FROM question_catalog
+    WHERE question_id = ?
+  `).bind(questionId).first();
+}
+
+export function quarantineQuestionCatalogRow(db, quarantinedAt, reason, updatedAt, questionId) {
+  return db.prepare(`
+      UPDATE question_catalog
+      SET previous_status = CASE WHEN status = 'quarantined' THEN previous_status ELSE status END,
+        status = 'quarantined', use_challenge = 0, use_live = 0,
+        quarantined_at = ?, quarantine_reason = ?, updated_at = ?
+      WHERE question_id = ? AND source_kind = 'custom'
+    `).bind(quarantinedAt, reason, updatedAt, questionId).run();
+}
+
+export function insertApprovedQuestionCatalogRow(db, questionId, sourceRef, title, category, choicesJson, useChallenge, useLive, createdAt, updatedAt) {
+  return db.prepare(`
+      INSERT INTO question_catalog
+        (question_id, source_kind, source_ref, title, category, choices_json, status,
+          use_challenge, use_live, created_at, updated_at)
+      VALUES (?, 'custom', ?, ?, ?, ?, 'approved', ?, ?, ?, ?)
+    `).bind(questionId, sourceRef, title, category, choicesJson, useChallenge, useLive, createdAt, updatedAt).run();
+}
+
+export function saveQuestionCatalogRow(db, questionId, sourceKind, sourceRef, title, category, choicesJson, status, useChallenge, useLive, createdAt, updatedAt) {
+  return db.prepare(`
+    INSERT INTO question_catalog
+      (question_id, source_kind, source_ref, title, category, choices_json, status,
+        use_challenge, use_live, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(question_id) DO UPDATE SET
+      source_kind = excluded.source_kind,
+      source_ref = excluded.source_ref,
+      title = excluded.title,
+      category = excluded.category,
+      choices_json = excluded.choices_json,
+      status = excluded.status,
+      use_challenge = excluded.use_challenge,
+      use_live = excluded.use_live,
+      quarantined_at = CASE WHEN excluded.status = 'quarantined' THEN question_catalog.quarantined_at ELSE NULL END,
+      quarantine_reason = CASE WHEN excluded.status = 'quarantined' THEN question_catalog.quarantine_reason ELSE '' END,
+      previous_status = CASE WHEN excluded.status = 'quarantined' THEN question_catalog.previous_status ELSE '' END,
+      updated_at = excluded.updated_at
+  `).bind(questionId, sourceKind, sourceRef, title, category, choicesJson, status, useChallenge, useLive, createdAt, updatedAt).run();
+}
+
+export function readQuestionCatalogRowForOperations(db, questionId) {
+  return db.prepare(`
+    SELECT q.question_id, q.source_kind, q.source_ref, q.title, q.category, q.choices_json, q.status,
+      q.use_challenge, q.use_live, q.created_at, q.updated_at,
+      q.quarantined_at, q.quarantine_reason, q.previous_status,
+      (SELECT COUNT(*) FROM question_reports r WHERE r.question_id = q.question_id) AS report_count,
+      (SELECT MAX(reported_at) FROM question_reports r WHERE r.question_id = q.question_id) AS last_reported_at
+    FROM question_catalog q WHERE q.question_id = ?
+  `).bind(questionId).first();
+}

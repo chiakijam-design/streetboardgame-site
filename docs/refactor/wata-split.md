@@ -1,0 +1,68 @@
+# 作り直し W2・W3・W4 の分け方と順番（わたちゃん・2026-12-04）
+
+どれも「中身を変えない移動」だけ。動きを変える直しは混ぜない（PLAN.md の決まり5）。
+どの PR でも、golden 3本（`tests/unit/worker-routes-golden.test.mjs`・`tests/unit/challenge-api-golden.test.mjs`・`tests/unit/questions-api-golden.test.mjs`）が1つも変わらないこと・単体テストと e2e が全部通ることを確かめる。
+テストの地図は `docs/refactor/test-map.md`。
+
+## 順番
+
+1. W3（DB の読み書きを表ごとのファイルに）を先にする。サーバーの中だけの移動で、ブラウザに出す束（dist）が変わらないので、golden 3本でそのまま確かめられる。
+   - W3-1：`src/challenge/api.js` の D1 の文 17
+   - W3-2：`src/questions/api.js` の D1 の文 32 と、表の準備（作る文 10・列を見る文 1・足す列の文 3）
+2. W2（クイズの画面 `challenge_game.js` を画面ごと・状態・描画・文言の読み出しに分ける）
+3. W4（文言の整理）
+
+## W3：D1 の文を表ごとのファイルに
+
+- 置き場は src/db/ の、表ごとに1ファイル（表の名前の `_` を `-` にした名前）。
+- 文（SQL）は1文字も変えない（空白も同じ）。`prepare(…).bind(…).run()/first()/all()` をそのまま関数に包み、呼ぶ側は同じ値を同じ順に渡す。
+  KV で動くときの動き（テストサーバーと D1 のないとき）は api.js に残す。
+- 移す前後で、`prepare(` に渡す文と SQL の断片（`completionBoardUpdate` の `sql`）を全部取り出して並べ、1文字も同じことを機械で確かめる（PR の説明に結果を書く）。
+- 前と違う所は1つだけ：`await hashToken(…)` などの値を、`prepare` を呼ぶ前に作るようになった（前は `prepare` のあと `bind` の引数の中で作っていた）。どちらも外から見える動きはない（D1 の `prepare` は文を用意するだけ・`hashToken` は計算だけ）。
+- データベースの形（表・列・索引）は変えない。
+
+| PR | 移したもの | 移した先 |
+|---|---|---|
+| W3-1 | `src/challenge/api.js` の D1 の文 17（部屋・参加者・お題の回数・お題の一覧の読み取り）と、参加者の文の断片を作る `completionBoardUpdate` | `src/db/challenge-rooms.js`・`src/db/challenge-participants.js`・`src/db/challenge-question-stats.js`・`src/db/question-catalog.js` |
+| W3-2 | `src/questions/api.js` の D1 の文 32（お題の一覧・送られたお題と重点審査の印・表示とスキップの数と1回ずつ・通報・通報した人の制限・通報の回数の枠・送る1日の上限）と、表の準備 `ensureQuestionSchema`（作る文 10・列を見る文 1・足す列の文 3。`env.REMOTE_DB` を `db` と書きかえただけ） | `src/db/question-catalog.js`・`src/db/question-submissions.js`・`src/db/question-submission-flags.js`・`src/db/question-selection-stats.js`・`src/db/question-selection-events.js`・`src/db/question-reports.js`・`src/db/question-reporter-restrictions.js`・`src/db/question-report-rate-limits.js`・`src/db/question-submission-limits.js`・`src/db/question-schema.js` |
+
+W3-2 で、呼ぶ側は元の `bind` の引数の式を、そのままの順で関数に渡している（値も順番も同じ）。お題を送るときの一括（送られたお題と重点審査の印の2つの表を1回で書く `batch`）は、2つの表にまたがるので api.js に残し、文を用意する所だけを各表のファイルにした。
+公開の一覧（`readQuestionSelectionStats`）と運営の一覧（`readQuestionSelectionStatsForOperations`）は、空白だけが違う同じ問い合わせ。文を1文字も変えない決まりなので、2つのままにしている。
+
+`src/challenge/rate-limit.js`・`src/analytics/` などほかのファイルの D1 の文は、W3 の対象（2つの api.js）ではないので今は動かさない。
+
+## W2：`challenge_game.js` の分け方（予定）
+
+ブラウザに出す束は今と同じ1本（`dist/challenge_game-*.js`）のまま。組み立て（`tools/build-js.mjs`）の入口も `challenge_game.js` のまま変えない。分けたファイルは esbuild が1本に束ねる。
+
+- 入口（challenge_game.js）：一番外側の変数・状態（`state`）・起動（`bootChallenge`・`startChallengeMode`）・描画の入口（`render`・`setState`）。
+- 端末への保存・リンク：保存の関数と、その定数。
+- 文言の読み出し：`escapeHtml`・`numberedCopy`・`errorMessage`・`setScreenTitle`・結果の称号と共有の文。
+- 計測と広告の場面：`track*`・`schedule*`・`currentAdCandidate`。
+- 結果の画像：結果カードの絵と、共有に渡すもの。
+- 画面（views）：作る・自分のお題・管理（答え合わせレポート）・参加・答える・結果（演出を含む）・理解度ボード・お題一覧。
+- 操作（actions）：作る・答える・読み込み・共有・画面のボタンの結びつけ（`bindEvents`）。
+
+守ること：
+
+1. 一番外側の「関数でない文」（定数・変数・起動時に動く文）は、入口の中で今の順番のまま残す。移すのは関数と、その関数だけが書きかえる変数・ただの値の定数だけ。
+   esbuild は一番外側の `const`・`let` を `var` にして束ねるので、宣言より前に呼ばれると値は `undefined` になる。たとえば `manageHistory` は起動の途中（`MANAGE_KEEP_MS` の宣言より前）に呼ばれ、今は30日の期限で消さずに読む。移す先で先に値が入ると動きが変わるので、`MANAGE_KEEP_MS` は入口の今の場所に残す。
+2. 変数を書きかえる関数は、その変数と同じファイルに置く（ES モジュールでは読み込んだ変数に代入できない）。`state` を書きかえるのは `setState` だけ。
+3. 確かめ方：分ける前と後の束を、縮めない設定（本番と同じ esbuild の設定で `minify` だけ外す）で作り、
+   - 関数が名前ごとに1文字も同じ
+   - 関数でない文の並びが同じ（移した値の定数と変数は、同じ文が別の所にあればよい）
+   - 元からある部品（src/i18n/ など）の中身と並びが同じ
+   を機械で確かめる。そのうえで e2e（6本）で画面を確かめる。
+4. `challenge_game.js` を文字列で読む単体テスト8本は、読み先を「入口と分けたファイル全部」に向け直す（期待する中身は変えない）。
+   `tools/export-localization-source.mjs`・`tools/prepare-translation-corpus.mjs`（訳の元の棚卸し）の読むファイルにも、分けたファイルを足す。
+
+### 止まっていること（2026-12-04）
+
+`tests/unit/worker-routes-golden.test.mjs` は、道の名前（golden のキー）に組み立てた束の名前の印（例 `GET /dist/challenge_game-RBH67JRN.js`）をそのまま入れている（本文の中の印は伏せている）。
+W2 で束の中身の並びが変わると、働きが同じでも印が変わり、golden のキーがずれる。W4 で文言のファイルを動かしても同じ。
+golden を変えない決まりなので、W2・W4 は、このキーの扱いを総合窓口・本人が決めるまで出さない（案：キーの中の印も本文と同じく伏せる。束の中身の同じさは上の3の比べで確かめる）。
+
+## W4：文言の整理（予定）
+
+`src/i18n/legacy-copy.js` などの文言の置き場を整理する。34言語の訳を壊さない（`pnpm run check:translations`・組み立てた `locale-assets/` が変わらないことで確かめる）。
+W2 と同じく、ブラウザに出す束の印が変わるので、上の「止まっていること」が決まってから。

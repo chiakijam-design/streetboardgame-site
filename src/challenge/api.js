@@ -7,6 +7,10 @@ import { validShareFunnel, recordShareFunnel } from '../analytics/share-funnel.j
 import { validQuizLength } from './length.js';
 import { hiddenQuestionIds } from '../questions/hidden-public.js';
 import { ENGLISH_LIBRARY_CARDS, LIBRARY_CATALOG } from '../generated/library-catalog.js';
+import { insertChallengeRoomRow, readChallengeRoomRow } from '../db/challenge-rooms.js';
+import { completionBoardUpdate, enableChallengeParticipantAutoBoard, insertChallengeParticipantRow, readChallengeParticipantRow, saveChallengeParticipantAnswersRow, saveChallengeParticipantProgressRow, saveChallengeRankingRegistrationRow, removeChallengeRankingRegistrationRow, resetChallengeParticipantAttemptRow, countChallengeParticipants, readRankedChallengeParticipants, readManagedChallengeParticipants } from '../db/challenge-participants.js';
+import { readQuestionCatalogRowsForPlays } from '../db/question-catalog.js';
+import { recordChallengeQuestionPlays, readPopularChallengeQuestionRows } from '../db/challenge-question-stats.js';
 
 export const CHALLENGE_MAX_PARTICIPANTS = 50;
 // Respondents see per-question choice counts only when this many people have finished,
@@ -215,9 +219,7 @@ async function joinRoom(request, env, code) {
       if (!participant.boardAuto && participant.completedAt == null
         && body.boardPolicy === AUTOMATIC_BOARD_POLICY) {
         if (await ensureD1(env)) {
-          await env.REMOTE_DB.prepare(`UPDATE challenge_participants SET board_auto = 1
-            WHERE room_code = ? AND participant_id = ? AND completed_at IS NULL`)
-            .bind(code, participant.id).run();
+          await enableChallengeParticipantAutoBoard(env.REMOTE_DB, code, participant.id);
           participant = await readParticipant(env, code, existingToken, room);
         } else {
           participant.boardAuto = true;
@@ -653,11 +655,8 @@ async function ensureD1(env) {
 
 async function insertRoom(env, code, room) {
   if (await ensureD1(env)) {
-    const result = await env.REMOTE_DB.prepare(`
-      INSERT OR IGNORE INTO challenge_rooms
-        (code, creator_name, cards_json, answer_key_json, manage_token_hash, created_at, expires_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).bind(
+    const result = await insertChallengeRoomRow(
+      env.REMOTE_DB,
       code,
       room.creatorName,
       JSON.stringify(room.cards),
@@ -665,7 +664,7 @@ async function insertRoom(env, code, room) {
       await hashToken(room.manageToken),
       room.createdAt,
       room.expiresAt,
-    ).run();
+    );
     // D1 meta.changes includes anonymous counter trigger writes. The unique
     // room/token predicate still limits the source operation to one row.
     return Number(result?.meta?.changes || 0) > 0;
@@ -681,10 +680,7 @@ async function insertRoom(env, code, room) {
 async function readRoom(env, code) {
   const now = Date.now();
   if (await ensureD1(env)) {
-    const row = await env.REMOTE_DB.prepare(`
-      SELECT creator_name, cards_json, answer_key_json, manage_token_hash, created_at, expires_at
-      FROM challenge_rooms WHERE code = ?
-    `).bind(code).first();
+    const row = await readChallengeRoomRow(env.REMOTE_DB, code);
     if (!row || Number(row.expires_at) <= now) return null;
     return {
       creatorName: row.creator_name,
@@ -701,14 +697,8 @@ async function readRoom(env, code) {
 
 async function insertParticipant(env, code, participant, room) {
   if (await ensureD1(env)) {
-    const result = await env.REMOTE_DB.prepare(`
-      INSERT INTO challenge_participants
-        (room_code, participant_id, participant_token_hash, name, created_at, ranking_consent_at, board_auto)
-      SELECT ?, ?, ?, ?, ?, ?, ?
-      WHERE (
-        SELECT COUNT(*) FROM challenge_participants WHERE room_code = ?
-      ) < ?
-    `).bind(
+    const result = await insertChallengeParticipantRow(
+      env.REMOTE_DB,
       code,
       participant.id,
       await hashToken(participant.token),
@@ -716,9 +706,8 @@ async function insertParticipant(env, code, participant, room) {
       participant.createdAt,
       participant.rankingConsentAt,
       participant.boardAuto ? 1 : 0,
-      code,
       CHALLENGE_MAX_PARTICIPANTS,
-    ).run();
+    );
     // D1 meta.changes includes anonymous counter trigger writes. The unique
     // room/token predicate still limits the source operation to one row.
     return Number(result?.meta?.changes || 0) > 0;
@@ -733,11 +722,7 @@ async function insertParticipant(env, code, participant, room) {
 async function readParticipant(env, code, token, room) {
   if (!TOKEN_PATTERN.test(token)) return null;
   if (await ensureD1(env)) {
-    const row = await env.REMOTE_DB.prepare(`
-      SELECT participant_id, name, answers_json, score, created_at, completed_at, ranking_consent_at, board_auto, board_best_score, board_first_at, board_best_at
-      FROM challenge_participants
-      WHERE room_code = ? AND participant_token_hash = ?
-    `).bind(code, await hashToken(token)).first();
+    const row = await readChallengeParticipantRow(env.REMOTE_DB, code, await hashToken(token));
     if (!row) return null;
     return {
       id: row.participant_id,
@@ -776,24 +761,11 @@ function retryBoardFields(participant, enableAuto) {
     : {};
   return { boardAuto, rankingConsentAt: participant.rankingConsentAt, ...fields };
 }
-function completionBoardUpdate(score, at) {
-  if (at == null) return { sql: '', bindings: [] };
-  return { sql: `, board_best_score = CASE WHEN board_auto = 1 THEN MAX(COALESCE(board_best_score, 0), ?) ELSE board_best_score END,
-    board_best_at = CASE WHEN board_auto = 1 AND (board_best_score IS NULL OR ? > board_best_score) THEN ? ELSE board_best_at END,
-    board_first_at = CASE WHEN board_auto = 1 THEN COALESCE(board_first_at, ?) ELSE board_first_at END,
-    ranking_consent_at = CASE WHEN board_auto = 1 THEN COALESCE(ranking_consent_at, ?) ELSE ranking_consent_at END`,
-    bindings: [score, score, at, at, at] };
-}
 
 async function saveParticipantAnswers(env, code, token, participant, answers, score, completedAt, room) {
   const board = completionBoardUpdate(score, completedAt);
   if (await ensureD1(env)) {
-    const result = await env.REMOTE_DB.prepare(`
-      UPDATE challenge_participants
-      SET answers_json = ?, score = ?, completed_at = ? ${board.sql}
-      WHERE room_code = ? AND participant_token_hash = ?
-        AND completed_at IS NULL AND answers_json IS NULL
-    `).bind(JSON.stringify(answers), score, completedAt, ...board.bindings, code, await hashToken(token)).run();
+    const result = await saveChallengeParticipantAnswersRow(env.REMOTE_DB, board, JSON.stringify(answers), score, completedAt, code, await hashToken(token));
     // D1 meta.changes includes anonymous counter trigger writes. The unique
     // room/token predicate still limits the source operation to one row.
     return Number(result?.meta?.changes || 0) > 0;
@@ -818,21 +790,16 @@ async function saveParticipantProgress(
   const board = completionBoardUpdate(score, completedAt);
   if (await ensureD1(env)) {
     const previousJson = previousAnswers.length > 0 ? JSON.stringify(previousAnswers) : null;
-    const result = await env.REMOTE_DB.prepare(`
-      UPDATE challenge_participants
-      SET answers_json = ?, score = ?, completed_at = ? ${board.sql}
-      WHERE room_code = ? AND participant_token_hash = ? AND completed_at IS NULL
-        AND ((answers_json IS NULL AND ? IS NULL) OR answers_json = ?)
-    `).bind(
+    const result = await saveChallengeParticipantProgressRow(
+      env.REMOTE_DB,
+      board,
       JSON.stringify(answers),
       score,
       completedAt,
-      ...board.bindings,
       code,
       await hashToken(token),
       previousJson,
-      previousJson,
-    ).run();
+    );
     // D1 meta.changes includes anonymous counter trigger writes. The unique
     // room/token predicate still limits the source operation to one row.
     return Number(result?.meta?.changes || 0) > 0;
@@ -854,11 +821,7 @@ async function saveParticipantProgress(
 
 async function saveRankingRegistration(env, code, token, registeredAt, room) {
   if (await ensureD1(env)) {
-    const result = await env.REMOTE_DB.prepare(`
-      UPDATE challenge_participants
-      SET ranking_consent_at = COALESCE(ranking_consent_at, ?), board_comment = NULL
-      WHERE room_code = ? AND participant_token_hash = ? AND completed_at IS NOT NULL
-    `).bind(registeredAt, code, await hashToken(token)).run();
+    const result = await saveChallengeRankingRegistrationRow(env.REMOTE_DB, registeredAt, code, await hashToken(token));
     // D1 meta.changes includes anonymous counter trigger writes. The unique
     // room/token predicate still limits the source operation to one row.
     return Number(result?.meta?.changes || 0) > 0;
@@ -879,11 +842,7 @@ async function saveRankingRegistration(env, code, token, registeredAt, room) {
 
 async function removeRankingRegistration(env, code, token, room) {
   if (await ensureD1(env)) {
-    const result = await env.REMOTE_DB.prepare(`
-      UPDATE challenge_participants
-      SET ranking_consent_at = NULL, board_comment = NULL
-      WHERE room_code = ? AND participant_token_hash = ? AND completed_at IS NOT NULL
-    `).bind(code, await hashToken(token)).run();
+    const result = await removeChallengeRankingRegistrationRow(env.REMOTE_DB, code, await hashToken(token));
     // D1 meta.changes includes anonymous counter trigger writes. The unique
     // room/token predicate still limits the source operation to one row.
     return Number(result?.meta?.changes || 0) > 0;
@@ -904,16 +863,7 @@ async function removeRankingRegistration(env, code, token, room) {
 
 async function resetParticipantAttempt(env, code, token, room, enableAuto = false) {
   if (await ensureD1(env)) {
-    const result = await env.REMOTE_DB.prepare(`
-      UPDATE challenge_participants
-      SET answers_json = NULL, score = NULL, completed_at = NULL,
-        board_auto = CASE WHEN board_auto = 1 OR ? = 1 THEN 1 ELSE 0 END,
-        board_best_score = CASE WHEN (board_auto = 1 OR ? = 1) AND ranking_consent_at IS NOT NULL THEN MAX(COALESCE(board_best_score, 0), COALESCE(score, 0)) ELSE board_best_score END,
-        board_first_at = CASE WHEN (board_auto = 1 OR ? = 1) AND ranking_consent_at IS NOT NULL THEN COALESCE(board_first_at, ranking_consent_at) ELSE board_first_at END,
-        board_best_at = CASE WHEN (board_auto = 1 OR ? = 1) AND ranking_consent_at IS NOT NULL THEN COALESCE(board_best_at, completed_at) ELSE board_best_at END,
-        ranking_consent_at = CASE WHEN board_auto = 1 OR ? = 1 THEN ranking_consent_at ELSE NULL END, board_comment = NULL
-      WHERE room_code = ? AND participant_token_hash = ? AND completed_at IS NOT NULL
-    `).bind(...Array(5).fill(enableAuto ? 1 : 0), code, await hashToken(token)).run();
+    const result = await resetChallengeParticipantAttemptRow(env.REMOTE_DB, enableAuto ? 1 : 0, code, await hashToken(token));
     // D1 meta.changes includes anonymous counter trigger writes. The unique
     // room/token predicate still limits the source operation to one row.
     return Number(result?.meta?.changes || 0) > 0;
@@ -937,11 +887,7 @@ async function resetParticipantAttempt(env, code, token, room, enableAuto = fals
 
 async function participantCounts(env, code, room) {
   if (await ensureD1(env)) {
-    const row = await env.REMOTE_DB.prepare(`
-      SELECT COUNT(*) AS total,
-        SUM(CASE WHEN completed_at IS NOT NULL OR board_best_score IS NOT NULL THEN 1 ELSE 0 END) AS completed
-      FROM challenge_participants WHERE room_code = ?
-    `).bind(code).first();
+    const row = await countChallengeParticipants(env.REMOTE_DB, code);
     return { total: Number(row?.total || 0), completed: Number(row?.completed || 0) };
   }
   const participants = room.participants || [];
@@ -953,13 +899,7 @@ async function participantCounts(env, code, room) {
 
 async function rankedParticipants(env, code, room) {
   if (await ensureD1(env)) {
-    const result = await env.REMOTE_DB.prepare(`
-      SELECT name, COALESCE(board_best_score, score) AS score
-      FROM challenge_participants
-      WHERE room_code = ? AND ranking_consent_at IS NOT NULL AND COALESCE(board_best_score, score) IS NOT NULL
-      ORDER BY COALESCE(board_best_score, score) DESC, COALESCE(board_first_at, ranking_consent_at) ASC, participant_id ASC
-      LIMIT ?
-    `).bind(code, CHALLENGE_MAX_PARTICIPANTS).all();
+    const result = await readRankedChallengeParticipants(env.REMOTE_DB, code, CHALLENGE_MAX_PARTICIPANTS);
     return (result?.results || []).map((row) => ({
       name: row.name,
       score: Number(row.score),
@@ -979,13 +919,7 @@ async function rankedParticipants(env, code, room) {
 async function managedParticipants(env, code, room) {
   let participants;
   if (await ensureD1(env)) {
-    const result = await env.REMOTE_DB.prepare(`
-      SELECT participant_id, name, answers_json, score, created_at, completed_at, ranking_consent_at, board_auto, board_best_score, board_first_at, board_best_at
-      FROM challenge_participants
-      WHERE room_code = ?
-      ORDER BY completed_at IS NULL, score DESC, completed_at ASC, created_at ASC
-      LIMIT ?
-    `).bind(code, CHALLENGE_MAX_PARTICIPANTS).all();
+    const result = await readManagedChallengeParticipants(env.REMOTE_DB, code, CHALLENGE_MAX_PARTICIPANTS);
     participants = (result?.results || []).map((row) => ({
       id: row.participant_id,
       name: row.name,
@@ -1050,10 +984,7 @@ async function recordQuestionPlays(env, cards, playedAt) {
   const ids = cards.map((card) => card.id);
   const catalog = new Map();
   if (d1) {
-    const { results } = await env.REMOTE_DB.prepare(`
-      SELECT question_id, status, title AS catalog_title, category AS catalog_category, choices_json AS catalog_choices
-      FROM question_catalog WHERE question_id IN (${ids.map(() => '?').join(', ')})
-    `).bind(...ids).all();
+    const { results } = await readQuestionCatalogRowsForPlays(env.REMOTE_DB, ids);
     for (const row of results) catalog.set(row.question_id, row);
   }
   // Verify both the ID and the text. A room can contain an edited copy using a catalog ID.
@@ -1064,18 +995,7 @@ async function recordQuestionPlays(env, cards, playedAt) {
   });
   if (!cards.length) return;
   if (d1) {
-    const statements = cards.map((card) => env.REMOTE_DB.prepare(`
-      INSERT INTO challenge_question_stats
-        (question_id, title, category, choices_json, play_count, last_played_at)
-      VALUES (?, ?, ?, ?, 1, ?)
-      ON CONFLICT(question_id) DO UPDATE SET
-        title = excluded.title,
-        category = excluded.category,
-        choices_json = excluded.choices_json,
-        play_count = challenge_question_stats.play_count + 1,
-        last_played_at = excluded.last_played_at
-    `).bind(card.id, card.title, card.category, JSON.stringify(card.choices), playedAt));
-    await env.REMOTE_DB.batch(statements);
+    await recordChallengeQuestionPlays(env.REMOTE_DB, cards, playedAt);
     return;
   }
   const key = 'challenge:question-stats';
@@ -1096,15 +1016,7 @@ async function recordQuestionPlays(env, cards, playedAt) {
 
 async function popularQuestions(env) {
   if (await ensureD1(env)) {
-    const result = await env.REMOTE_DB.prepare(`
-      SELECT s.question_id, s.play_count, s.last_played_at,
-        c.status, c.title AS catalog_title, c.category AS catalog_category, c.choices_json AS catalog_choices
-      FROM challenge_question_stats AS s
-      LEFT JOIN question_catalog AS c ON c.question_id = s.question_id
-      WHERE c.status = 'approved' OR (c.question_id IS NULL AND s.question_id IN (SELECT value FROM json_each(?)))
-      ORDER BY play_count DESC, last_played_at DESC
-      LIMIT 50
-    `).bind(JSON.stringify([...builtInLibraryCards.keys()])).all();
+    const result = await readPopularChallengeQuestionRows(env.REMOTE_DB, JSON.stringify([...builtInLibraryCards.keys()]));
     // Old statistics may contain private snapshots. Only return text from the public catalog.
     return (result?.results || []).map((row) => ({
       ...approvedLibraryCard(row),

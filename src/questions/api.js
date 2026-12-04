@@ -4,6 +4,16 @@ import { recordOpsEvent } from '../ops/events.js';
 import { scanQuestionSafety } from './safety.js';
 import { getQuestionTrendMetrics } from './trends.js';
 import { consumeCostBudget, costBudgetResponse } from '../cost/guard.js';
+import { ensureQuestionSchema } from '../db/question-schema.js';
+import { questionSubmissionInsertStatement, readPendingQuestionSubmissionsPage, readQuestionSubmissionsForOperations, countPendingQuestionSubmissions, readQuestionSubmissionForReview, saveQuestionSubmissionReview } from '../db/question-submissions.js';
+import { questionSubmissionFlagsInsertStatement } from '../db/question-submission-flags.js';
+import { readPublicQuestionCatalog, readQuestionCatalogForOperations, readQuestionCatalogReportTarget, quarantineQuestionCatalogRow, insertApprovedQuestionCatalogRow, saveQuestionCatalogRow, readQuestionCatalogRowForOperations } from '../db/question-catalog.js';
+import { readQuestionSelectionStats, addQuestionSelectionStat, readQuestionSelectionStatsForOperations } from '../db/question-selection-stats.js';
+import { countRecentQuestionSelectionEventsByIp, countRecentQuestionSelectionEventsByDevice, insertQuestionSelectionEvent } from '../db/question-selection-events.js';
+import { insertQuestionReport, countQuestionReports, readQuestionReportsForOperations } from '../db/question-reports.js';
+import { revokeQuestionReporterRestriction, saveQuestionReporterRestriction, readActiveQuestionReporterRestriction } from '../db/question-reporter-restrictions.js';
+import { deleteExpiredQuestionReportRateLimits, readQuestionReportRateLimit, addQuestionReportRateLimit } from '../db/question-report-rate-limits.js';
+import { deleteExpiredQuestionSubmissionLimits, readQuestionSubmissionLimit, addQuestionSubmissionLimit } from '../db/question-submission-limits.js';
 
 const DAILY_QUESTION_LIMIT = 20;
 const MAX_BATCH_SIZE = 10;
@@ -17,14 +27,13 @@ const REPORT_REASONS = new Set([
 ]);
 const REPORT_RATE_LIMIT = 5;
 const REPORT_WINDOW_MS = 60 * 60 * 1000;
-const schemaReadyByDatabase = new WeakMap();
 
 export async function handleQuestionApi(request, env, path) {
   if (request.method === 'OPTIONS') return json({});
   if (!env.REMOTE_DB) return json({ error: 'question-storage-not-configured' }, 503);
 
   try {
-    await ensureQuestionSchema(env);
+    await ensureQuestionSchema(env.REMOTE_DB);
 
     if (path === '/api/questions/catalog' && request.method === 'GET') {
       const [{ questions, hiddenIds }, selectionStats] = await Promise.all([
@@ -121,11 +130,8 @@ async function createSubmissions(request, env) {
   }));
   const statements = [];
   submissions.forEach((submission, index) => {
-    statements.push(env.REMOTE_DB.prepare(`
-      INSERT INTO question_submissions
-        (submission_id, source_mode, source_question_id, title, choices_json, status, submitted_at, ip_hash)
-      VALUES (?, ?, ?, ?, ?, 'pending', ?, ?)
-    `).bind(
+    statements.push(questionSubmissionInsertStatement(
+      env.REMOTE_DB,
       submission.submissionId,
       sourceMode,
       submission.sourceQuestionId,
@@ -136,10 +142,7 @@ async function createSubmissions(request, env) {
     ));
     const flags = safetyResults[index].moderationFlags;
     if (flags.length) {
-      statements.push(env.REMOTE_DB.prepare(`
-        INSERT INTO question_submission_flags (submission_id, flags_json, created_at)
-        VALUES (?, ?, ?)
-      `).bind(submission.submissionId, JSON.stringify(flags), now));
+      statements.push(questionSubmissionFlagsInsertStatement(env.REMOTE_DB, submission.submissionId, JSON.stringify(flags), now));
     }
   });
   await env.REMOTE_DB.batch(statements);
@@ -147,13 +150,7 @@ async function createSubmissions(request, env) {
 }
 
 async function publicCatalog(env) {
-  const result = await env.REMOTE_DB.prepare(`
-    SELECT question_id, source_kind, source_ref, title, category, choices_json,
-      status, use_challenge, use_live, updated_at
-    FROM question_catalog
-    WHERE status = 'approved' OR source_kind = 'static'
-    ORDER BY updated_at DESC
-  `).all();
+  const result = await readPublicQuestionCatalog(env.REMOTE_DB);
   const rows = (result?.results || []).map(mapCatalogRow);
   // Public data carries only what the game needs: ID, title, choices, category,
   // plus the kind (built-in / user-made / candidate) and language used to pick
@@ -170,11 +167,7 @@ function publicQuestion(row) {
 }
 
 async function publicSelectionStats(env) {
-  const result = await env.REMOTE_DB.prepare(`
-    SELECT question_id, mode, shown_count, skip_count
-    FROM question_selection_stats
-    WHERE shown_count > 0 OR skip_count > 0
-  `).all();
+  const result = await readQuestionSelectionStats(env.REMOTE_DB);
   return (result?.results || []).map(mapSelectionStatsRow);
 }
 
@@ -192,14 +185,8 @@ async function recordSelectionEvent(request, env) {
   const now = Date.now();
   const ipHash = await requestIpHash(request);
   if (selectionSession.ipHash !== ipHash) throw apiError('question-selection-session-invalid', 403);
-  const recentIpCount = await env.REMOTE_DB.prepare(`
-    SELECT COUNT(*) AS count FROM question_selection_events
-    WHERE ip_hash = ? AND created_at > ?
-  `).bind(ipHash, now - REPORT_WINDOW_MS).first();
-  const recentDeviceCount = await env.REMOTE_DB.prepare(`
-    SELECT COUNT(*) AS count FROM question_selection_events
-    WHERE device_hash = ? AND created_at > ?
-  `).bind(selectionSession.deviceHash, now - REPORT_WINDOW_MS).first();
+  const recentIpCount = await countRecentQuestionSelectionEventsByIp(env.REMOTE_DB, ipHash, now - REPORT_WINDOW_MS);
+  const recentDeviceCount = await countRecentQuestionSelectionEventsByDevice(env.REMOTE_DB, selectionSession.deviceHash, now - REPORT_WINDOW_MS);
   if (Number(recentIpCount?.count || 0) >= 1200 || Number(recentDeviceCount?.count || 0) >= 600) {
     await recordOpsEvent(env, {
       category: 'security', severity: 'warning', eventType: 'question-selection-rate-limited',
@@ -211,34 +198,20 @@ async function recordSelectionEvent(request, env) {
   const eventKey = await sha256Hex([
     selectionSession.sessionId, selectionSession.deviceHash, questionId, mode, event,
   ].join(':'));
-  const inserted = await env.REMOTE_DB.prepare(`
-    INSERT OR IGNORE INTO question_selection_events
-      (event_key, session_id, device_hash, ip_hash, question_id, mode, event, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).bind(eventKey, selectionSession.sessionId, selectionSession.deviceHash, ipHash,
-    questionId, mode, event, now).run();
+  const inserted = await insertQuestionSelectionEvent(env.REMOTE_DB, eventKey, selectionSession.sessionId, selectionSession.deviceHash, ipHash,
+    questionId, mode, event, now);
   if (Number(inserted?.meta?.changes || 0) !== 1) return json({ recorded: false, duplicate: true });
   const shownIncrement = event === 'shown' ? 1 : 0;
   const skipIncrement = event === 'skipped' ? 1 : 0;
-  await env.REMOTE_DB.prepare(`
-    INSERT INTO question_selection_stats
-      (question_id, mode, shown_count, skip_count, last_shown_at, last_skipped_at)
-    VALUES (?, ?, ?, ?, ?, ?)
-    ON CONFLICT(question_id, mode) DO UPDATE SET
-      shown_count = shown_count + excluded.shown_count,
-      skip_count = skip_count + excluded.skip_count,
-      last_shown_at = CASE
-        WHEN excluded.last_shown_at IS NULL THEN last_shown_at ELSE excluded.last_shown_at END,
-      last_skipped_at = CASE
-        WHEN excluded.last_skipped_at IS NULL THEN last_skipped_at ELSE excluded.last_skipped_at END
-  `).bind(
+  await addQuestionSelectionStat(
+    env.REMOTE_DB,
     questionId,
     mode,
     shownIncrement,
     skipIncrement,
     event === 'shown' ? now : null,
     event === 'skipped' ? now : null,
-  ).run();
+  );
   return json({ recorded: true });
 }
 
@@ -295,38 +268,10 @@ async function signSelectionPayload(payload, env) {
 
 async function adminOverview(env, submissionPage = null, pendingOnly = false) {
   const [catalogResult, submissionResult, selectionStatsResult, pendingCountResult] = await Promise.all([
-    pendingOnly ? null : env.REMOTE_DB.prepare(`
-      SELECT q.question_id, q.source_kind, q.source_ref, q.title, q.category, q.choices_json, q.status,
-        q.use_challenge, q.use_live, q.created_at, q.updated_at,
-        q.quarantined_at, q.quarantine_reason, q.previous_status,
-        (SELECT COUNT(*) FROM question_reports r WHERE r.question_id = q.question_id) AS report_count,
-        (SELECT MAX(reported_at) FROM question_reports r WHERE r.question_id = q.question_id) AS last_reported_at
-      FROM question_catalog q
-      ORDER BY q.updated_at DESC
-      LIMIT 1000
-    `).all(),
-    submissionPage ? env.REMOTE_DB.prepare(`
-      SELECT s.submission_id, s.source_mode, s.source_question_id, s.title, s.choices_json, s.status,
-        s.submitted_at, s.reviewed_at, s.review_note, s.catalog_id, f.flags_json
-      FROM question_submissions s
-      LEFT JOIN question_submission_flags f ON f.submission_id = s.submission_id
-      WHERE s.status = 'pending'
-      ORDER BY s.submitted_at DESC, s.submission_id DESC
-      LIMIT ? OFFSET ?
-    `).bind(submissionPage.limit, submissionPage.offset).all() : env.REMOTE_DB.prepare(`
-      SELECT s.submission_id, s.source_mode, s.source_question_id, s.title, s.choices_json, s.status,
-        s.submitted_at, s.reviewed_at, s.review_note, s.catalog_id, f.flags_json
-      FROM question_submissions s
-      LEFT JOIN question_submission_flags f ON f.submission_id = s.submission_id
-      ORDER BY CASE s.status WHEN 'pending' THEN 0 ELSE 1 END, s.submitted_at DESC
-      LIMIT 500
-    `).all(),
-    pendingOnly ? null : env.REMOTE_DB.prepare(`
-      SELECT question_id, mode, shown_count, skip_count
-      FROM question_selection_stats
-      WHERE shown_count > 0 OR skip_count > 0
-    `).all(),
-    submissionPage ? env.REMOTE_DB.prepare("SELECT COUNT(*) AS total FROM question_submissions WHERE status = 'pending'").first() : null,
+    pendingOnly ? null : readQuestionCatalogForOperations(env.REMOTE_DB),
+    submissionPage ? readPendingQuestionSubmissionsPage(env.REMOTE_DB, submissionPage.limit, submissionPage.offset) : readQuestionSubmissionsForOperations(env.REMOTE_DB),
+    pendingOnly ? null : readQuestionSelectionStatsForOperations(env.REMOTE_DB),
+    submissionPage ? countPendingQuestionSubmissions(env.REMOTE_DB) : null,
   ]);
   return {
     catalog: (catalogResult?.results || []).map(mapCatalogRow),
@@ -342,11 +287,7 @@ async function reportCatalogQuestion(request, env, questionId) {
   const body = await readJson(request);
   const reason = REPORT_REASONS.has(body.reason) ? body.reason : '';
   if (!reason) throw apiError('question-report-reason-required', 400);
-  const current = await env.REMOTE_DB.prepare(`
-    SELECT question_id, source_kind, status
-    FROM question_catalog
-    WHERE question_id = ?
-  `).bind(questionId).first();
+  const current = await readQuestionCatalogReportTarget(env.REMOTE_DB, questionId);
   if (!current || current.source_kind !== 'custom') {
     throw apiError('question-report-not-available', 404);
   }
@@ -359,30 +300,17 @@ async function reportCatalogQuestion(request, env, questionId) {
     : ipHash;
   await assertReporterAllowed(env, reporterHash, now);
   await consumeReportRateLimit(env, ipHash, now);
-  const insert = await env.REMOTE_DB.prepare(`
-    INSERT OR IGNORE INTO question_reports
-      (report_id, question_id, reason, detail, reported_at, ip_hash)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).bind(
+  const insert = await insertQuestionReport(
+    env.REMOTE_DB,
     crypto.randomUUID(), questionId, reason, sanitizeShortText(body.detail, 300), now, reporterHash,
-  ).run();
+  );
   const duplicate = Number(insert?.meta?.changes || 0) !== 1;
-  const counts = await env.REMOTE_DB.prepare(`
-    SELECT COUNT(DISTINCT ip_hash) AS report_count,
-      SUM(CASE WHEN reason IN ('personal-information','sexual-content','bullying','discrimination') THEN 1 ELSE 0 END) AS serious_count
-    FROM question_reports WHERE question_id = ?
-  `).bind(questionId).first();
+  const counts = await countQuestionReports(env.REMOTE_DB, questionId);
   const reportCount = Number(counts?.report_count || 0);
   const seriousCount = Number(counts?.serious_count || 0);
   const quarantine = seriousCount >= 1 || reportCount >= 2;
   if (quarantine && current.status !== 'quarantined') {
-    await env.REMOTE_DB.prepare(`
-      UPDATE question_catalog
-      SET previous_status = CASE WHEN status = 'quarantined' THEN previous_status ELSE status END,
-        status = 'quarantined', use_challenge = 0, use_live = 0,
-        quarantined_at = ?, quarantine_reason = ?, updated_at = ?
-      WHERE question_id = ? AND source_kind = 'custom'
-    `).bind(now, reason, now, questionId).run();
+    await quarantineQuestionCatalogRow(env.REMOTE_DB, now, reason, now, questionId);
     await recordOpsEvent(env, {
       category: 'moderation', severity: seriousCount ? 'critical' : 'warning',
       eventType: 'question-auto-quarantined', code: questionId,
@@ -394,15 +322,7 @@ async function reportCatalogQuestion(request, env, questionId) {
 }
 
 async function listQuestionReports(env) {
-  const result = await env.REMOTE_DB.prepare(`
-    SELECT r.report_id, r.question_id, r.reason, r.detail, r.reported_at, r.ip_hash,
-      CASE WHEN x.reporter_hash IS NULL OR x.revoked_at IS NOT NULL
-        OR (x.expires_at IS NOT NULL AND x.expires_at <= ?) THEN 0 ELSE 1 END AS reporter_restricted
-    FROM question_reports r
-    LEFT JOIN question_reporter_restrictions x ON x.reporter_hash = r.ip_hash
-    ORDER BY r.reported_at DESC
-    LIMIT 500
-  `).bind(Date.now()).all();
+  const result = await readQuestionReportsForOperations(env.REMOTE_DB, Date.now());
   return (result?.results || []).map((row) => ({
     id: row.report_id,
     questionId: row.question_id,
@@ -418,38 +338,24 @@ async function updateReporterRestriction(request, env, reporterHash, action) {
   const body = await readJson(request);
   const now = Date.now();
   if (action === 'restore') {
-    await env.REMOTE_DB.prepare(`
-      UPDATE question_reporter_restrictions SET revoked_at = ? WHERE reporter_hash = ?
-    `).bind(now, reporterHash).run();
+    await revokeQuestionReporterRestriction(env.REMOTE_DB, now, reporterHash);
     return json({ reporterHash, restricted: false });
   }
   const expiresAt = body.permanent === true ? null : now + 30 * 24 * 60 * 60 * 1000;
-  await env.REMOTE_DB.prepare(`
-    INSERT INTO question_reporter_restrictions
-      (reporter_hash, reason, created_at, expires_at, revoked_at)
-    VALUES (?, ?, ?, ?, NULL)
-    ON CONFLICT(reporter_hash) DO UPDATE SET reason = excluded.reason,
-      created_at = excluded.created_at, expires_at = excluded.expires_at, revoked_at = NULL
-  `).bind(reporterHash, sanitizeShortText(body.reason, 180), now, expiresAt).run();
+  await saveQuestionReporterRestriction(env.REMOTE_DB, reporterHash, sanitizeShortText(body.reason, 180), now, expiresAt);
   return json({ reporterHash, restricted: true, expiresAt });
 }
 
 async function assertReporterAllowed(env, reporterHash, now) {
-  const row = await env.REMOTE_DB.prepare(`
-    SELECT reporter_hash FROM question_reporter_restrictions
-    WHERE reporter_hash = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?)
-    LIMIT 1
-  `).bind(reporterHash, now).first();
+  const row = await readActiveQuestionReporterRestriction(env.REMOTE_DB, reporterHash, now);
   if (row) throw apiError('question-reporter-restricted', 403);
 }
 
 async function consumeReportRateLimit(env, reporterHash, now) {
   const windowStart = Math.floor(now / REPORT_WINDOW_MS) * REPORT_WINDOW_MS;
   const rateKey = `${windowStart}:${reporterHash}`;
-  await env.REMOTE_DB.prepare('DELETE FROM question_report_rate_limits WHERE expires_at <= ?').bind(now).run();
-  const row = await env.REMOTE_DB.prepare(`
-    SELECT report_count FROM question_report_rate_limits WHERE rate_key = ?
-  `).bind(rateKey).first();
+  await deleteExpiredQuestionReportRateLimits(env.REMOTE_DB, now);
+  const row = await readQuestionReportRateLimit(env.REMOTE_DB, rateKey);
   if (Number(row?.report_count || 0) >= REPORT_RATE_LIMIT) {
     await recordOpsEvent(env, {
       category: 'security', severity: 'warning', eventType: 'question-report-rate-limited',
@@ -457,21 +363,14 @@ async function consumeReportRateLimit(env, reporterHash, now) {
     }).catch(() => {});
     throw apiError('question-report-rate-limited', 429);
   }
-  await env.REMOTE_DB.prepare(`
-    INSERT INTO question_report_rate_limits (rate_key, window_start, report_count, expires_at)
-    VALUES (?, ?, 1, ?)
-    ON CONFLICT(rate_key) DO UPDATE SET report_count = report_count + 1
-  `).bind(rateKey, windowStart, windowStart + REPORT_WINDOW_MS).run();
+  await addQuestionReportRateLimit(env.REMOTE_DB, rateKey, windowStart, windowStart + REPORT_WINDOW_MS);
 }
 
 async function reviewSubmission(request, env, submissionId) {
   const body = await readJson(request);
   const decision = body.decision === 'approved' ? 'approved' : body.decision === 'rejected' ? 'rejected' : '';
   if (!decision) throw apiError('review-decision-invalid', 400);
-  const current = await env.REMOTE_DB.prepare(`
-    SELECT submission_id, source_mode, source_question_id, title, choices_json, status
-    FROM question_submissions WHERE submission_id = ?
-  `).bind(submissionId).first();
+  const current = await readQuestionSubmissionForReview(env.REMOTE_DB, submissionId);
   if (!current) throw apiError('submission-not-found', 404);
   if (current.status !== 'pending') throw apiError('submission-already-reviewed', 409);
 
@@ -486,12 +385,8 @@ async function reviewSubmission(request, env, submissionId) {
     });
     const isEnglishSubmission = String(current.source_mode || '').endsWith('-en');
     catalogId = `${isEnglishSubmission ? 'CUSEN' : 'CUS'}${crypto.randomUUID().replace(/-/g, '').slice(0, 20).toUpperCase()}`;
-    await env.REMOTE_DB.prepare(`
-      INSERT INTO question_catalog
-        (question_id, source_kind, source_ref, title, category, choices_json, status,
-          use_challenge, use_live, created_at, updated_at)
-      VALUES (?, 'custom', ?, ?, ?, ?, 'approved', ?, ?, ?, ?)
-    `).bind(
+    await insertApprovedQuestionCatalogRow(
+      env.REMOTE_DB,
       catalogId,
       question.sourceQuestionId,
       question.title,
@@ -501,14 +396,10 @@ async function reviewSubmission(request, env, submissionId) {
       1,
       now,
       now,
-    ).run();
+    );
   }
 
-  await env.REMOTE_DB.prepare(`
-    UPDATE question_submissions
-    SET status = ?, reviewed_at = ?, review_note = ?, catalog_id = ?
-    WHERE submission_id = ?
-  `).bind(decision, now, reviewNote, catalogId, submissionId).run();
+  await saveQuestionSubmissionReview(env.REMOTE_DB, decision, now, reviewNote, catalogId, submissionId);
   return json({ submissionId, status: decision, catalogId,
     question: catalogId ? await catalogQuestionForOperations(env, catalogId) : null });
 }
@@ -524,25 +415,8 @@ async function saveCatalogQuestion(request, env, questionId) {
   const sourceRef = sanitizeShortText(body.sourceRef, 80) || questionId;
   const status = normalizeCatalogStatus(body.status);
   const now = Date.now();
-  await env.REMOTE_DB.prepare(`
-    INSERT INTO question_catalog
-      (question_id, source_kind, source_ref, title, category, choices_json, status,
-        use_challenge, use_live, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(question_id) DO UPDATE SET
-      source_kind = excluded.source_kind,
-      source_ref = excluded.source_ref,
-      title = excluded.title,
-      category = excluded.category,
-      choices_json = excluded.choices_json,
-      status = excluded.status,
-      use_challenge = excluded.use_challenge,
-      use_live = excluded.use_live,
-      quarantined_at = CASE WHEN excluded.status = 'quarantined' THEN question_catalog.quarantined_at ELSE NULL END,
-      quarantine_reason = CASE WHEN excluded.status = 'quarantined' THEN question_catalog.quarantine_reason ELSE '' END,
-      previous_status = CASE WHEN excluded.status = 'quarantined' THEN question_catalog.previous_status ELSE '' END,
-      updated_at = excluded.updated_at
-  `).bind(
+  await saveQuestionCatalogRow(
+    env.REMOTE_DB,
     questionId,
     sourceKind,
     sourceRef,
@@ -554,19 +428,12 @@ async function saveCatalogQuestion(request, env, questionId) {
     status === 'approved' ? 1 : 0,
     now,
     now,
-  ).run();
+  );
   return json({ question: await catalogQuestionForOperations(env, questionId) });
 }
 
 async function catalogQuestionForOperations(env, questionId) {
-  const row = await env.REMOTE_DB.prepare(`
-    SELECT q.question_id, q.source_kind, q.source_ref, q.title, q.category, q.choices_json, q.status,
-      q.use_challenge, q.use_live, q.created_at, q.updated_at,
-      q.quarantined_at, q.quarantine_reason, q.previous_status,
-      (SELECT COUNT(*) FROM question_reports r WHERE r.question_id = q.question_id) AS report_count,
-      (SELECT MAX(reported_at) FROM question_reports r WHERE r.question_id = q.question_id) AS last_reported_at
-    FROM question_catalog q WHERE q.question_id = ?
-  `).bind(questionId).first();
+  const row = await readQuestionCatalogRowForOperations(env.REMOTE_DB, questionId);
   return row ? mapCatalogRow(row) : null;
 }
 
@@ -575,20 +442,12 @@ async function consumeDailyLimit(env, ipHash, increment) {
   const day = new Date(now).toISOString().slice(0, 10);
   const rateKey = `${day}:${ipHash}`;
   const expiresAt = now + 2 * 24 * 60 * 60 * 1000;
-  await env.REMOTE_DB.prepare('DELETE FROM question_submission_limits WHERE expires_at <= ?').bind(now).run();
-  const row = await env.REMOTE_DB.prepare(
-    'SELECT question_count FROM question_submission_limits WHERE rate_key = ?',
-  ).bind(rateKey).first();
+  await deleteExpiredQuestionSubmissionLimits(env.REMOTE_DB, now);
+  const row = await readQuestionSubmissionLimit(env.REMOTE_DB, rateKey);
   if (Number(row?.question_count || 0) + increment > DAILY_QUESTION_LIMIT) {
     throw apiError('question-submission-rate-limited', 429);
   }
-  await env.REMOTE_DB.prepare(`
-    INSERT INTO question_submission_limits (rate_key, question_count, expires_at)
-    VALUES (?, ?, ?)
-    ON CONFLICT(rate_key) DO UPDATE SET
-      question_count = question_submission_limits.question_count + excluded.question_count,
-      expires_at = excluded.expires_at
-  `).bind(rateKey, increment, expiresAt).run();
+  await addQuestionSubmissionLimit(env.REMOTE_DB, rateKey, increment, expiresAt);
 }
 
 function sanitizeQuestion(value) {
@@ -694,72 +553,6 @@ async function requestIpHash(request) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-async function ensureQuestionSchema(env) {
-  let schemaReadyPromise = schemaReadyByDatabase.get(env.REMOTE_DB);
-  if (!schemaReadyPromise) {
-    schemaReadyPromise = env.REMOTE_DB.batch([
-      env.REMOTE_DB.prepare(`CREATE TABLE IF NOT EXISTS question_catalog (
-        question_id TEXT PRIMARY KEY, source_kind TEXT NOT NULL, source_ref TEXT, title TEXT NOT NULL,
-        category TEXT NOT NULL DEFAULT 'みんなのお題', choices_json TEXT NOT NULL,
-        status TEXT NOT NULL DEFAULT 'approved', use_challenge INTEGER NOT NULL DEFAULT 0,
-        use_live INTEGER NOT NULL DEFAULT 0,
-        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
-      )`),
-      env.REMOTE_DB.prepare(`CREATE TABLE IF NOT EXISTS question_submissions (
-        submission_id TEXT PRIMARY KEY, source_mode TEXT NOT NULL, source_question_id TEXT,
-        title TEXT NOT NULL, choices_json TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending',
-        submitted_at INTEGER NOT NULL, reviewed_at INTEGER, review_note TEXT, catalog_id TEXT,
-        ip_hash TEXT NOT NULL
-      )`),
-      env.REMOTE_DB.prepare(`CREATE TABLE IF NOT EXISTS question_submission_limits (
-        rate_key TEXT PRIMARY KEY, question_count INTEGER NOT NULL, expires_at INTEGER NOT NULL
-      )`),
-      env.REMOTE_DB.prepare(`CREATE TABLE IF NOT EXISTS question_submission_flags (
-        submission_id TEXT PRIMARY KEY, flags_json TEXT NOT NULL, created_at INTEGER NOT NULL
-      )`),
-      env.REMOTE_DB.prepare(`CREATE TABLE IF NOT EXISTS question_reports (
-        report_id TEXT PRIMARY KEY, question_id TEXT NOT NULL, reason TEXT NOT NULL,
-        detail TEXT NOT NULL DEFAULT '', reported_at INTEGER NOT NULL, ip_hash TEXT NOT NULL,
-        UNIQUE (question_id, ip_hash)
-      )`),
-      env.REMOTE_DB.prepare(`CREATE INDEX IF NOT EXISTS idx_question_reports_question
-        ON question_reports (question_id, reported_at)`),
-      env.REMOTE_DB.prepare(`CREATE TABLE IF NOT EXISTS question_selection_stats (
-        question_id TEXT NOT NULL, mode TEXT NOT NULL,
-        shown_count INTEGER NOT NULL DEFAULT 0, skip_count INTEGER NOT NULL DEFAULT 0,
-        last_shown_at INTEGER, last_skipped_at INTEGER,
-        PRIMARY KEY (question_id, mode)
-      )`),
-      env.REMOTE_DB.prepare(`CREATE TABLE IF NOT EXISTS question_report_rate_limits (
-        rate_key TEXT PRIMARY KEY, window_start INTEGER NOT NULL,
-        report_count INTEGER NOT NULL DEFAULT 0, expires_at INTEGER NOT NULL
-      )`),
-      env.REMOTE_DB.prepare(`CREATE TABLE IF NOT EXISTS question_reporter_restrictions (
-        reporter_hash TEXT PRIMARY KEY, reason TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL,
-        expires_at INTEGER, revoked_at INTEGER
-      )`),
-      env.REMOTE_DB.prepare(`CREATE TABLE IF NOT EXISTS question_selection_events (
-        event_key TEXT PRIMARY KEY, session_id TEXT NOT NULL, device_hash TEXT NOT NULL,
-        ip_hash TEXT NOT NULL, question_id TEXT NOT NULL, mode TEXT NOT NULL,
-        event TEXT NOT NULL, created_at INTEGER NOT NULL
-      )`),
-    ]).catch((error) => {
-      schemaReadyByDatabase.delete(env.REMOTE_DB);
-      throw error;
-    });
-    schemaReadyPromise = schemaReadyPromise.then(async () => {
-      const columns = await env.REMOTE_DB.prepare('PRAGMA table_info(question_catalog)').all();
-      const names = new Set((columns?.results || []).map((column) => column.name));
-      const additions = [];
-      if (!names.has('quarantined_at')) additions.push('ALTER TABLE question_catalog ADD COLUMN quarantined_at INTEGER');
-      if (!names.has('quarantine_reason')) additions.push("ALTER TABLE question_catalog ADD COLUMN quarantine_reason TEXT NOT NULL DEFAULT ''");
-      if (!names.has('previous_status')) additions.push("ALTER TABLE question_catalog ADD COLUMN previous_status TEXT NOT NULL DEFAULT ''");
-      for (const sql of additions) await env.REMOTE_DB.prepare(sql).run();
-    });
-    schemaReadyByDatabase.set(env.REMOTE_DB, schemaReadyPromise);
-  }
-  return schemaReadyPromise;
-}
 
 async function sha256Hex(value) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(value || '')));

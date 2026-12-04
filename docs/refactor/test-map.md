@@ -92,6 +92,8 @@ W1 で `_worker.js` は 961行 → 約100行（入口と段の順番だけ）に
 | DB の読み書き（D1 と KV の2通り） | 650〜1132行 | challenge（D1・KV） | **KV だけ**（tools/test-server.mjs） | D1 の表の中身（部屋・参加者・お題の回数・日ごとの数・流量制限） |
 | 流量制限（`rate-limit.js`） | 別ファイル | daily-actions-rate-limit | なし | 429 と retry-after |
 
+W3 で D1 の文は表ごとに src/db/ へ移す（進みは `docs/refactor/wata-split.md`）。上の「DB の読み書き」の段の中で、D1 の文だけが移り、KV の動きは api.js に残る。
+
 ## `src/questions/api.js`（W3）
 
 | 単位 | 今の場所 | 守っている単体テスト | e2e | golden |
@@ -103,7 +105,7 @@ W1 で `_worker.js` は 961行 → 約100行（入口と段の順番だけ）に
 | 通報・一時隔離・通報した人を止める | 341〜465行 | question-moderation（一部） | なし | 共通のお題は通報できない・同じ端末・止めた人・重い理由で隔離 |
 | 運営の一覧 | 296〜339行 | question-operations-performance・question-operations-read-budget | question-operations-pagination・read-budget | 一覧・審査待ちのページ |
 | 審査・お題を直す | 467〜571行 | question-moderation | question-operations・skip-review | CSRF の印なし・もう一度審査・英語の採用 |
-| 表の準備（ensureQuestionSchema） | 697〜762行 | question-moderation（古い DB の直し） | なし | 全手順（最初の呼び出しで通る） |
+| 表の準備（ensureQuestionSchema・W3 で `src/db/question-schema.js` へ） | 697〜762行 | question-moderation（古い DB の直し） | なし | 全手順（最初の呼び出しで通る） |
 
 ## `challenge_game.js`（W2：画面ごと・状態・描画に分ける）
 

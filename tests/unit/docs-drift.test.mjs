@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DOCS = ['AGENTS.md', 'README.md', 'CODEX_PROJECT.md', 'DEPLOY_CLOUDFLARE.md', 'RESTORE_GUIDE.md', 'docs/README.md', 'docs/ADVERTISING_PLACEMENT_POLICY.md', 'docs/PRIVACY_OPERATIONS.md', 'docs/PRIVACY_INCIDENT_RESPONSE.md', 'docs/REGIONAL_PV_POLICY.md', 'docs/GLOBAL_PV_MEASUREMENT.md', 'docs/player-measurement.md', 'docs/play-daily-counts.md', 'docs/play-daily-actions.md', 'docs/RELEASE.md', 'docs/refactor/test-map.md'];
+const DOCS = ['AGENTS.md', 'README.md', 'CODEX_PROJECT.md', 'DEPLOY_CLOUDFLARE.md', 'RESTORE_GUIDE.md', 'docs/README.md', 'docs/ADVERTISING_PLACEMENT_POLICY.md', 'docs/PRIVACY_OPERATIONS.md', 'docs/PRIVACY_INCIDENT_RESPONSE.md', 'docs/REGIONAL_PV_POLICY.md', 'docs/GLOBAL_PV_MEASUREMENT.md', 'docs/player-measurement.md', 'docs/play-daily-counts.md', 'docs/play-daily-actions.md', 'docs/RELEASE.md', 'docs/refactor/test-map.md', 'docs/refactor/wata-split.md'];
 const CODE_EXT = /\.(js|mjs|cjs|py|json|jsonc|toml|ya?ml)$/i;
 const SKIP_DIR = /^(dist|locale-pages|locale-assets|node_modules|docs\/history)\//;
 
