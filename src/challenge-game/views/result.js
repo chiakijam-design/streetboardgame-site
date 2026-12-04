@@ -114,10 +114,17 @@ function resultView() {
 }
 
 // 2026-12-03 (Astra #2-4): right after the answer check, one question to keep talking and the "answer check tips" article.
-// The article is written in Japanese only, so other languages show nothing here.
+// 2026-12-05 (owner): English shows the same kind of line, linking to its own article (Astra 12/04 #30).
+// Only languages with such an article show it (Japanese and English); the others show nothing here.
+// Each line is written in its own language, so it does not go through the translation catalog.
+const ANSWER_CHECK_GUIDE = Object.freeze({
+  ja: ['外れた問題は「なんでそっちを選んだの？」と理由をひと言だけ聞くと、話が広がります。', '/guide/kind-questions-and-answer-check', '答え合わせのコツを読む'],
+  en: ['For an answer someone missed, just ask “Why did you pick that one?” — one short question keeps the conversation going. ', '/en/guide/after-the-reveal-conversation-ideas', 'What to talk about after the reveal'],
+});
 function answerCheckGuideLink() {
-  if (currentLocale !== 'ja') return '';
-  return `<p class="challenge-note" data-testid="answer-check-guide">外れた問題は「なんでそっちを選んだの？」と理由をひと言だけ聞くと、話が広がります。<a href="/guide/kind-questions-and-answer-check">答え合わせのコツを読む</a></p>`;
+  const guide = ANSWER_CHECK_GUIDE[currentLocale];
+  if (!guide) return '';
+  return `<p class="challenge-note" data-testid="answer-check-guide">${escapeHtml(guide[0])}<a href="${guide[1]}">${escapeHtml(guide[2])}</a></p>`;
 }
 
 // Respondents see aggregated choice shares only when the server returns them
