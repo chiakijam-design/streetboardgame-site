@@ -73,7 +73,9 @@ W3-2 で、呼ぶ側は元の `bind` の引数の式を、そのままの順で�
 | W2-3 | 操作（actions）：作る・下書き・役割の交代（18）・参加して答える・やり直し（7）・招待のコピーと画像（4）・読み込み（5）と、画面のボタンの結びつけ `bindEvents`。関数34と、移した宣言3（`pendingRoleSwap`・`dailyResultAttempt`・`invitationImage`） | `src/challenge-game/events.js`・`src/challenge-game/actions/creator.js`・`participant.js`・`share.js`・`load.js` | 関数132が1文字も同じ・関数でない文44の並びが同じ・ほかの部品53が同じ |
 
 W2 のあと、入口の `challenge_game.js` は約2,950行から約340行になった。残るのは一番外側の定数・変数・状態（`state`）と、`initialMode`・`readCreatorQuickStart`・`setState`・`render`・`reportQuestion`（`allCards` を書きかえるので入口に置く）・`bootChallenge`・`startChallengeMode`。
-見つけたこと（直していない）：`src/challenge-game/actions/load.js` の `loadLibrary` はどこからも呼ばれていない（前から。束には入らない）。
+見つけたこと：`src/challenge-game/actions/load.js` の `loadLibrary` はどこからも呼ばれていなかった（前から。束には入らない）。2026-12-04（Astra 見直し13）に消した。公開の `/api/challenge/library` はそのまま。
+
+2026-12-04（Astra 見直し18）：問題数の上限 `MAX_QUIZ_QUESTIONS` と自動掲載の方式 `AUTOMATIC_BOARD_POLICY` は、起動の処理を含まない `src/challenge/contract.js` に置き、画面とサーバーの両方がそこから読む。入口の `src/challenge-game/` の部品が入口（`challenge_game.js`）から状態を読み戻す形（Astra 見直し12）は、状態を別の部品へ分けるときに次に触る部品から順に外す（一度に全部は作り替えない）。
 
 ### golden のキーの印（2026-12-04 本人OK で解決）
 

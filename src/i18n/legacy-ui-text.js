@@ -95,6 +95,8 @@ export const UI_TEXT = new Map(Object.entries({
   'データが集まると表示します。': 'This will appear after enough data is collected.',
   '選んだ10問パック': 'Selected 10-question pack',
   'このパックの10問を順番に使います。問題・選択肢はあとから編集できます。': 'The 10 questions in this pack will be used in order. You can edit every question and choice.',
+  // 2026-12-04（Astra 見直し10）：パックの一部が見直し中で、ほかのお題を足して始めるとき
+  'このパックの一部のお題は見直し中のため、ほかのお題を足して10問にします。問題・選択肢はあとから編集できます。': 'Some questions in this pack are under review, so other questions will fill it up to 10. You can edit every question and choice.',
   '現在使える問題が10問に満たないため、このパックは利用できません。': 'This pack is temporarily unavailable because fewer than 10 questions are active.',
   '配信の最初に読み上げる案内文': 'Opening message for your stream',
   '最初の案内文をコピー': 'Copy the opening message',

@@ -5,6 +5,7 @@ import { CHALLENGE_DAILY_ACTIONS, recordDailyAction } from '../analytics/daily-a
 import { validShareAction, recordShareAction } from '../analytics/share-actions.js';
 import { validShareFunnel, recordShareFunnel } from '../analytics/share-funnel.js';
 import { validQuizLength } from './length.js';
+import { MAX_QUIZ_QUESTIONS, AUTOMATIC_BOARD_POLICY } from './contract.js';
 import { hiddenQuestionIds } from '../questions/hidden-public.js';
 import { ENGLISH_LIBRARY_CARDS, LIBRARY_CATALOG } from '../generated/library-catalog.js';
 import { insertChallengeRoomRow, readChallengeRoomRow } from '../db/challenge-rooms.js';
@@ -17,12 +18,12 @@ export const CHALLENGE_MAX_PARTICIPANTS = 50;
 // so a single person's answer cannot be read from the totals.
 export const ANSWER_STATS_MINIMUM = 3;
 export const CHALLENGE_ROOM_TTL_DAYS = 30;
-export const CHALLENGE_QUESTION_COUNT = 10;
+export const CHALLENGE_QUESTION_COUNT = MAX_QUIZ_QUESTIONS; // 2026-12-04（Astra 見直し18）：画面と同じ src/challenge/contract.js から
 
 const ROOM_TTL_MS = CHALLENGE_ROOM_TTL_DAYS * 24 * 60 * 60 * 1000;
 const ROOM_CODE_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const TOKEN_PATTERN = /^[a-f0-9]{48}$/i;
-export const AUTOMATIC_BOARD_POLICY = 'auto-best-v1';
+export { AUTOMATIC_BOARD_POLICY };
 
 export async function handleChallengeApi(request, env, path) {
   if (request.method === 'OPTIONS') return jsonResponse({});

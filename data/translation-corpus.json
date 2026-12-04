@@ -445,7 +445,8 @@
     "10問パックから選んで作る": "Pick a 10-question pack and make a quiz",
     "ストーリー用：画像を保存＋リンクをコピー": "For Stories: save image + copy link",
     "画像を保存し、参加URLをコピーしました。ストーリーに画像を載せ、リンクスタンプにURLを貼り付けてください。": "Image saved and link copied. Add the image to your Story and paste the link into the link sticker.",
-    "ほかの方法": "More ways to share"
+    "ほかの方法": "More ways to share",
+    "このパックの一部のお題は見直し中のため、ほかのお題を足して10問にします。問題・選択肢はあとから編集できます。": "Some questions in this pack are under review, so other questions will fill it up to 10. You can edit every question and choice."
   },
   "instructions": "Translate every source. Preserve {N} placeholders, numbers, URLs, product names and identifiers. Do not edit policy meaning. Machine-generated; no native review claim.",
   "entries": [
@@ -25093,6 +25094,15 @@
     {
       "id": "ma67ef1b88edf53",
       "source": "More ways to share",
+      "contexts": [
+        "legacy-ui-ja",
+        "legacy-ui-en",
+        "challenge_game.js"
+      ]
+    },
+    {
+      "id": "m5ffaa2a25986e4",
+      "source": "Some questions in this pack are under review, so other questions will fill it up to 10. You can edit every question and choice.",
       "contexts": [
         "legacy-ui-ja",
         "legacy-ui-en",

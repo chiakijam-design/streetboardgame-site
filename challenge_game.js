@@ -8,7 +8,7 @@ import './src/i18n/personal-question-copy.js';
 import './src/i18n/personal-question-history-copy.js';
 import './src/i18n/personal-question-batch-copy.js';
 import './src/i18n/personal-question-autosave-copy.js';
-import './src/challenge/length.js';
+import { MAX_QUIZ_QUESTIONS, AUTOMATIC_BOARD_POLICY } from './src/challenge/contract.js'; // 2026-12-04（Astra 見直し18）：length.js もここで読まれる（並びは前と同じ）
 import './src/i18n/challenge-board-copy.js';
 import './src/i18n/challenge-copy.js';
 import './src/i18n/challenge-result-copy.js';
@@ -68,8 +68,8 @@ export { COLORS, COLOR_NAMES, QUESTION_COUNT, AUTOMATIC_BOARD_POLICY, CHALLENGE_
 
 const COLORS = ['#77bb62', '#3f78bd', '#f5c83b', '#d3313b', '#ef8730'];
 const COLOR_NAMES = ['緑', '青', '黄', '赤', '橙'];
-const QUESTION_COUNT = 10;
-const AUTOMATIC_BOARD_POLICY = 'auto-best-v1';
+// 2026-12-04（Astra 見直し18）：問題数の上限と自動掲載の方式は、サーバーと同じ src/challenge/contract.js から読む（値は同じ）
+const QUESTION_COUNT = MAX_QUIZ_QUESTIONS;
 const CHALLENGE_SHARE_VERSION = 'challenge-20260726-1';
 const CREATOR_DRAFT_KEY = 'watachan-challenge-creator-draft:v1';
 const MANAGE_HISTORY_KEY = 'watachan-challenge-manage-history:v1';

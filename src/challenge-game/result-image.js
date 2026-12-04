@@ -80,12 +80,12 @@ async function createChallengeResultCanvas(result) {
   const joinUrl = `${location.origin}${languagePrefix}/challenge?room=${encodeURIComponent(result.code || '')}&utm_source=share&utm_medium=qr&utm_campaign=result_image`;
   const roomQr = async () => {
     if (!result.code) return loadResultImage(RESULT_QR_IMAGE_SRC);
-    try {
-      const qr = document.createElement('canvas');
-      const QRCode = await loadQRCode();
-      await QRCode.toCanvas(qr, joinUrl, { width: 184, margin: 1, errorCorrectionLevel: 'M' });
-      return qr;
-    } catch { return loadResultImage(RESULT_QR_IMAGE_SRC); }
+    // 2026-12-04（Astra 見直し15）：この部屋の QR を作れないときは、サイト共通の QR（同じクイズに戻れない）で代用しない。
+    // 失敗として「結果画像を作成できませんでした。ページを再読み込みしてください。」を出す（参加リンクのコピー・共有はそのまま使える）。
+    const qr = document.createElement('canvas');
+    const QRCode = await loadQRCode();
+    await QRCode.toCanvas(qr, joinUrl, { width: 184, margin: 1, errorCorrectionLevel: 'M' });
+    return qr;
   };
   const [girlImage, qrImage] = await Promise.all([
     loadResultImage(RESULT_GIRL_IMAGE_SRC),

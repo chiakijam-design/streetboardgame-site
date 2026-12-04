@@ -8,7 +8,7 @@ import { RESULT_GIRL_IMAGE_SRC, state, setState, render } from '../../../challen
 import { trackChallengeShare } from '../analytics.js';
 import { loadResultImage } from '../result-image.js';
 
-export { invitationImage, invitationKey, copyValue, prepareInvitationImage };
+export { invitationImage, invitationKey, copyValue, prepareInvitationImage, retryInvitationImage };
 
 let invitationImage = { key: '', src: '', busy: false, error: false };
 function invitationKey() { return state.room ? JSON.stringify([currentLocale, state.room.code, state.room.creatorName]) : ''; }
@@ -41,6 +41,13 @@ async function copyValue(button) {
   }
   input?.focus();
   input?.select();
+}
+
+// 2026-12-04（Astra 見直し16）：招待画像の作成に失敗したら、押したときだけ同じ部屋で作り直す（自動では作り直さない）。
+function retryInvitationImage() {
+  if (state.mode !== 'manage' || !state.room || invitationImage.busy || !invitationImage.error) return;
+  prepareInvitationImage();
+  render();
 }
 
 async function prepareInvitationImage() {

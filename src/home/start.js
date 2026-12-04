@@ -6,7 +6,7 @@ export function startCreatorGame(mode, rawName) {
   try {
     sessionStorage.setItem('watachan:creator-quick-start:v1', JSON.stringify({ mode, name, createdAt: Date.now() }));
   } catch {
-    return translateText('ブラウザの一時保存を利用できません。設定を確認してください。');
+    // 2026-12-04（Astra 見直し26）：一時保存が使えなくても作成の画面へ進む（名前はそこでもう一度入れてもらう。名前は住所に載せない）。
   }
   location.assign(localizedPath('/challenge'));
   return '';
