@@ -1,8 +1,3 @@
-import { isRetiredLivePage, liveRetiredResponse, isRemovedPricingPage, isRemovedRefundPage, removedPricingResponse } from './src/retired/live.js';
-import { handleAdminApi } from './src/admin/api.js';
-import { handleChallengeApi } from './src/challenge/api.js';
-import { handleQuestionApi } from './src/questions/api.js';
-import { handleContactApi } from './src/contact/api.js';
 import { infoPageMarkup, infoPageFontStyles } from './src/generated/info-pages.js';
 import { injectLibraryCatalog, removeLibraryCatalog } from './src/challenge/library-catalog.js';
 import { hiddenQuestionIds, stripHiddenQuestions, trimPackQuestions } from './src/questions/hidden-public.js';
@@ -20,6 +15,8 @@ import { renderNotFound } from './src/worker/not-found.js';
 import { staticAssetResponse } from './src/worker/static-assets.js';
 import { withSecurityHeaders } from './src/worker/security-headers.js';
 import { handleScheduled } from './src/worker/scheduled.js';
+import { retiredPageResponse, htmlAliasRedirect, retiredGameResponse, legacyRedirect } from './src/worker/redirects.js';
+import { workersDevAdminResponse, apiResponse } from './src/worker/api-routes.js';
 // LIVE ended (2026-10-23) and its code was removed (2026-11-15). The Durable
 // Object classes stay as empty stubs so no deployment migration is needed.
 export { LiveRoomCoordinator, LiveVoteShard } from './src/retired/durable-objects.js';
@@ -32,23 +29,12 @@ export { LiveRoomCoordinator, LiveVoteShard } from './src/retired/durable-object
 
 // Only Japanese and English pages are offered for search indexing (see src/i18n/locales.js).
 const SEARCH_INDEXED_LOCALES = new Set(SEARCH_LOCALE_LIST);
-const RETIRED_GAME_PATHS = new Set([
-  '/love',
-  '/friends',
-  '/family',
-  '/boardgame',
-  '/remote',
-  '/remote-boardgame',
-  '/live',
-  '/live-guide',
-]);
 const CHALLENGE_PAGE_PATHS = new Set([
   '/challenge',
   '/challenge/manage',
   '/challenge/ranking',
   '/challenge/library',
 ]);
-const LIVE_CHALLENGE_PATH = '/live-challenge';
 const LEGAL_PAGE_FILES = Object.freeze({
   '/terms': '/terms.html',
   '/privacy': '/privacy.html',
@@ -105,12 +91,7 @@ async function handleRequest(request, env) {
       });
     }
     const path = rawPath.replace(/\/+$/, '');
-    if (isRemovedPricingPage(path) || isRemovedRefundPage(path)) return removedPricingResponse(request);
-    if (isRetiredLivePage(path, url.searchParams)) return liveRetiredResponse(request);
-    if (path.startsWith('/api/live')) return liveRetiredResponse(request, true);
-    // These build artifacts are fetched internally; stable locale URLs are
-    // the public entry points, including historical invitation query strings.
-    if (path.startsWith('/locale-pages/')) return new Response('Not Found', { status: 404 });
+    { const routed = await retiredPageResponse(request, url, path); if (routed) return routed; }
 
     // One page per 10-question pack (2026-11-16), written separately for each
     // search language. Other public languages go to their library page.
@@ -162,74 +143,11 @@ async function handleRequest(request, env) {
       return new Response(request.method === 'HEAD' ? null : body, { status: response.status, headers });
     }
 
-    // Cloudflare Access only protects the custom domain. Do not expose the
-    // management surface through the Worker preview hostname, which would
-    // otherwise bypass the Access policy applied to www.streetboardgame.com.
-    const isWorkersDevHost = url.hostname.endsWith('.workers.dev');
-    const isAdminSurface = /^\/question-ops(?:\/|$)/.test(path)
-      || /^\/api\/(?:admin|questions\/admin)(?:\/|$)/.test(path);
-    if (isWorkersDevHost && isAdminSurface) {
-      return new Response(request.method === 'HEAD' ? null : 'Not Found', {
-        status: 404,
-        headers: {
-          'content-type': 'text/plain; charset=UTF-8',
-          'cache-control': 'no-store',
-          'x-robots-tag': 'noindex, nofollow, noarchive',
-        },
-      });
-    }
+    { const routed = await workersDevAdminResponse(request, url, path); if (routed) return routed; }
 
-    const cleanHtmlPaths = {
-      '/index.html': '/',
-      '/en/index.html': '/en/',
-      '/en/terms.html': '/en/terms',
-      '/en/privacy.html': '/en/privacy',
-      '/challenge.html': '/challenge',
-      '/live_challenge.html': LIVE_CHALLENGE_PATH,
-      '/question_ops.html': '/question-ops',
-    };
-    // /en (no slash) used to render the full runtime catalog inline (~640KB).
-    // The English top page lives at /en/ like every other locale (2026-11-15).
-    if (rawPath === '/en') {
-      return Response.redirect(url.origin + '/en/' + url.search, 301);
-    }
-    // 2026-11-22（Gemini 見直し9）：ほかの言語のトップも /es → /es/ にそろえる
-    const bareLocale = /^\/([a-z]{2}(?:-[A-Za-z]{2,4})?)$/.exec(rawPath);
-    if (bareLocale && bareLocale[1] !== 'ja' && PUBLIC_LOCALES.includes(bareLocale[1])) {
-      return Response.redirect(url.origin + rawPath + '/' + url.search, 301);
-    }
-    if (cleanHtmlPaths[rawPath]) {
-      return Response.redirect(url.origin + cleanHtmlPaths[rawPath] + url.search, 301);
-    }
+    { const routed = await htmlAliasRedirect(url, rawPath); if (routed) return routed; }
 
-    // Operator sign-in lives under /api/questions/admin/ so the Cloudflare Access
-    // policy that guards /question-ops and its APIs also guards it (2026-11-15).
-    if (path === '/api/questions/admin/session' || path.startsWith('/api/questions/admin/session/') || path === '/api/security/csp-report') {
-      return handleAdminApi(request, env, path);
-    }
-
-    if (path.startsWith('/api/remote')) {
-      return new Response(JSON.stringify({ error: 'not-found' }), {
-        status: 404,
-        headers: {
-          'content-type': 'application/json; charset=UTF-8',
-          'cache-control': 'no-store',
-          'x-robots-tag': 'noindex, nofollow, noarchive',
-        },
-      });
-    }
-
-    if (path.startsWith('/api/challenge')) {
-      return handleChallengeApi(request, env, path);
-    }
-
-    if (path === '/api/contact') {
-      return handleContactApi(request, env);
-    }
-
-    if (path.startsWith('/api/questions')) {
-      return handleQuestionApi(request, env, path);
-    }
+    { const routed = await apiResponse(request, env, path); if (routed) return routed; }
 
     const locale = localeFromPath(rawPath);
     const preparedPath = rawPath !== '/en' && PUBLIC_LOCALE_PAGES[path];
@@ -342,9 +260,7 @@ async function handleRequest(request, env) {
       });
     }
 
-    if (RETIRED_GAME_PATHS.has(path)) {
-      return renderNotFound(request, env);
-    }
+    { const routed = await retiredGameResponse(request, env, path); if (routed) return routed; }
 
     if (rawPath !== '/' && rawPath.endsWith('/') && path === '/question-ops') {
       return Response.redirect(url.origin + path, 301);
@@ -419,16 +335,7 @@ async function handleRequest(request, env) {
       });
     }
 
-    // 旧Wix URL → 正規URLへ恒久リダイレクト
-    const redirectMap = {
-      '/watachan': '/',
-      '/contact': '/about?to=contact',
-    };
-
-    if (redirectMap[path]) {
-      const target = new URL(redirectMap[path], url.origin);
-      return Response.redirect(target.toString(), 301);
-    }
+    { const routed = await legacyRedirect(url, path); if (routed) return routed; }
 
     // 静的アセットをそのまま返す (env.ASSETS は wrangler.jsonc の assets binding)
     const response = await env.ASSETS.fetch(request);
