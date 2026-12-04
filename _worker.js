@@ -2,7 +2,7 @@ import { PUBLIC_LOCALES } from './src/generated/public-locales.js';
 import { pvRegionMode } from './src/analytics/pv-regions.js';
 import { GOOGLE_ANALYTICS_COUNTRIES } from './src/analytics/jp-ga4-policy.js';
 import { pvPublicPath } from './src/analytics/pv-policy.js';
-import { withSecurityHeaders } from './src/worker/security-headers.js';
+import { withSecurityHeaders, rewrittenPrivateHtmlPath } from './src/worker/security-headers.js';
 import { handleScheduled } from './src/worker/scheduled.js';
 import { retiredPageResponse, htmlAliasRedirect, retiredGameResponse, legacyRedirect } from './src/worker/redirects.js';
 import { workersDevAdminResponse, apiResponse } from './src/worker/api-routes.js';
@@ -31,7 +31,9 @@ export default {
     const googleRegion = GOOGLE_ANALYTICS_COUNTRIES.includes(request.cf?.country) ? { country: request.cf.country } : null;
     // These HTML documents are rewritten with a fresh nonce and choice UI.
     // A template's validator cannot validate the rewritten representation.
-    if (/^(?:GET|HEAD)$/.test(request.method) && pvPublicPath(new URL(request.url).pathname, PUBLIC_LOCALES)) {
+    // 2026-12-05（F1 Codex 06）：主催者用回答管理も同じ（前は条件付きの再読み込みで素材が 304 を返し、応答を作れずに止まった）
+    const requestPathname = new URL(request.url).pathname;
+    if (/^(?:GET|HEAD)$/.test(request.method) && (pvPublicPath(requestPathname, PUBLIC_LOCALES) || rewrittenPrivateHtmlPath(requestPathname))) {
       const headers = new Headers(request.headers);
       headers.delete('if-none-match');
       headers.delete('if-modified-since');

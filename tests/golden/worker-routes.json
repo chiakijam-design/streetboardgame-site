@@ -4354,7 +4354,9 @@
     "GET /en/challenge/manage": {
       "status": 200,
       "headers": {
-        "cache-control": "public, max-age=0, must-revalidate",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
         "content-security-policy": "<csp:998a3a6c4ce9>",
         "content-type": "text/html; charset=UTF-8",
         "cross-origin-opener-policy": "same-origin",
@@ -4642,7 +4644,9 @@
     "GET /es/challenge/manage": {
       "status": 200,
       "headers": {
-        "cache-control": "no-store",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
         "content-security-policy": "<csp:998a3a6c4ce9>",
         "content-type": "text/html; charset=UTF-8",
         "cross-origin-opener-policy": "same-origin",
@@ -4920,7 +4924,9 @@
     "GET /challenge/manage": {
       "status": 200,
       "headers": {
-        "cache-control": "public, max-age=0, must-revalidate",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
         "content-security-policy": "<csp:998a3a6c4ce9>",
         "content-type": "text/html; charset=UTF-8",
         "cross-origin-opener-policy": "same-origin",
@@ -4947,7 +4953,9 @@
     "GET /challenge/manage?room=ABCDEFGH": {
       "status": 200,
       "headers": {
-        "cache-control": "public, max-age=0, must-revalidate",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
         "content-security-policy": "<csp:998a3a6c4ce9>",
         "content-type": "text/html; charset=UTF-8",
         "cross-origin-opener-policy": "same-origin",

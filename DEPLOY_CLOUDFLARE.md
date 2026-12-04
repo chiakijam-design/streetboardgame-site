@@ -70,7 +70,9 @@ Check these after a deployment:
 - `/challenge-guide` opens the how-to-play page.
 - `/about?to=contact` opens About and scrolls to the contact form.
 - `/watachan` redirects to `/`.
-- `/contact` redirects to `/about?to=contact`.
+- `/contact` redirects to `/about?to=contact` (the Worker does this, not `_redirects`, so `?analytics=exclude` is carried over; `src/worker/redirects.js` `keepAnalyticsExclusion`, 2026-12-05).
+- Archived legal pages (the `legal-history/` folder, with or without the .html ending) go through the Worker (`run_worker_first`), which adds the archive notice and swaps the removed stylesheet for the current legal CSS (`src/generated/build-styles.js`, 2026-12-05).
+- `/challenge/manage` (every locale) and `/question-ops` fetch their template without conditional headers and are never cached; when a template cannot be read the Worker answers 503 instead of an empty or error page (2026-12-05).
 - `assets/ogp-challenge-v4.jpg` (and `assets/ogp-challenge-en-v2.jpg` for English) is reachable for SNS previews.
 - `/live-challenge`, `/pricing`, `/refund-policy` and `/creator-terms` answer 410.
 

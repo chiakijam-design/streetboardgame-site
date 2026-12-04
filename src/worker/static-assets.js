@@ -5,8 +5,9 @@ import { hiddenQuestionIds, stripHiddenQuestions } from '../questions/hidden-pub
 import { injectHomeCopy } from '../content/search-copy.js';
 import { renderNotFound } from './not-found.js';
 
+// 2026-12-05（F1 Gemini 11）：QR の部品（assets/vendor/qrcode-<指紋>.js）も、_headers の直配信と同じく1年。
 // 2026-11-27 (Codex review 11/26 #2-12): translation scripts are named by a hash of their content (tools/build-public-locale-pages.mjs), so they are cached for a year too.
-export const HASHED_BUILD_ASSET_PATH = /^\/(?:dist\/(?:[a-z0-9_]+-[a-z0-9]{8}\.js|[a-z0-9-]+-[a-f0-9]{12}\.css)|assets\/vendor\/react(?:-dom)?\.production\.min-[a-f0-9]{12}\.js|locale-assets\/[a-z]{2}(?:-[A-Za-z]{4})?-[a-f0-9]{12}\.js)$/i;
+export const HASHED_BUILD_ASSET_PATH = /^\/(?:dist\/(?:[a-z0-9_]+-[a-z0-9]{8}\.js|[a-z0-9-]+-[a-f0-9]{12}\.css)|assets\/vendor\/(?:react(?:-dom)?\.production\.min|qrcode)-[a-f0-9]{12}\.js|locale-assets\/[a-z]{2}(?:-[A-Za-z]{4})?-[a-f0-9]{12}\.js)$/i;
 const VERSIONED_STATIC_ASSET_PATH = /\.(?:css|js|png|jpe?g|svg|webp|woff2)$/i;
 
 // ASSETS から受け取った静的なファイルの応答に、キャッシュと種類の見出しを付ける（_worker.js の handleRequest の最後の段）。

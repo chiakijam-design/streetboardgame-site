@@ -2,6 +2,7 @@
 import { infoPageMarkup, infoPageFontStyles } from '../generated/info-pages.js';
 import { INFO_PAGES } from './info-pages.js';
 import { applySeoMeta } from './page-meta.js';
+import { templateUnavailable } from './challenge-pages.js';
 
 // 説明ページ（トップの組み立てに中身と SEO の印を入れる）
 export async function infoPageResponse(request, env, url, rawPath, path) {
@@ -19,6 +20,8 @@ export async function infoPageResponse(request, env, url, rawPath, path) {
       headers: request.headers,
     });
     const response = await env.ASSETS.fetch(indexRequest);
+    // 2026-12-05（F1 Codex 13）：元のトップの HTML を受け取れなかったときは、エラーの本文を 200 の説明ページとして返さない
+    if (response.status !== 200 || !/text\/html/i.test(response.headers.get('content-type') || '')) return templateUnavailable(request);
     const html = await response.text();
     const headers = new Headers(response.headers);
     headers.set('content-type', 'text/html; charset=UTF-8');

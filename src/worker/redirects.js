@@ -69,6 +69,17 @@ export function legacyRedirect(url, path) {
 
   if (redirectMap[path]) {
     const target = new URL(redirectMap[path], url.origin);
-    return Response.redirect(target.toString(), 301);
+    return Response.redirect(keepAnalyticsExclusion(target, url).toString(), 301);
   }
+}
+
+// 2026-12-05（F1 Codex 07）：転送しても「アクセス解析を停止」の指定（?analytics=exclude）だけは引き継ぐ。
+// 最初の応答は転送だけで停止を保存する処理が動かないので、落とすと新しい端末では転送先で数えられてしまう。
+// 転送先に要る値（?to=contact など）はそのまま。ほかのクエリは引き継がない。
+export function keepAnalyticsExclusion(target, from) {
+  const next = new URL(target);
+  if (from.searchParams.getAll('analytics').includes('exclude') && !next.searchParams.getAll('analytics').includes('exclude')) {
+    next.searchParams.append('analytics', 'exclude');
+  }
+  return next;
 }
