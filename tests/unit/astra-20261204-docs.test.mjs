@@ -76,4 +76,7 @@ test('27：運営の画面の認証の説明は、終わった LIVE の運営コ
   assert.equal(html.includes('LIVE運営コンソールと同じ'), false);
   assert.match(html, /このパソコンを信頼すると14日間/);
   assert.match(html, /ふつうは15分で切れます/);
+  // 2026-12-05 本人：見出しの下の説明は「わたし理解度診断のお題を管理します」（通常版・LIVE版の言い方は使わない）
+  assert.equal(html.includes('通常版・LIVE版'), false);
+  assert.match(html, /わたし理解度診断のお題を管理します。/);
 });
