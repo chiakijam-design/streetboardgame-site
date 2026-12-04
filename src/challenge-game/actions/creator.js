@@ -19,7 +19,8 @@ export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQue
 function startCreate() {
   const name = document.getElementById('creator-name')?.value.trim().slice(0, 12) || '';
   if (!name) return showNameRequired('creator-name', { creatorName: '' });
-  if (state.renamingDraft && Array.isArray(state.cards) && state.cards.length === QUESTION_COUNT) {
+  // 2026-12-04（Astra 見直し02）：「次は私が出題する」で引き継いだ短いクイズ（1〜9問）も、名前だけ変えて同じ問題・答えに戻る。
+  if (state.renamingDraft && Array.isArray(state.cards) && validQuizLength(state.cards.length)) {
     const renamed = { ...state, creatorName: name, error: '', mode: 'creator-edit', editingQuestion: false, renamingDraft: false };
     saveCreatorDraft(renamed);
     return setState(renamed);
