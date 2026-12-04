@@ -7,6 +7,7 @@
 - トップ `/`・遊び方 `/challenge-guide`・About `/about`・製品版 `/product`
 - クイズ `/challenge`（作る・答える・結果・理解度ボード）
 - 10問パックのページ `/challenge/library/<パック>`（日本語・英語・スペイン語・ポルトガル語の9パック×4言語）。トップ・`/challenge`・パックのページの読みものは `src/content/` に言語ごとに書き下ろし、翻訳データを通しません（2026-11-16）
+- 読みもの：日本語 `/guide/`（5本）、英語・スペイン語・ポルトガル語 `/<言語>/guide/`（各2本。英語だけ「答え合わせのあとの会話」`/en/guide/after-the-reveal-conversation-ideas` を足した3本・2026-12-05）。英西葡の文は `src/content/intl-guides.js`
 - 法務：利用規約 `/terms`・プライバシー `/privacy`・運営者情報 `/legal`・肖像権ガイド `/content-guidelines`・未成年者規定 `/minor-policy`
 - 34言語で表示します。検索に出すのは日本語・英語・スペイン語・ポルトガル語で、ほかの言語は `noindex`、hreflang もこの4言語だけです（`src/i18n/locales.js` の `SEARCH_INDEXED_LOCALES`）。
 

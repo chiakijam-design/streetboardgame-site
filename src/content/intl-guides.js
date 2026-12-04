@@ -3,6 +3,7 @@
 // questions are the site's own pack questions (src/generated/pack-questions.js: [pack slug, index]),
 // so every example can be played as-is from the linked pack.
 // Same keys in every language: `questions` (question ideas) and `people` (how to play by relationship).
+// English also has `reveal` (what to talk about after the answers are revealed, 2026-12-05).
 
 const EN = {
   label: 'Guides',
@@ -41,6 +42,7 @@ const EN = {
           'Ask the person who got it wrong what they guessed and why — their reason is often the best story.',
           'Pick the question almost nobody got right and explain your answer.',
           'Swap roles: let a friend make their own quiz with the same questions and compare.',
+          'More example conversations, and what to say after a low score: [After the Reveal](/en/guide/after-the-reveal-conversation-ideas).',
         ] },
         { h: 'Ready-made 10-question packs', p: ['Each pack has ten questions on one theme. Open a pack, check the questions, and start your quiz with them.'], packs: true },
       ],
@@ -58,7 +60,7 @@ const EN = {
           examples: [['unexpected-side', 3], ['unexpected-side', 5], ['unexpected-side', 9], ['memories-past', 4], ['food-preferences', 5]] },
         { h: 'Couples', p: ['For a partner, mix everyday preferences with a few questions about plans. Choose questions you would enjoy talking about on a date, not ones that start an argument.'],
           examples: [['food-preferences', 3], ['holiday-outings', 5], ['holiday-outings', 6], ['values-future', 6], ['values-future', 7], ['my-manual', 3], ['my-manual', 8]],
-          after: ['A low score is not a problem. It simply shows what you have not talked about yet — which is a good reason to talk.'] },
+          after: ['A low score is not a problem. It simply shows what you have not talked about yet — which is a good reason to talk.', 'For example conversations, see [what to talk about after the reveal](/en/guide/after-the-reveal-conversation-ideas).'] },
         { h: 'Coworkers and teams', p: ['At work, keep to light topics that do not touch private life. A five-question quiz fits nicely into the first minutes of a meeting or a welcome for a new team member.'],
           examples: [['easy-first-meeting', 0], ['easy-first-meeting', 6], ['holiday-outings', 9], ['smartphone-social-fandom', 7], ['food-preferences', 4]],
           after: ['Let people join with a nickname, and never make playing mandatory.'] },
@@ -77,6 +79,99 @@ const EN = {
           ['Can I write my own question?', 'Yes. You can use questions from the packs or write your own with five choices.'],
         ] },
         { h: 'Pick a pack for your group', p: ['Each pack below is ten questions on one theme. Choose the one that fits the people you are sending it to.'], packs: true },
+      ],
+    },
+    // 2026-12-05 (Astra review 12/04 #30, owner's OK on 12/05): English only for now. There is no Japanese article
+    // with the same scope (/guide/kind-questions-and-answer-check is mostly about choosing questions), so it has
+    // no hreflang pair; Spanish and Portuguese are decided after looking at visits and quizzes started from here.
+    reveal: {
+      slug: 'after-the-reveal-conversation-ideas',
+      published: '2026-12-05',
+      title: 'After the Reveal: What to Talk About Once Friends See Your Quiz Answers',
+      description: 'What to say after a “how well do you know me” quiz: follow-up questions, example conversations, what to do with a low score, and what to play next.',
+      lead: 'The score appears, someone groans, someone cheers — and then what? The few minutes after the answers are revealed are where a quiz about yourself turns into a real conversation. Here is how to use them well, with example lines you can borrow.',
+      parts: [
+        { h: 'Why the reveal matters more than the score', p: [
+          'When a friend finishes your quiz, they see their score, which answers they got right and which ones surprised them, plus one topic the result suggests talking about next. The moment is short, but it is the reason the quiz exists: every wrong guess is a small story waiting to be told.',
+          'A score of 3 out of 10 does not mean a friendship is weak. It usually means you have not talked about those things yet. Treat the score as a starting point, not a grade.',
+        ] },
+        { h: 'Start with the most surprising answer', p: ['Do not walk through every question in order. Pick the one answer that surprised people most — the one almost nobody guessed — and talk about that first. It gets the biggest reaction and gives everyone else permission to ask about their own misses.'],
+          ul: [
+            'If you made the quiz: “Nobody guessed my answer for question 4. Want to know why?”',
+            'If you answered it: “I was so sure you would pick the beach. Where did the mountains come from?”',
+            'If several people played: compare who guessed what before anyone explains. The way the guesses split is fun on its own.',
+          ] },
+        { h: 'Ask “why did you pick that?” — in both directions', p: ['The best follow-up works both ways. Ask the person who made the quiz why they chose their answer, and ask the person who guessed wrong what made them think of their choice. The guesser’s reason is often the funniest part, because it shows how they see you.'],
+          ul: [
+            '“What made you think I’d choose that?”',
+            '“When did you last see me do that?”',
+            '“Was it a close call between two answers?”',
+            '“Would you have answered the same way a few years ago?”',
+            '“What would your own answer be?”',
+          ] },
+        { h: 'Example: new classmates and a low score', p: [
+          'Lena and Kai met at the start of term. Lena scored 3 out of 10 on Kai’s quiz. The question that surprised her: “What is my ideal day at home?”',
+          'Lena: “Okay, 3 out of 10. Be honest — is that a disaster?”',
+          'Kai: “Not at all. We have known each other for two weeks. Which one surprised you most?”',
+          'Lena: “Your ideal day at home. I was sure it was games. You talk about games all the time.”',
+          'Kai: “I talk about them, but on a free day I end up reading. I just never mention it.”',
+          'Lena: “What are you reading right now?”',
+        ], after: ['Why it works: Kai turns the low score into an invitation, and Lena asks about his answer instead of defending her guess. Two minutes later they are talking about books, which neither of them would have brought up on their own.'] },
+        { h: 'Example: a couple and a values question', p: [
+          'Sam guessed “Money” for “What matters most to me in a big decision?” Alex’s answer was “My principles”.',
+          'Sam: “I really thought money. You always compare prices.”',
+          'Alex: “For small things, sure. For big ones I care more about whether it feels right.”',
+          'Sam: “Like what?”',
+          'Alex: “Like when I turned down that job. It paid more, but I didn’t like how they treated people.”',
+          'Sam: “I never knew that was the reason.”',
+        ], after: ['Why it works: neither of them argues about who is right. A miss on a values question becomes a story Sam had never heard. Keep questions like this to one or two per quiz, so the mood stays light.'] },
+        { h: 'Example: a team warm-up at work', p: [
+          'A five-question quiz opens a team meeting. Priya, the newest member, made it. Most people guessed “Planning” for “Which job would I take on during a trip?” Her answer was “Going with the flow”.',
+          'Host: “Most of us went with Planning. Priya, what happened?”',
+          'Priya: “At work I make all the lists. On holiday I refuse to.”',
+          'Teammate: “So who plans your trips?”',
+          'Priya: “My sister. She sends a spreadsheet.”',
+        ], after: ['Why it works: the question is light, the answer is personal without being private, and the team learns something real about a new colleague in under a minute. Then the meeting moves on.'] },
+        { h: 'If the score was low', p: ['A low score can feel awkward on both sides. The person who answered worries they look careless, and the person who made the quiz wonders whether anyone knows them. A friendly first sentence fixes that quickly.'],
+          ul: [
+            '“That just means there is more to talk about.”',
+            '“Honestly, I’m not sure I’d get all of these right myself.”',
+            '“Which one was closest? Let’s start there.”',
+            '“Can I tell you the story behind one of these?”',
+          ],
+          after: ['If it is your quiz, say something kind before anyone else comments. People follow the tone of the person whose quiz it is.'] },
+        { h: 'If the score was high', p: ['Say thank you. “You really pay attention” means a lot to the person who guessed, and a high score is a nice reminder that people notice you. Then ask about the one question they missed, or the one they almost missed — a perfect score with no story is over in five seconds.'] },
+        { h: 'Questions that lead to good follow-ups', p: ['Some questions almost always start a story after the reveal, because the answer has a reason behind it. If you want a lively reveal, include two or three of these alongside lighter ones.'],
+          examples: [['my-manual', 6], ['memories-past', 3], ['unexpected-side', 4], ['values-future', 2], ['holiday-outings', 2], ['easy-first-meeting', 3], ['memories-past', 0], ['smartphone-social-fandom', 6]],
+          after: ['Tap a question to start your own quiz with it as the first question.'] },
+        { h: 'What to avoid after the reveal', ul: [
+          'Calling someone out for a low score in front of the group, even as a joke.',
+          'Turning a wrong guess into a test of the friendship: “You should know this by now.”',
+          'Explaining every single answer. Pick two or three and let the rest go.',
+          'Posting a screenshot of someone else’s score without asking them first.',
+          'Pushing for details when someone clearly does not want to explain an answer. “Fair enough” is a complete reply.',
+          'Bringing up people who are not in the conversation.',
+        ] },
+        { h: 'In a group chat or in person', ul: [
+          'In a group chat, reply to one answer at a time instead of sending one long message. Short replies keep more people talking.',
+          'A voice message is a good way to tell the story behind a surprising answer.',
+          'In person, go round the group: everyone names the question they were most sure about and says whether they got it right.',
+          'With a big group, open the Understanding Board together and enjoy how many people played rather than who came first.',
+          'If someone has not played yet, wait before discussing the answers, so you do not spoil the quiz for them.',
+        ] },
+        { h: 'What to play next', p: ['A good reveal usually ends with someone saying “Okay, my turn.” That is the easiest way to keep it going.'],
+          ol: [
+            'Tap “My turn to create a quiz” on the result screen. Use the same questions to compare answers directly, or pick new ones.',
+            'Send your quiz back to the same people. Now the person who made the first quiz gets to guess.',
+            'Want another try at the same quiz? “Guess the answers again” lets you replay it, and the board keeps your best score.',
+            'Looking for a new theme? Pick one of the [10-question packs](/en/challenge/library) or browse [40 question ideas](/en/guide/how-well-do-you-know-me-questions).',
+          ] },
+        { h: 'Common questions', faq: [
+          ['Can people see each other’s answers?', 'Each person sees their own answers and which ones were right. Once three or more people have finished, the result also shows how everyone’s guesses were split for each question, without names.'],
+          ['What if someone does not want to talk about an answer?', 'Let it go. The quiz is there to start conversations, not to make anyone explain themselves. Move on to the next surprising answer.'],
+          ['How long does a quiz stay open?', 'A quiz and its answers are deleted 30 days after it is made, so friends have time to answer at their own pace.'],
+          ['How many people can answer?', 'Up to 50 people can answer one quiz.'],
+        ] },
       ],
     },
   },
@@ -240,4 +335,6 @@ const PT = {
 
 export const INTL_GUIDES = Object.freeze({ en: EN, es: ES, pt: PT });
 export const INTL_GUIDE_LOCALES = Object.freeze(Object.keys(INTL_GUIDES));
+// Keys every language has. A language may have more (en: `reveal`, 2026-12-05); use intlGuideKeys(locale) for its full list.
 export const INTL_GUIDE_KEYS = Object.freeze(['questions', 'people']);
+export const intlGuideKeys = (locale) => Object.keys(INTL_GUIDES[locale].articles);
