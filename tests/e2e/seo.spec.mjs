@@ -10,7 +10,8 @@ test('current public metadata, sitemap, privacy and retirement are consistent', 
  // plus one page per 10-question pack in each of them (9 x 4, 2026-11-16),
  // plus the Japanese guide pages (2026-11-25: /guide/ and its articles).
  // 2026-11-27 (Codex review 11/26 #2-1): + the en/es/pt guides (3 lists and 6 articles).
- expect(urls).toHaveLength(95);
+ // 2026-12-05 (Astra review 12/04 #30): + the English-only article on talking after the reveal.
+ expect(urls).toHaveLength(96);
  expect(sitemap).not.toMatch(/\/pricing(?:[<\/?#]|$)/);
  for (const locale of PUBLIC_LOCALES) {
   const prefix = locale === 'ja' ? '' : '/' + locale;
