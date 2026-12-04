@@ -16,22 +16,27 @@ export async function runPrivacyCleanup(env, now = Date.now()) {
   return summary;
 }
 
+// D1 は1つの文に渡せる引数が100個まで。部屋の削除は部屋の番号に日時を1つ足すので、1組を99部屋にする。
+// 2026-12-04（Astra 見直し01）：500部屋を1つの文で消そうとして、100部屋以上たまると削除が止まっていた。
+export const EXPIRED_ROOM_SCAN_LIMIT = 500;
+export const EXPIRED_ROOM_CHUNK_SIZE = 99;
+
 async function cleanupGameDatabase(env, now, summary) {
   const expiredChallenges = await safeRows(
     env.REMOTE_DB,
-    'SELECT code FROM challenge_rooms WHERE expires_at < ? LIMIT 500',
+    `SELECT code FROM challenge_rooms WHERE expires_at < ? LIMIT ${EXPIRED_ROOM_SCAN_LIMIT}`,
     [now],
   );
-  if (expiredChallenges.length) {
-    const codes = expiredChallenges.map((row) => String(row.code));
-    const placeholders = codes.map(() => '?').join(',');
-    await safeRun(env.REMOTE_DB, `DELETE FROM challenge_participants WHERE room_code IN (${placeholders})`, codes);
-    const deletedRooms = await safeRun(
-      env.REMOTE_DB,
-      `DELETE FROM challenge_rooms WHERE code IN (${placeholders}) AND expires_at < ?`,
-      [...codes, now],
-    );
-    summary.expiredChallengeRooms = changes(deletedRooms);
+  const codes = expiredChallenges.map((row) => String(row.code));
+  for (let start = 0; start < codes.length; start += EXPIRED_ROOM_CHUNK_SIZE) {
+    const chunk = codes.slice(start, start + EXPIRED_ROOM_CHUNK_SIZE);
+    const placeholders = chunk.map(() => '?').join(',');
+    // 参加者と部屋は同じバッチで消す（片方だけ消えた状態を残さない）。
+    const results = await safeBatch(env.REMOTE_DB, [
+      [`DELETE FROM challenge_participants WHERE room_code IN (${placeholders})`, chunk],
+      [`DELETE FROM challenge_rooms WHERE code IN (${placeholders}) AND expires_at < ?`, [...chunk, now]],
+    ]);
+    summary.expiredChallengeRooms += changes(results?.[1]);
   }
   // Transient, hashed rate-limit windows and expired operator sessions.
   await safeRun(env.REMOTE_DB, 'DELETE FROM rate_limits WHERE expires_at < ?', [now]);
@@ -68,6 +73,19 @@ async function safeRows(db, sql, bindings = []) {
 async function safeRun(db, sql, bindings = []) {
   try {
     return await db.prepare(sql).bind(...bindings).run();
+  } catch (error) {
+    if (isMissingTable(error)) return null;
+    throw error;
+  }
+}
+
+async function safeBatch(db, statements) {
+  try {
+    const prepared = statements.map(([sql, bindings]) => db.prepare(sql).bind(...bindings));
+    if (typeof db.batch === 'function') return await db.batch(prepared);
+    const results = [];
+    for (const statement of prepared) results.push(await statement.run());
+    return results;
   } catch (error) {
     if (isMissingTable(error)) return null;
     throw error;
