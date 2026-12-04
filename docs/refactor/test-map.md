@@ -69,7 +69,8 @@ UPDATE_GOLDEN=1 node --test tests/unit/questions-api-golden.test.mjs
 |---|---|---|---|
 | 1本目（#86） | 安全の見出し（CSP・nonce・国ごとの計測の選び方・AdSense・言語の外枠・問題の字の先読み）と定期処理 | `src/worker/security-headers.js`・`src/worker/scheduled.js` | analytics-guard・clarity-config |
 | 2本目（#87） | ページの SEO の印の書きかえ（題・説明・canonical・OGP・構造化データ・noscript・10問パック一覧の印・招待の og:url）と、説明ページ（遊び方・About・製品版）の中身 | `src/worker/page-meta.js`・`src/worker/info-pages.js` | なし（文字列で読むテストの対象は移していない） |
-| 3本目 | ない住所の案内ページ（404・訳つき）と、静的なファイルのキャッシュの決まり（1年キャッシュの名前の形・「?v=」つき・llms.txt・共有画像） | `src/worker/not-found.js`・`src/worker/static-assets.js` | codex-growth-20261127 |
+| 3本目（#88） | ない住所の案内ページ（404・訳つき）と、静的なファイルのキャッシュの決まり（1年キャッシュの名前の形・「?v=」つき・llms.txt・共有画像） | `src/worker/not-found.js`・`src/worker/static-assets.js` | codex-growth-20261127 |
+| 4本目 | 転送・410・昔の住所（終わったページ・組み立ての中間ファイル・「.html」の住所・言語のトップの「/」・昔のゲーム・昔の Wix）と、API の入口（workers.dev での運営の画面の遮断を含む） | `src/worker/redirects.js`・`src/worker/api-routes.js` | なし |
 
 ## `src/challenge/api.js`（W3：DB の読み書きを1か所に）
 
