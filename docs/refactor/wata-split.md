@@ -68,6 +68,7 @@ W3-2 で、呼ぶ側は元の `bind` の引数の式を、そのままの順で�
 | PR | 移したもの | 移した先 | 束の比べ |
 |---|---|---|---|
 | W2-1 | 端末への保存とリンク（26）・文言の読み出し（7）・計測と広告の場面（14）・結果の画像（8）。関数43と、移した宣言12（`BOARD_LATER_KEY`・`BOARD_LATER_KEEP_MS`・`BOARD_LATER_MAX`・`MANAGE_KEEP_MAX`・`SINGULAR_FIXES`・`trackedCreatorQuestions`・`dailyReportObserver`・`LIBRARY_LONG_BROWSE_MS`・`libraryBrowseStartedAt`・`libraryLongBrowseCompleted`・`libraryBrowseTimer`・`libraryScrollListener`） | `src/challenge-game/storage.js`・`src/challenge-game/copy.js`・`src/challenge-game/analytics.js`・`src/challenge-game/result-image.js` | 関数132が1文字も同じ・関数でない文57の並びが同じ・ほかの部品53が同じ |
+| W2-2 | 画面（views）：外枠・読み込み中・エラー・名前の欄（6）・作る画面（7）・自分のお題（8）・答える（1）・管理と答え合わせレポート（8）・参加（1）・結果と演出（19）・理解度ボード（5）・お題一覧（6）。関数51と、移した宣言10（`personalStorage`・`personalLibrarySnapshot`・`resultFeedbackKey`・`resultFeedbackObserver`・`resultFeedbackTimer`・`resultFeedbackQueue`・`resultFeedbackBusy`・`PERFECT_POPUP_DELAY_MS`・`perfectPopupTimer`・`closePerfectPopup`） | `src/challenge-game/views/` の9ファイル（`src/challenge-game/views/common.js`・`create.js`・`personal.js`・`question.js`・`manage.js`・`join.js`・`result.js`・`board.js`・`library.js`） | 関数132が1文字も同じ・関数でない文47の並びが同じ・ほかの部品53が同じ |
 
 ### golden のキーの印（2026-12-04 本人OK で解決）
 
