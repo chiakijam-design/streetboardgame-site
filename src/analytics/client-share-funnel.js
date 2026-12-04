@@ -18,7 +18,8 @@ export function rememberShareArrival(search = globalThis.location?.search || '',
     const source = params.get('utm_source') || '';
     const via = params.get('utm_medium') === 'qr' ? 'qr' : (FUNNEL_CHANNELS.includes(source) ? source : '');
     if (via) { storage?.setItem(`${VIA_KEY}:${room}`, via); storage?.setItem(VIA_KEY, via); }
-    else storage?.removeItem(VIA_KEY);
+    // 2026-12-04（Astra 見直し11）：印のない到着では、同じ部屋の前の印も消す（参加と次の出題の数え方をそろえる）。
+    else { storage?.removeItem(`${VIA_KEY}:${room}`); storage?.removeItem(VIA_KEY); }
     return via;
   } catch { return ''; }
 }
