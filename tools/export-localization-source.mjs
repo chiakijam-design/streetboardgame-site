@@ -1,5 +1,6 @@
 // Export committed public copy only. Never reads D1, .env, credentials or user records.
 import { readFile, writeFile } from 'node:fs/promises';
+import { readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { TARGET_LOCALES } from '../src/i18n/locales.js';
 
@@ -37,7 +38,9 @@ for (const file of htmlFiles) {
 }
 
 const filesToAudit = [
-  'challenge_game.js', 'prototype_app.jsx',
+  'challenge_game.js',
+  ...readdirSync(new URL('src/challenge-game/', root), { recursive: true }).filter((name) => name.endsWith('.js')).sort().map((name) => `src/challenge-game/${name.replaceAll('\\', '/')}`), // 2026-12-04（W2）：クイズの画面を分けたファイル
+  'prototype_app.jsx',
   'src/challenge/result.js', 'src/challenge/packs.js',
   'src/challenge/insights.js',
   'src/questions/safety.js',

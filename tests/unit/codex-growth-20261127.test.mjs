@@ -5,6 +5,7 @@ import { readFile, access } from 'node:fs/promises';
 import { renderIntlGuide, intlGuidePaths, matchIntlGuide, PACK_SLUGS, SEARCH_COPY_LOCALES } from '../../src/content/search-copy.js';
 import { INTL_GUIDES, INTL_GUIDE_KEYS } from '../../src/content/intl-guides.js';
 import { pvPublicPath } from '../../src/analytics/pv-policy.js';
+import { challengeGameSource } from '../helpers/challenge-game-source.mjs';
 
 const root = new URL('../../', import.meta.url);
 
@@ -42,7 +43,7 @@ test('#2-2 every pack page has its own share image file', async () => {
 });
 
 test('#2-7 #2-8 expired/full screens keep a way to play; Stories button copies the join link', async () => {
-  const game = await readFile(new URL('challenge_game.js', root), 'utf8');
+  const game = challengeGameSource();
   assert.match(game, /data-testid="challenge-error-choices"/);
   assert.match(game, /data-testid="challenge-full-choices"/);
   assert.match(game, /data-action="reload-page"/);

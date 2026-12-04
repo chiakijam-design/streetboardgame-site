@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {LOCALE_DETAILS,TARGET_LOCALES} from '../../src/i18n/locales.js';
 import {challengeCopy} from '../../src/i18n/challenge-copy.js';
 import {buildChallengeInviteText} from '../../src/platform/share.js';
+import { challengeGameSource } from '../helpers/challenge-game-source.mjs';
 const source=readFileSync(new URL('../../src/platform/inviteShare.js',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('export function challengeInvitePayload'),source.indexOf('export async function createChallengeInviteCanvas')).replace('export ','');
 const context={URL,LOCALE_DETAILS,challengeCopy,buildChallengeInviteText};vm.createContext(context);vm.runInContext(body,context);
@@ -21,7 +22,7 @@ test('all locale invitation captions keep the actual count and preserve public U
 });
 
 test('real invitation image preparation passes short and legacy counts to caption and canvas',async()=>{
-  const ui=readFileSync(new URL('../../challenge_game.js',import.meta.url),'utf8');
+  const ui=challengeGameSource();
   const fn=ui.slice(ui.indexOf('async function prepareInvitationImage'),ui.indexOf('async function joinRoom'));
   for(const count of [1,2,9,10]){
     let canvasCount,caption;

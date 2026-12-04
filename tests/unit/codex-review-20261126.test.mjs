@@ -8,7 +8,7 @@ test('#2-4 every Japanese reading page (/guide/) is inside the measured public s
  for(const file of fs.readdirSync('guide').filter(f=>f.endsWith('.html')&&f!=='index.html'))assert.ok(GUIDE_PATHS.includes('/guide/'+file.replace(/\.html$/,'')),file);
 });
 test('#1-1 swapping roles does not overwrite an unfinished creator draft',()=>{
- const js=fs.readFileSync('challenge_game.js','utf8'),fn=js.slice(js.indexOf('function startRoleSwap()'),js.indexOf('function beginRoleSwap('));
+ const js=challengeGameSource(),fn=js.slice(js.indexOf('function startRoleSwap()'),js.indexOf('function beginRoleSwap('));
  assert.ok(fn.includes('if (creatorDraft()) {')&&fn.includes('pendingRoleSwap = next;')&&fn.includes("mode: 'create'"),'shows the resume / delete choice first');
  assert.ok(!fn.includes('saveCreatorDraft(next)'),'does not save over the draft before the choice');
  assert.ok(js.includes('if (pendingRoleSwap) return beginRoleSwap(pendingRoleSwap);'),'deleting the old draft continues the swap');
@@ -26,8 +26,9 @@ import {recountLibraryCatalog,stripHiddenQuestions,trimPackQuestions} from '../.
 import {renderLibraryCatalogSection} from '../../src/challenge/library-catalog.js';
 import {renderPackPage} from '../../src/content/search-copy.js';
 import {pickChallengeCards} from '../../src/challenge/data.js';
+import { challengeGameSource } from '../helpers/challenge-game-source.mjs';
 // 2026-12-04（W1）：パックのページの段は src/worker/content-pages.js、改定前の規約の段は src/worker/legal-pages.js、言語のページの段は src/worker/locale-pages.js に移した（中身は同じ）。
-const game=fs.readFileSync('challenge_game.js','utf8'),worker=['src/worker/locale-pages.js','src/worker/content-pages.js','src/worker/legal-pages.js'].map((f)=>fs.readFileSync(f,'utf8')).join('\n');
+const game=challengeGameSource(),worker=['src/worker/locale-pages.js','src/worker/content-pages.js','src/worker/legal-pages.js'].map((f)=>fs.readFileSync(f,'utf8')).join('\n');
 const fnSrc=(name)=>{const s=game.indexOf(`function ${name}(`);const t=game.slice(s);const n=t.slice(1).search(/\n(?:async )?function /);return n<0?t:t.slice(0,n+1);};
 test('#1-9 a draft question hidden after saving is swapped out on resume / publish, and the server refuses it',()=>{
  const toCard=(c)=>({...c,sourceId:c.id,choices:c.choices.slice(0,5)});
