@@ -7,10 +7,11 @@ import { personalBatchCopy } from '../../i18n/personal-question-batch-copy.js';
 import { personalAutosaveCopy } from '../../i18n/personal-question-autosave-copy.js';
 import { QUESTION_PUBLICATION_NOTICE, QUESTION_REVIEW_CRITERIA } from '../../questions/safety.js';
 import { currentLocale, translateText } from '../../i18n/runtime.js';
-import { app, state, setState, captureCreatorConsent, autoSaveCreatorEdit } from '../../../challenge_game.js';
+import { app, state, setState } from '../../../challenge_game.js';
 import { saveCreatorDraft } from '../storage.js';
 import { escapeHtml } from '../copy.js';
 import { shell } from './common.js';
+import { captureCreatorConsent, autoSaveCreatorEdit } from '../actions/creator.js';
 
 export { personalStorage, personalStatusView, personalConsentView, personalLibraryView, bindPersonalLibrary };
 

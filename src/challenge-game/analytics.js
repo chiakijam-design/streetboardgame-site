@@ -8,8 +8,9 @@ import { translateText } from '../i18n/runtime.js';
 import { trackAnalyticsEvent } from '../analytics/events.js';
 import { sendChallengeDailyAction } from '../analytics/client-daily-actions.js';
 import { sendChallengeShareAction } from '../analytics/client-share-actions.js';
-import { app, state, questionCatalogReady, dailyResultAttempt } from '../../challenge_game.js';
+import { app, state, questionCatalogReady } from '../../challenge_game.js';
 import { participantToken } from './storage.js';
+import { dailyResultAttempt } from './actions/participant.js';
 
 export { trackChallengeShare, currentAdCandidate, trackDailyResultAction, trackShareButtonPress, scheduleDailyReportView, trackCurrentCreatorQuestionShown };
 

@@ -1,0 +1,354 @@
+// クイズの画面の操作：作る（下書き・問題を選ぶ・直す・飛ばす・完成して部屋を作る・お題を送る・役割の交代）。
+// 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
+import { autoSavePersonalQuestion, submissionEligibleCards, publicQuizCards } from '../../questions/personal-library.js';
+import { validQuizLength, completedCreatorQuiz } from '../../challenge/length.js';
+import { pickChallengeCards } from '../../challenge/data.js';
+import { questionPackBySlug, questionPackCards } from '../../challenge/packs.js';
+import { changedQuestionCandidates, hiddenQuestionIdSet, recordQuestionSelectionEvent, submitQuestionCandidates } from '../../questions/catalog.js';
+import { editedQuestionValue } from '../../i18n/display-copy.js';
+import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
+import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
+import { QUESTION_COUNT, CREATOR_DRAFT_KEY, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState } from '../../../challenge_game.js';
+import { saveCurrentProgress, saveCreatorDraft, creatorDraft, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
+import { trackDailyResultAction } from '../analytics.js';
+import { showNameRequired } from '../views/common.js';
+import { personalStorage } from '../views/personal.js';
+
+export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, toCreatorDraftCard, resumeCreate, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap };
+
+function startCreate() {
+  const name = document.getElementById('creator-name')?.value.trim().slice(0, 12) || '';
+  if (!name) return showNameRequired('creator-name', { creatorName: '' });
+  if (state.renamingDraft && Array.isArray(state.cards) && state.cards.length === QUESTION_COUNT) {
+    const renamed = { ...state, creatorName: name, error: '', mode: 'creator-edit', editingQuestion: false, renamingDraft: false };
+    saveCreatorDraft(renamed);
+    return setState(renamed);
+  }
+  if (allCards.length < QUESTION_COUNT) return setState({ error: 'questions-unavailable' });
+  const preferredPack = questionPackBySlug(preferredPackSlug, isEnglish);
+  let packedCards = questionPackCards(allCards, preferredPackSlug, isEnglish, QUESTION_COUNT);
+  // 2026-12-03 (Astra prev #1-11): as the pack page says, when some pack questions are under review, other public
+  // questions fill the quiz up to 10 (before, creation stopped with an error).
+  if (preferredPack && packedCards.length > 0 && packedCards.length < QUESTION_COUNT) {
+    const used = new Set(packedCards.map((card) => String(card.id)));
+    packedCards = [...packedCards, ...pickChallengeCards(allCards.filter((card) => !used.has(String(card.id))), QUESTION_COUNT - packedCards.length)];
+  }
+  if (preferredPack && packedCards.length !== QUESTION_COUNT) {
+    return setState({ error: 'questions-unavailable' });
+  }
+  const preferredCard = allCards.find((card) => card.id === preferredCardId);
+  const pool = preferredCard ? allCards.filter((card) => card.id !== preferredCard.id) : allCards;
+  const cards = (packedCards.length === QUESTION_COUNT
+    ? packedCards
+    : preferredCard
+      ? [preferredCard, ...pickChallengeCards(pool, QUESTION_COUNT - 1)]
+      : pickChallengeCards(pool, QUESTION_COUNT)).map(toCreatorDraftCard);
+  const next = {
+    creatorName: name,
+    cards,
+    answers: [],
+    questionIndex: 0,
+    error: '',
+    mode: 'creator-edit',
+    questionSubmissionConsent: true,
+    editingQuestion: false,
+    editingOriginalCard: null,
+  };
+  saveCreatorDraft(next);
+  setState(next);
+}
+
+function captureCreatorConsent() {
+  const general = document.getElementById('question-submit-consent');
+  if (general) state.questionSubmissionConsent = general.checked === true;
+  const personal = document.getElementById('personal-submit-consent');
+  if (personal && state.cards[state.questionIndex]?.personalQuestion) {
+    state.cards[state.questionIndex].personalSubmissionConsent = personal.checked === true;
+  }
+}
+
+function captureCreatorEdit() {
+  if (state.mode !== 'creator-edit') return;
+  captureCreatorConsent();
+  state.cards = state.cards.map((card, index) => ({
+    ...card,
+    title: editedQuestionValue(document.querySelector(`[data-question="${index}"]`)?.value, card.title, translateText),
+    choices: card.choices.map((choice, choiceIndex) => (
+      editedQuestionValue(document.querySelector(`[data-option="${index}:${choiceIndex}"]`)?.value, choice, translateText)
+    )),
+  }));
+}
+
+function autoSaveCreatorEdit() {
+  const raw = { title: app.querySelector('[data-question]')?.value, choices: Array.from(app.querySelectorAll('[data-option]'), input => input.value) };
+  captureCreatorEdit();
+  const card = state.cards[state.questionIndex];
+  if (!card?.title || card.choices.length !== 5 || card.choices.some((choice) => !choice)) {
+    return false;
+  }
+  const original = state.editingOriginalCard;
+  const changed = !original || card.id !== original.id || card.title !== original.title || card.choices.some((choice,index) => choice !== original.choices[index]);
+  if (!changed && !original?.personalQuestion) state.cards[state.questionIndex] = original;
+  else {
+    const result = autoSavePersonalQuestion(personalStorage, { ...card, title:raw.title, choices:raw.choices });
+    state.cards[state.questionIndex] = result.card;
+  }
+  if (changed) { const answers = state.answers.slice(); delete answers[state.questionIndex]; state.answers = answers; }
+  saveCreatorDraft(state);
+  return true;
+}
+
+function saveCreatorQuestionEdit() {
+  if (state.mode !== 'creator-edit' || !state.editingQuestion || state.personalView || state.loading) return;
+  if (!autoSaveCreatorEdit()) return setState({error:'question-incomplete'});
+  const next = { editingQuestion: false, editingOriginalCard: null, personalError:'', personalMessage:'', error: '' };
+  saveCreatorDraft({ ...state, ...next });
+  setState(next);
+  document.querySelector('[data-action="edit-question"]')?.focus();
+}
+
+function cancelCreatorQuestionEdit() {
+  captureCreatorConsent();
+  const cards = state.cards.slice();
+  if (state.editingOriginalCard) cards[state.questionIndex] = state.editingOriginalCard;
+  const next = { cards, editingQuestion: false, editingOriginalCard: null, error: '' };
+  saveCreatorDraft({ ...state, ...next });
+  setState(next);
+  document.querySelector('[data-action="edit-question"]')?.focus();
+}
+
+function skipCreatorQuestion(options = {}) {
+  captureCreatorConsent();
+  const currentQuestionId = String(state.cards[state.questionIndex]?.sourceId || '');
+  if (options?.trackSkip !== false && currentQuestionId) {
+    recordQuestionSelectionEvent(currentQuestionId, 'challenge', 'skipped');
+  }
+  const usedIds = new Set(state.cards.map((card, index) => (
+    index === state.questionIndex ? '' : String(card.sourceId || card.id)
+  )).filter(Boolean));
+  const pool = allCards.filter((card) => !usedIds.has(String(card.id))
+    && String(card.id) !== String(state.cards[state.questionIndex]?.sourceId || ''));
+  const replacement = pickChallengeCards(pool.length ? pool : allCards, 1)[0];
+  if (!replacement) return setState({ error: 'questions-unavailable' });
+  const cards = state.cards.slice();
+  const answers = state.answers.slice();
+  cards[state.questionIndex] = toCreatorDraftCard(replacement);
+  delete answers[state.questionIndex];
+  const next = { cards, answers, editingQuestion: false, editingOriginalCard: null, error: '' };
+  saveCreatorDraft({ ...state, ...next });
+  setState(next);
+}
+
+function jumpQuestion(kind, index) {
+  if (state.loading || state.finishCount || !Number.isInteger(index) || index < 0 || index >= state.cards.length || index === state.questionIndex) return;
+  if (index > state.questionIndex && !Number.isInteger(state.answers[index])) return;
+  if (kind === 'builder') {
+    captureCreatorConsent();
+    const next = { questionIndex: index, editingQuestion: false, error: '' };
+    saveCreatorDraft({ ...state, ...next });
+    return setState(next);
+  }
+  setState({ questionIndex: index });
+  saveCurrentProgress({ questionIndex: index });
+}
+
+function previousBuilderQuestion() {
+  if (state.questionIndex <= 0) return;
+  captureCreatorConsent();
+  const next = { questionIndex: state.questionIndex - 1, editingQuestion: false, error: '' };
+  saveCreatorDraft({ ...state, ...next });
+  setState(next);
+}
+
+function toCreatorDraftCard(card) {
+  return {
+    ...card,
+    sourceId: card.id,
+    ...(/^USR/.test(card.id || '') ? { personalQuestion: true, personalSubmissionConsent: false } : {}),
+    choices: card.choices.slice(0, 5),
+  };
+}
+
+function resumeCreate() {
+  pendingRoleSwap = null;
+  const draft = creatorDraft();
+  if (!draft) return setState({ error: 'draft-not-found' });
+  const swap = replaceUnavailableDraftCards(draft.cards, draft.answers);
+  const questionIndex = swap.firstIndex >= 0
+    ? swap.firstIndex
+    : Math.min(Math.max(Number(draft.questionIndex) || 0, 0), draft.cards.length - 1);
+  if (swap.replaced) saveCreatorDraft({ ...draft, cards: swap.cards, answers: swap.answers, questionIndex });
+  setState({
+    mode: 'creator-edit',
+    creatorName: draft.creatorName,
+    cards: swap.cards,
+    answers: swap.answers,
+    questionIndex,
+    questionSubmissionConsent: draft.questionSubmissionConsent !== false,
+    editingQuestion: false,
+    error: swap.replaced ? 'draft-question-replaced' : '',
+  });
+}
+
+// 2026-11-27（Codex 見直し 11/26 ①-9）：途中保存のあとに通報などで非公開になった共通のお題は、
+// 再開や発行のときにそのまま使うと、自作のお題として新しいクイズに入ってしまっていた。
+// 審査で非公開になったお題（一覧の hiddenIds）だけを、まだ使っていない公開中のお題に差し替え、その問題の答えだけを選び直してもらう。
+// （「次は自分が出題」で引き継いだ相手の自作のお題などは、一覧になくても非公開ではないので、そのまま使う）
+function replaceUnavailableDraftCards(cards, answers) {
+  const list = Array.isArray(cards) ? cards : [];
+  const nextAnswers = Array.isArray(answers) ? answers.slice() : [];
+  const hidden = questionCatalogReady ? hiddenQuestionIdSet() : null;
+  if (!hidden || !hidden.size) return { cards: list, answers: nextAnswers, replaced: 0, firstIndex: -1 };
+  const unavailable = (card) => hidden.has(String(card?.sourceId || '')) || hidden.has(String(card?.id || ''));
+  if (!list.some(unavailable)) return { cards: list, answers: nextAnswers, replaced: 0, firstIndex: -1 };
+  const used = new Set(list.map((card) => String(card?.sourceId || '')).filter(Boolean));
+  const fresh = pickChallengeCards(allCards.filter((card) => !used.has(String(card.id))), list.length);
+  let replaced = 0;
+  let firstIndex = -1;
+  const nextCards = list.map((card, index) => {
+    if (!unavailable(card) || !fresh[replaced]) return card;
+    const substitute = toCreatorDraftCard(fresh[replaced]);
+    replaced += 1;
+    if (firstIndex < 0) firstIndex = index;
+    nextAnswers[index] = null;
+    return substitute;
+  });
+  return { cards: nextCards, answers: nextAnswers, replaced, firstIndex };
+}
+
+function deleteCreatorDraft() {
+  removeStorage(CREATOR_DRAFT_KEY);
+  if (pendingRoleSwap) return beginRoleSwap(pendingRoleSwap);
+  setState({ error: '' });
+}
+
+async function createChallengeRoom(answers) {
+  const completed = completedCreatorQuiz(state.cards, answers);
+  if (state.loading || !completed || completed.answers.length !== answers.length) return;
+  // 2026-11-27（①-9）：作っている間に非公開になったお題があれば、発行せずに差し替えて選び直してもらう
+  const swap = replaceUnavailableDraftCards(state.cards, answers);
+  if (swap.replaced) {
+    const next = { cards: swap.cards, answers: swap.answers, questionIndex: swap.firstIndex, editingQuestion: false, error: 'draft-question-replaced' };
+    saveCreatorDraft({ ...state, ...next });
+    return setState(next);
+  }
+  const cards = completed.cards.map((card, index) => {
+    const source = allCards.find((item) => String(item.id) === String(card.sourceId || ''));
+    const changed = !source || card.title !== source.title
+      || card.choices.some((choice, choiceIndex) => choice !== source.choices[choiceIndex]);
+    return { ...card, id: changed ? `USR${Date.now()}${index}` : source.id };
+  });
+  const candidates = changedQuestionCandidates(submissionEligibleCards(cards, state.questionSubmissionConsent), allCards);
+  const submissionConsent = candidates.length > 0;
+  setState({ loading: true, error: '' });
+  try {
+    const response = await fetch('/api/challenge/rooms', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ creatorName: state.creatorName, cards: publicQuizCards(cards), answers }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'create-failed');
+    saveManageRoom(data.code, data.manageToken, data.room.creatorName);
+    sendShareFunnel('created', currentLocale, data.code);
+    removeStorage(CREATOR_DRAFT_KEY);
+    replaceManageUrl(data.code, data.manageToken);
+    setState({
+      loading: false,
+      roomCode: data.code,
+      room: data.room,
+      cards,
+      manageToken: data.manageToken,
+      participants: [],
+      ranking: [],
+      mode: 'manage',
+      finishCount: 0,
+      answers,
+      questionSubmissionStatus: submissionConsent
+        ? (candidates.length ? 'sending' : 'empty')
+        : '',
+      questionSubmissionCount: 0,
+      questionSubmissionCandidates: submissionConsent ? candidates : [],
+    });
+    if (submissionConsent && candidates.length) submitCreatorQuestionCandidates();
+  } catch (error) {
+    setState({ loading: false, mode: 'creator-edit', error: error.message });
+  }
+}
+
+async function submitCreatorQuestionCandidates() {
+  if (!state.questionSubmissionCandidates.length) return;
+  setState({ questionSubmissionStatus: 'sending' });
+  try {
+    const result = await submitQuestionCandidates({
+      consent: true,
+      sourceMode: isEnglish ? 'challenge-en' : 'challenge',
+      questions: state.questionSubmissionCandidates,
+    });
+    setState({
+      questionSubmissionStatus: 'sent',
+      questionSubmissionCount: Number(result.submitted || 0),
+      questionSubmissionCandidates: [],
+    });
+  } catch (error) {
+    const blocked = error.message === 'question-personal-information-detected';
+    setState({
+      questionSubmissionStatus: blocked ? 'blocked' : 'failed',
+      questionSubmissionCandidates: blocked ? [] : state.questionSubmissionCandidates,
+    });
+  }
+}
+
+// 2026-11-26 (Codex review 11/26 #1-1): the creator draft has a single slot, so swapping roles used to
+// overwrite a quiz the person was still making. When a draft exists, show the start screen with its
+// "resume" and "delete" buttons first; deleting the old draft then continues the role swap.
+let pendingRoleSwap = null;
+function startRoleSwap() {
+  if (!state.result) return;
+  const cards = (state.result.answers || [])
+    .map((answer) => answer?.card)
+    .filter((card) => card?.title && Array.isArray(card.choices) && card.choices.length >= 5)
+    .slice(0, QUESTION_COUNT)
+    .map(toCreatorDraftCard);
+  if (!validQuizLength(cards.length)) {
+    setState({ error: 'questions-unavailable' });
+    return;
+  }
+  trackDailyResultAction('role_swap_started');
+  const next = {
+    mode: 'creator-edit',
+    finishCount: 0,
+    roomCode: '',
+    room: null,
+    creatorName: String(state.result.participant?.name || state.participantName || '').slice(0, 12),
+    participantName: '',
+    participantToken: '',
+    manageToken: '',
+    cards,
+    answers: [],
+    questionIndex: 0,
+    result: null,
+    resultImageUrl: '',
+    resultStoryUrl: '',
+    resultImageBusy: false,
+    resultImageError: '',
+    questionSubmissionConsent: true,
+    editingQuestion: false,
+    editingOriginalCard: null,
+    error: '',
+  };
+  if (creatorDraft()) {
+    pendingRoleSwap = next;
+    history.replaceState(null, '', `${languagePrefix}/challenge`);
+    setState({ ...next, mode: 'create', cards: [] });
+    return;
+  }
+  beginRoleSwap(next);
+}
+
+function beginRoleSwap(next) {
+  pendingRoleSwap = null;
+  history.replaceState(null, '', `${languagePrefix}/challenge?role=swap`);
+  saveCreatorDraft(next);
+  setState(next);
+}

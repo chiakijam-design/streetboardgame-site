@@ -60,6 +60,7 @@ W3-2 で、呼ぶ側は元の `bind` の引数の式を、そのままの順で�
    ```
 
    「移した宣言」は、PR の説明に名前を全部書く（ただの値の定数と、それを書きかえる関数といっしょに移した変数だけ）。
+   分けたファイルどうしの束の中の並びは、ファイルを足すと変わってよいので、`--moved` には src/challenge-game/ にある移した宣言を（前の PR の分も）全部書く。W2 を終えた時点の全部は25：W2-1 の12・W2-2 の10・W2-3 の3（下の表）。
 4. `challenge_game.js` を文字列で読む単体テスト8本は、読み先を「入口と分けたファイル全部」に向け直す（期待する中身は変えない）。
    `tools/export-localization-source.mjs`・`tools/prepare-translation-corpus.mjs`（訳の元の棚卸し）の読むファイルにも、分けたファイルを足す。
    単体テストは `tests/helpers/challenge-game-source.mjs` から読む（入口と src/challenge-game/ のファイル全部）。
@@ -69,6 +70,10 @@ W3-2 で、呼ぶ側は元の `bind` の引数の式を、そのままの順で�
 |---|---|---|---|
 | W2-1 | 端末への保存とリンク（26）・文言の読み出し（7）・計測と広告の場面（14）・結果の画像（8）。関数43と、移した宣言12（`BOARD_LATER_KEY`・`BOARD_LATER_KEEP_MS`・`BOARD_LATER_MAX`・`MANAGE_KEEP_MAX`・`SINGULAR_FIXES`・`trackedCreatorQuestions`・`dailyReportObserver`・`LIBRARY_LONG_BROWSE_MS`・`libraryBrowseStartedAt`・`libraryLongBrowseCompleted`・`libraryBrowseTimer`・`libraryScrollListener`） | `src/challenge-game/storage.js`・`src/challenge-game/copy.js`・`src/challenge-game/analytics.js`・`src/challenge-game/result-image.js` | 関数132が1文字も同じ・関数でない文57の並びが同じ・ほかの部品53が同じ |
 | W2-2 | 画面（views）：外枠・読み込み中・エラー・名前の欄（6）・作る画面（7）・自分のお題（8）・答える（1）・管理と答え合わせレポート（8）・参加（1）・結果と演出（19）・理解度ボード（5）・お題一覧（6）。関数51と、移した宣言10（`personalStorage`・`personalLibrarySnapshot`・`resultFeedbackKey`・`resultFeedbackObserver`・`resultFeedbackTimer`・`resultFeedbackQueue`・`resultFeedbackBusy`・`PERFECT_POPUP_DELAY_MS`・`perfectPopupTimer`・`closePerfectPopup`） | `src/challenge-game/views/` の9ファイル（`src/challenge-game/views/common.js`・`create.js`・`personal.js`・`question.js`・`manage.js`・`join.js`・`result.js`・`board.js`・`library.js`） | 関数132が1文字も同じ・関数でない文47の並びが同じ・ほかの部品53が同じ |
+| W2-3 | 操作（actions）：作る・下書き・役割の交代（18）・参加して答える・やり直し（7）・招待のコピーと画像（4）・読み込み（5）と、画面のボタンの結びつけ `bindEvents`。関数34と、移した宣言3（`pendingRoleSwap`・`dailyResultAttempt`・`invitationImage`） | `src/challenge-game/events.js`・`src/challenge-game/actions/creator.js`・`participant.js`・`share.js`・`load.js` | 関数132が1文字も同じ・関数でない文44の並びが同じ・ほかの部品53が同じ |
+
+W2 のあと、入口の `challenge_game.js` は約2,950行から約340行になった。残るのは一番外側の定数・変数・状態（`state`）と、`initialMode`・`readCreatorQuickStart`・`setState`・`render`・`reportQuestion`（`allCards` を書きかえるので入口に置く）・`bootChallenge`・`startChallengeMode`。
+見つけたこと（直していない）：`src/challenge-game/actions/load.js` の `loadLibrary` はどこからも呼ばれていない（前から。束には入らない）。
 
 ### golden のキーの印（2026-12-04 本人OK で解決）
 

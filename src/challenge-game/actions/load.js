@@ -1,0 +1,145 @@
+// クイズの画面の操作：部屋・管理・ボード・お題一覧・結果を読み込む。
+// 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
+import { currentLocale } from '../../i18n/runtime.js';
+import { trackAnalyticsEvent } from '../../analytics/events.js';
+import { rememberShareArrival, sendShareFunnel } from '../../analytics/client-share-funnel.js';
+import { QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
+import { participantDraft, saveManageRoom } from '../storage.js';
+import { stopResultFeedbackSequence } from '../views/result.js';
+
+export { loadRoom, loadManageRoom, loadRanking, loadResult };
+
+async function loadRoom() {
+  setState({ loading: true, error: '' });
+  try {
+    rememberShareArrival();
+    const response = await fetch(`/api/challenge/rooms/${roomCode}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'room-not-found');
+    sendShareFunnel('arrived', currentLocale, roomCode);
+    setState({ loading: false, room: data.room, cards: data.room.cards, mode: 'join' });
+    if (!state.participantToken) return;
+    const resultResponse = await fetch(`/api/challenge/rooms/${roomCode}/result`, {
+      headers: { 'x-challenge-participant-token': state.participantToken },
+    });
+    if (resultResponse.ok) {
+      const result = await resultResponse.json();
+      // 2026-11-21 (Codex review #14): a restored result shows the answer review open, as right after finishing.
+      setState({ result, ranking: result.board || [], mode: 'result', resultDetailsOpen: true });
+      return;
+    }
+    const resumeResponse = await fetch(`/api/challenge/rooms/${roomCode}/join`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-challenge-participant-token': state.participantToken,
+      },
+      body: '{}',
+    });
+    if (!resumeResponse.ok) return;
+    const resumeData = await resumeResponse.json();
+    if (!resumeData.participant.boardAutomatic) {
+      setState({ participantName: resumeData.participant.name, mode: 'join' });
+      return;
+    }
+    const draft = participantDraft(roomCode);
+    const answerCount = Math.min(
+      Math.max(Number(resumeData.participant.answerCount) || 0, 0),
+      state.room.cards.length - 1,
+    );
+    setState({
+      participantName: resumeData.participant.name,
+      answers: draft?.answers || [],
+      questionIndex: answerCount,
+      answerPending: false,
+      mode: 'participant-answer',
+    });
+  } catch (error) {
+    setState({ loading: false, mode: 'error', error: error.message });
+  }
+}
+
+async function loadManageRoom() {
+  if (!state.roomCode || !state.manageToken) {
+    return setState({ loading: false, mode: 'error', error: 'manage-forbidden' });
+  }
+  setState({ loading: true, error: '' });
+  try {
+    const response = await fetch(`/api/challenge/rooms/${state.roomCode}/manage`, {
+      headers: { 'x-challenge-manage-token': state.manageToken },
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'manage-forbidden');
+    saveManageRoom(state.roomCode, state.manageToken, data.room.creatorName);
+    setState({
+      loading: false,
+      room: data.room,
+      cards: data.room.cards,
+      participants: data.participants || [],
+      ranking: data.board || [],
+      mode: 'manage',
+    });
+  } catch (error) {
+    setState({ loading: false, mode: 'error', error: error.message });
+  }
+}
+
+async function loadRanking() {
+  if (!state.roomCode) return setState({ loading: false, mode: 'error', error: 'room-not-found' });
+  setState({ loading: true, error: '' });
+  try {
+    const response = await fetch(`/api/challenge/rooms/${state.roomCode}/ranking`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'room-not-found');
+    setState({
+      loading: false,
+      room: data.room,
+      ranking: data.participants || [],
+      mode: 'ranking',
+    });
+  } catch (error) {
+    setState({ loading: false, mode: 'error', error: error.message });
+  }
+}
+
+async function loadLibrary() {
+  setState({ loading: true, error: '' });
+  try {
+    const response = await fetch('/api/challenge/library');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'library-failed');
+    setState({ loading: false, library: data.questions || [], mode: 'library' });
+  } catch (error) {
+    setState({ loading: false, library: [], mode: 'library', error: error.message });
+  }
+}
+
+async function loadResult(token = state.participantToken) {
+  stopResultFeedbackSequence();
+  const response = await fetch(`/api/challenge/rooms/${state.roomCode}/result`, {
+    headers: { 'x-challenge-participant-token': token },
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'result-failed');
+  sendShareFunnel('completed', currentLocale, state.roomCode);
+  trackAnalyticsEvent('game_result', {
+    game_type: 'challenge',
+    play_mode: 'async',
+    player_role: 'participant',
+    question_count: Array.isArray(data.answers) ? data.answers.length : QUESTION_COUNT,
+    score: Number(data.score) || 0,
+  });
+  setState({
+    loading: false,
+    answerPending: false,
+    result: data,
+    resultShareIncludeScore: false,
+    resultDetailsOpen: true,
+    ranking: data.board || [],
+    resultImageUrl: '',
+    resultStoryUrl: '',
+    resultImageBusy: false,
+    resultImageError: '',
+    mode: 'result',
+  });
+}

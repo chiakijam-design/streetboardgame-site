@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {LOCALE_DETAILS,TARGET_LOCALES} from '../../src/i18n/locales.js';
 import {challengeCopy} from '../../src/i18n/challenge-copy.js';
 import {buildChallengeInviteText} from '../../src/platform/share.js';
-import { challengeGameSource } from '../helpers/challenge-game-source.mjs';
+import { challengeGameSources } from '../helpers/challenge-game-source.mjs';
 const source=readFileSync(new URL('../../src/platform/inviteShare.js',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('export function challengeInvitePayload'),source.indexOf('export async function createChallengeInviteCanvas')).replace('export ','');
 const context={URL,LOCALE_DETAILS,challengeCopy,buildChallengeInviteText};vm.createContext(context);vm.runInContext(body,context);
@@ -22,8 +22,11 @@ test('all locale invitation captions keep the actual count and preserve public U
 });
 
 test('real invitation image preparation passes short and legacy counts to caption and canvas',async()=>{
-  const ui=challengeGameSource();
-  const fn=ui.slice(ui.indexOf('async function prepareInvitationImage'),ui.indexOf('async function joinRoom'));
+  // 2026-12-04（W2 の3本目）：prepareInvitationImage は src/challenge-game/actions/share.js の最後の関数になった（次の joinRoom は別のファイル）。
+  // その関数があるファイルの中で、前と同じく次の joinRoom の前まで（なければファイルの終わりまで）を切り出す。
+  const ui=challengeGameSources().map(([,text])=>text).find((text)=>text.includes('async function prepareInvitationImage'));
+  const end=ui.indexOf('async function joinRoom');
+  const fn=ui.slice(ui.indexOf('async function prepareInvitationImage'),end<0?undefined:end);
   for(const count of [1,2,9,10]){
     let canvasCount,caption;
     const c={state:{mode:'manage',room:{code:'ABCD10EF',creatorName:'Local10',cards:Array(count).fill({})}},

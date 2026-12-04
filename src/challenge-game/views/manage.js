@@ -6,10 +6,11 @@ import { resultShareMarkup, RESULT_SHARE_PRIMARY } from '../../platform/resultSh
 import { INVITE_SHARE_LABELS } from '../../platform/inviteShare.js';
 import { buildQuestionConversationInsights } from '../../challenge/insights.js';
 import { isEnglish, currentLocale, translateText } from '../../i18n/runtime.js';
-import { COLORS, state, invitationImage, invitationKey } from '../../../challenge_game.js';
+import { COLORS, state } from '../../../challenge_game.js';
 import { escapeHtml, numberedCopy } from '../copy.js';
 import { shell, errorView } from './common.js';
 import { understandingBoard } from './board.js';
+import { invitationImage, invitationKey } from '../actions/share.js';
 
 export { manageView };
 
