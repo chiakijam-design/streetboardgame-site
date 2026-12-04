@@ -9,7 +9,7 @@
 - 回数制限の記録（`rate_limits`）: 期限切れの区切りを削除する。送り元は Worker の秘密の値を混ぜたハッシュ（HMAC、`src/security/sender-key.js`）で数え、生の IP アドレスは保存しない。
 - 管理画面のセッション（`admin_sessions`）: 期限切れを削除する。
 - お問い合わせ（`contact_messages`）: 受付から12か月を超えた行を削除する。
-- 運用の記録（エラー・CSP 違反の報告）は D1 に保存せず、Cloudflare Workers Logs に出す。
+- 運用の記録（エラー・CSP 違反の報告）は D1 に保存せず、Cloudflare Workers Logs に出す。部屋の番号は「/:room」に伏せた経路名と事故番号（traceId）だけを書き、CSP 違反の報告はページのホストと経路・違反の種類・読み込み先のホストだけを書く（クエリ・ハッシュは書かない・2026-12-04 `src/ops/events.js` の `redactRoute`・`redactReportUri`）。
 
 Cron の直近実行と失敗は Cloudflare Workers の Cron Trigger、Logs、Notifications で確認する。
 

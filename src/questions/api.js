@@ -1,6 +1,6 @@
 import { requireAdminSession } from '../admin/auth.js';
 import { submissionPageOptions } from './operations-pagination.js';
-import { recordOpsEvent } from '../ops/events.js';
+import { recordOpsEvent, redactRoute } from '../ops/events.js';
 import { scanQuestionSafety } from './safety.js';
 import { getQuestionTrendMetrics } from './trends.js';
 import { consumeCostBudget, costBudgetResponse } from '../cost/guard.js';
@@ -101,7 +101,7 @@ export async function handleQuestionApi(request, env, path) {
       await recordOpsEvent(env, {
         category: 'application', severity: 'critical', eventType: 'question-api-error',
         message: error?.message || 'question-api-error',
-        metadata: { path, method: request.method, status, traceId },
+        metadata: { path: redactRoute(path), method: request.method, status, traceId },
       }).catch(() => {});
       return json({ error: 'internal-error', traceId }, status);
     }

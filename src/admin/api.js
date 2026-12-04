@@ -3,7 +3,7 @@
 // removed LIVE API, 2026-11-15).
 import { createAdminSession, getAdminSession, requireAdminSession, revokeAdminSession } from './auth.js';
 import { enforceChallengeRateLimit } from '../challenge/rate-limit.js';
-import { recordOpsEvent } from '../ops/events.js';
+import { recordOpsEvent, redactReportUri } from '../ops/events.js';
 
 const JSON_HEADERS = Object.freeze({
   'content-type': 'application/json; charset=UTF-8',
@@ -31,9 +31,10 @@ export async function handleAdminApi(request, env, path) {
         category: 'security', severity: 'warning', eventType: 'csp-violation',
         message: 'Content Security Policy violation',
         metadata: {
-          documentUri: clean(payload?.['document-uri'] || payload?.documentURL, 300),
+          // 2026-12-04（Astra 見直し05）：クエリや部屋の番号を残さない（ページはホスト＋伏せた経路、読み込み先はホストだけ）
+          documentUri: redactReportUri(clean(payload?.['document-uri'] || payload?.documentURL, 300)),
           violatedDirective: clean(payload?.['violated-directive'] || payload?.effectiveDirective, 120),
-          blockedUri: clean(payload?.['blocked-uri'] || payload?.blockedURL, 300),
+          blockedUri: redactReportUri(clean(payload?.['blocked-uri'] || payload?.blockedURL, 300), { keepPath: false }),
         },
       });
       return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
