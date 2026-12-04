@@ -60,9 +60,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # 2026-12-04：Playwright のブラウザと、ブラウザに要る OS の部品（.deb）を覚えておき、2回目から取り込みを省く。
       # 取り込みの段だけ、失敗・時間切れなら1回やり直す。試験の中身・並び・合否の決まりは変えない。
-      - name: Playwright version
+      - name: Playwright version and runner image
         id: pw
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
       - name: Restore Playwright browsers and OS packages
         id: pw-cache
         uses: actions/cache/restore@v6
@@ -70,7 +72,7 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/.cache/playwright-apt
-          key: playwright-${{ runner.os }}-${{ env.ImageOS }}-${{ steps.pw.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}
       - name: Install Playwright browsers and OS packages
         run: |
           echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-downloaded-packages > /dev/null
@@ -91,7 +93,7 @@ jobs:
           path: |
             ~/.cache/ms-playwright
             ~/.cache/playwright-apt
-          key: playwright-${{ runner.os }}-${{ env.ImageOS }}-${{ steps.pw.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}
       - run: pnpm run build
       - name: Existing game and site regressions
         if: matrix.suite == 'site'
