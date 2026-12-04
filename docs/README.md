@@ -12,6 +12,8 @@
 | [REGIONAL_PV_POLICY.md](./REGIONAL_PV_POLICY.md)・[GLOBAL_PV_MEASUREMENT.md](./GLOBAL_PV_MEASUREMENT.md) | 地域ごとのアクセス計測の方針 |
 | [player-measurement.md](./player-measurement.md)・[play-daily-counts.md](./play-daily-counts.md)・[play-daily-actions.md](./play-daily-actions.md) | 遊んだ人数・日ごとの操作の数え方 |
 | [records/](./records/) | データの直しの変更一覧（例：お題の質の直し） |
+| [RELEASE.md](./RELEASE.md) | 出し方（main に入ると Workers Builds が本番に出す）・本番で開いて確かめる画面の一覧・戻し方・D1 を変える前の書き出し |
+| [refactor/test-map.md](./refactor/test-map.md) | 作り直し（W1〜W3）の前のテストの地図と、今の応答を固めた golden の扱い |
 
 ## 当時の記録（history/）
 

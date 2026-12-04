@@ -16,7 +16,7 @@ This site is designed to deploy as static assets with Cloudflare Workers routing
 - `assets/`
 - `_headers`
 - `_redirects`
-- `_worker.js`
+- `_worker.js`（入口。役目ごとの処理は `src/worker/` などの `src/` の下にあり、Workers Builds が1つに束ねる。`src/` は `.assetsignore` で静的ファイルとしては配らない）
 - `wrangler.jsonc`
 
 Do not ignore `wrangler.jsonc`; it contains the `ASSETS` binding and Worker entry point.
