@@ -9,6 +9,7 @@
    自動チェックの最初の段は「組み立て結果がコミット済みと同じか」を見る。
 3. 手元で確かめる：`node --test tests/unit/*.test.mjs`・`git diff --check`。e2e（`pnpm run test:e2e`）は重いので、自動チェックに任せてよい。
 4. 自動チェック（GitHub Actions の「Build, translations and unit tests」と e2e 6本・CodeQL・Dependency audit・Workers Builds の試し組み立て）が全部合格したら、squash でマージする。合格しないものはマージしない。
+   e2e は Playwright のブラウザと OS の部品（.deb）を `actions/cache` で覚えている（キーは Playwright の版）。取り込みの段だけ、失敗・時間切れなら1回やり直す（`.github/workflows/tests.yml`）。
 5. **`main` に入ると Cloudflare の Workers Builds が本番に出す**（1〜2分）。手で `wrangler deploy` は打たない。
 6. 1つの PR に「動きを変えない移動」と「動きを変える直し」を混ぜない。移動の PR では golden（`tests/golden/`）が変わらないこと。
    golden の扱いは `docs/refactor/test-map.md`。
