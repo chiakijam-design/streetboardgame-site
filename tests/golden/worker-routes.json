@@ -2288,8 +2288,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 12868,
-        "sha256": "f9dadcb0a3d8efb3e35e7398306a4c160ad61d5b4bb5c00a3b8806a08e0fca19",
+        "length": 13604,
+        "sha256": "c0b68f9d7cd3cedde162be215bb5cd51ef64140d89d4d4753e7a35e77f683301",
         "lang": "ja",
         "title": "自分クイズの問題例50｜ジャンル別のお題と、盛り上がる作り方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/self-quiz-questions",
@@ -2316,8 +2316,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 8317,
-        "sha256": "316f403a79019f68ec447db67155d0be65d380959d36f9ab7430c159adc43860",
+        "length": 8413,
+        "sha256": "9f3b72e751981d64ad47edd3e6f499f692abd1e222c72a9a47ddbc6aa0b39af1",
         "lang": "ja",
         "title": "初対面で盛り上がる質問の選び方｜クラス替え・新しい職場・サークルで使える自分クイズ｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/first-meeting-questions",
@@ -2344,8 +2344,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 8051,
-        "sha256": "955853adc0f592713fb01af9cb28cf6dc07bd7bcd99e6b6deffe732360c8569e",
+        "length": 8179,
+        "sha256": "725b9181f757df67344d75a3ce6e6505610432d15476fa5d56d9b551310c5cdd",
         "lang": "ja",
         "title": "カップル・夫婦で遊ぶ理解度クイズ｜相手をもっと知る質問の選び方と、けんかにならないコツ｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/couple-quiz-questions",
@@ -2372,8 +2372,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 7939,
-        "sha256": "1fe9320757e678cfd1cdd3c68d8351ec324a7dd60305e1a61d0856ed18709f8c",
+        "length": 8035,
+        "sha256": "f3787938700d5b983f932ae3609ba01734904dd05a1e902fc34831c5846a2e81",
         "lang": "ja",
         "title": "職場・チームのアイスブレイクに使う自分クイズ｜新メンバー紹介や朝会で使える質問と進め方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/team-icebreaker-quiz",
@@ -5384,7 +5384,7 @@
       },
       "body": {
         "length": 11748,
-        "sha256": "fc417b36912ff23264f530f67ce6148b9576ff39bb39f30acd948d638a4d172d"
+        "sha256": "2d2367eb45306678f7d63910b7ff87bba09e9a8363cbe63a9fce9f250157449a"
       }
     },
     "GET /ads.txt": {

@@ -51,11 +51,7 @@ export async function ensureQuestionSchema(db) {
         ip_hash TEXT NOT NULL, question_id TEXT NOT NULL, mode TEXT NOT NULL,
         event TEXT NOT NULL, created_at INTEGER NOT NULL
       )`),
-    ]).catch((error) => {
-      schemaReadyByDatabase.delete(db);
-      throw error;
-    });
-    schemaReadyPromise = schemaReadyPromise.then(async () => {
+    ]).then(async () => {
       const columns = await db.prepare('PRAGMA table_info(question_catalog)').all();
       const names = new Set((columns?.results || []).map((column) => column.name));
       const additions = [];
@@ -63,6 +59,10 @@ export async function ensureQuestionSchema(db) {
       if (!names.has('quarantine_reason')) additions.push("ALTER TABLE question_catalog ADD COLUMN quarantine_reason TEXT NOT NULL DEFAULT ''");
       if (!names.has('previous_status')) additions.push("ALTER TABLE question_catalog ADD COLUMN previous_status TEXT NOT NULL DEFAULT ''");
       for (const sql of additions) await db.prepare(sql).run();
+    }).catch((error) => {
+      // 2026-12-04（Astra 見直し04）：どの段で失敗しても覚えずに、次の呼び出しでやり直す（成功だけを使い回す）。
+      if (schemaReadyByDatabase.get(db) === schemaReadyPromise) schemaReadyByDatabase.delete(db);
+      throw error;
     });
     schemaReadyByDatabase.set(db, schemaReadyPromise);
   }

@@ -46,6 +46,16 @@ export async function assetResponse(request, env, url, path) {
     return new Response(request.method === 'HEAD' ? null : stripHiddenQuestions(injectHomeCopy(await response.text(), 'ja'), await hiddenQuestionIds(env)), { status: 200, headers });
   }
 
+  // 2026-12-04（Astra 見直し09）：日本語の読みもの（/guide/）も、審査で非公開にしたお題の行（data-qid）を外す。
+  // 記事ならではの助言の行には印がないので、そのまま読める。
+  if (/^\/guide(?:\/|$)/.test(path) && request.method !== 'HEAD' && response.ok && /text\/html/i.test(response.headers.get('content-type') || '')) {
+    const html = await response.text();
+    const headers = new Headers(response.headers);
+    headers.delete('etag');
+    headers.delete('content-length');
+    return new Response(html.includes('data-qid=') ? stripHiddenQuestions(html, await hiddenQuestionIds(env)) : html, { status: response.status, headers });
+  }
+
   // 存在しないURLは、検索エンジンにも正しく伝わる404ページを返す
   if (response.status === 404) {
     return renderNotFound(request, env);

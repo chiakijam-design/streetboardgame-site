@@ -7,8 +7,9 @@ import { applySeoMeta } from './page-meta.js';
 export async function infoPageResponse(request, env, url, rawPath, path) {
   const pageMap = INFO_PAGES;
 
+  // 2026-12-04（Astra 見直し08）：転送先にクエリ（?to=contact・?analytics=exclude など）を引き継ぐ
   if (rawPath !== '/' && rawPath.endsWith('/') && pageMap[path]) {
-    return Response.redirect(url.origin + path, 301);
+    return Response.redirect(url.origin + path + url.search, 301);
   }
 
   if (pageMap[path]) {
