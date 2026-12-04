@@ -48,8 +48,7 @@ test('05：CSP 違反の報告から、クエリ・部屋の番号・読み込�
   let response;
   const logs = await captureLogs(async () => { response = await handleAdminApi(request, {}, '/api/security/csp-report'); });
   assert.equal(response.status, 204);
-  const event = JSON.parse(logs.split('
-').find((line) => line.includes('csp-violation'))).opsEvent;
+  const event = JSON.parse(logs.split('\n').find((line) => line.includes('csp-violation'))).opsEvent;
   assert.deepEqual(event.metadata, {
     documentUri: 'https://www.streetboardgame.com/challenge',
     violatedDirective: 'script-src-elem',
