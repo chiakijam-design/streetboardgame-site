@@ -20,5 +20,5 @@ Retired game URLs and `/api/remote/*` return `404`.
 
 - Repository: `chiakijam-design/streetboardgame-site`
 - Worker: `streetboardgame` (Workers Builds deploys `main`)
-- Worker のコード：入口は `_worker.js`、役目ごとの処理は `src/worker/`（`security-headers.js`・`scheduled.js`・`page-meta.js`・`info-pages.js`。W1 で順に移している）
+- Worker のコード：入口は `_worker.js`、役目ごとの処理は `src/worker/`（`security-headers.js`・`scheduled.js`・`page-meta.js`・`info-pages.js`・`not-found.js`・`static-assets.js`。W1 で順に移している）
 - Production: `https://www.streetboardgame.com`
