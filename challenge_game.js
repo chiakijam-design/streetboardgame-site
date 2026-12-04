@@ -1,3 +1,7 @@
+// クイズの画面（/challenge）の入口。ここには一番外側の定数・変数・状態（state）・起動・描画の入口（render・setState）を置き、
+// 画面・操作・保存・文言の読み出し・計測などの関数は src/challenge-game/ に分けている（作り直し W2・2026-12-04。分け方は docs/refactor/wata-split.md）。
+// 一番外側の「関数でない文」は、起動の順番を変えないよう、ここで前と同じ並びのまま動かす。
+// 「import './…';」だけの行は、ここで使う名前がなくなった部品を、前と同じ順番で読み込むために残している（束の中の並びを変えない）。
 import './src/i18n/qr-cta-copy.js';
 import { loadPersonalQuestions, changePersonalQuestions, autoSavePersonalQuestion, personalQuestionCard, personalQuestionBatch, restorePersonalQuestion, submissionEligibleCards, publicQuizCards } from './src/questions/personal-library.js';
 import { personalQuestionCopy } from './src/i18n/personal-question-copy.js';
@@ -2211,6 +2215,8 @@ function boardLaterListView() {
   return `<details class="challenge-panel challenge-manage-history" data-testid="board-later-list"><summary>${escapeHtml(translateText('あとで見るボード'))}</summary><ul>${items.map((item) => `<li><a href="${languagePrefix}/challenge/ranking?room=${encodeURIComponent(item.code)}"><span data-user-copy>${escapeHtml(item.creatorName || '')}</span> <small>${escapeHtml(new Date(Number(item.savedAt)).toLocaleDateString(document.documentElement.lang || 'ja', { month: 'numeric', day: 'numeric' }))}</small></a></li>`).join('')}</ul></details>`;
 }
 
+// MANAGE_KEEP_MS は前と同じこの場所に置く。起動の途中（上の savedManageToken）で manageHistory が呼ばれるとき、
+// 束の中ではまだ値が入っていない（undefined）ので、起動時は30日の期限で消さずに読む。移すとこの動きが変わるので動かさない。
 const MANAGE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
 async function bootChallenge() {

@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -40,7 +41,9 @@ for (const [file, page] of Object.entries(inventory.pages)) {
   page.bodyText.forEach((text) => add(text, `${file}:body`, true));
 }
 const files = [
-  'challenge_game.js', 'prototype_app.jsx',
+  'challenge_game.js',
+  ...readdirSync(new URL('src/challenge-game/', root), { recursive: true }).filter((name) => name.endsWith('.js')).sort().map((name) => `src/challenge-game/${name.replaceAll('\\', '/')}`), // 2026-12-04（W2）：クイズの画面を分けたファイル
+  'prototype_app.jsx',
   'src/challenge/result.js', 'src/challenge/packs.js', 'src/challenge/insights.js',
 
   'src/questions/safety.js', 'src/platform/share.js', 'src/home/start.js',
