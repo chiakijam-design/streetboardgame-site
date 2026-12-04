@@ -255,13 +255,23 @@ async function createChallengeResultCanvas(result) {
   return canvas;
 }
 
+// 2026-12-05（F1 Codex 04）：理解度ボードを更新すると、結果は同じでも人数だけ新しい別の物に取り替わる。
+// 画像を作っている間にそうなっても、同じ回答の結果なら作った画像を使う（前は「作成中」のまま止まっていた）。
+function resultImageKey(result) {
+  if (!result) return '';
+  const { completedParticipants, ...rest } = result;
+  return JSON.stringify(rest);
+}
+
 async function prepareResultImage() {
   if (!state.result || state.resultImageBusy || state.resultImageUrl) return;
   const result = state.result;
+  const key = resultImageKey(result);
   state.resultImageBusy = true;
   try {
     const canvas = await createChallengeResultCanvas(result);
-    if (state.result !== result || state.mode !== 'result') return;
+    // 別の回答の結果に変わったときは使わない（新しい結果を読むときに作成中の印は外れている）
+    if (resultImageKey(state.result) !== key || state.mode !== 'result') return;
     const imageUrl = canvas.toDataURL('image/png');
     let storyUrl = '';
     try { storyUrl = createStoryCanvas(canvas, { locale: currentLocale, direction: document.documentElement.dir || 'ltr', background: isPerfectResult(state.result) ? 'gold' : '#ec4683', crop: { x: 68, y: 50, width: 944, height: 1250, radius: 42 } }).toDataURL('image/png'); } catch { /* optional */ }
@@ -273,7 +283,7 @@ async function prepareResultImage() {
       resultImageError: '',
     });
   } catch (error) {
-    if (state.result !== result || state.mode !== 'result') return;
+    if (resultImageKey(state.result) !== key || state.mode !== 'result') return;
     setState({
       resultImageBusy: false,
       resultImageError: '結果画像を作成できませんでした。ページを再読み込みしてください。',

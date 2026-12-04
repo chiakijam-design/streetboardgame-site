@@ -8,6 +8,7 @@ import { saveCurrentProgress, saveCreatorDraft, saveParticipantDraft, participan
 import { showNameRequired } from '../views/common.js';
 import { captureCreatorConsent, createChallengeRoom } from './creator.js';
 import { loadResult } from './load.js';
+import { answeredQuestionCount } from '../../challenge/length.js';
 
 export { dailyResultAttempt, previousQuestion, answerQuestion, joinRoom, retryChallenge };
 
@@ -37,7 +38,14 @@ async function answerQuestion(choice) {
       trackGamePlay('challenge', 'creator');
       return setState({ answers, questionIndex, error: '' });
     }
-    if (answers.length !== state.cards.length || answers.some((answer) => !Number.isInteger(answer))) return;
+    // 2026-12-05（F1 Gemini 2）：途中に答えていない問題が残っているときは、最後の答えを保存してから、
+    // 最初の未回答の問題へ移る（前は何も起きずに止まっていた）。完成のボタンの下にその番号の案内が出る。
+    const gap = answeredQuestionCount(state.cards, answers);
+    if (gap < state.cards.length) {
+      const next = { answers, questionIndex: gap, editingQuestion: false, error: '' };
+      saveCreatorDraft({ ...state, ...next });
+      return setState(next);
+    }
     trackGamePlay('challenge', 'creator');
     return createChallengeRoom(answers);
   }

@@ -37,7 +37,8 @@ import './src/ads/placement-policy.js';
 import './src/i18n/display-copy.js';
 import './src/challenge/insights.js';
 import './src/challenge/result.js';
-import { isEnglish, localizeDom, currentLocale, translateText, protectUserCopy, localizedAlert, localizedConfirm } from './src/i18n/runtime.js';
+import { isEnglish, localizeDom, currentLocale, translateText, protectUserCopy, localizedAlert } from './src/i18n/runtime.js';
+import { questionReportCopy } from './src/i18n/question-report-copy.js';
 import { stripLocalePrefix } from './src/i18n/locales.js';
 import { collectProtectedUserCopy } from './src/i18n/canvas-copy.js';
 import './src/analytics/events.js';
@@ -64,7 +65,7 @@ import './src/challenge-game/actions/participant.js';
 import { invitationImage, invitationKey, prepareInvitationImage } from './src/challenge-game/actions/share.js';
 import { loadRoom, loadManageRoom, loadRanking } from './src/challenge-game/actions/load.js';
 
-export { COLORS, COLOR_NAMES, QUESTION_COUNT, AUTOMATIC_BOARD_POLICY, CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_STATE_KEY, RESULT_GIRL_IMAGE_SRC, RESULT_QR_IMAGE_SRC, quizFeedbackSoundPlayer, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState, render, reportQuestion, MANAGE_KEEP_MS };
+export { COLORS, COLOR_NAMES, QUESTION_COUNT, AUTOMATIC_BOARD_POLICY, CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_STATE_KEY, RESULT_GIRL_IMAGE_SRC, RESULT_QR_IMAGE_SRC, quizFeedbackSoundPlayer, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState, render, reportQuestion };
 
 const COLORS = ['#77bb62', '#3f78bd', '#f5c83b', '#d3313b', '#ef8730'];
 const COLOR_NAMES = ['緑', '青', '黄', '赤', '橙'];
@@ -107,7 +108,8 @@ let state = {
   finishCount: 0,
   roomCode,
   room: null,
-  cards: quickStart && !quickStartHasDraft ? pickChallengeCards(allCards, QUESTION_COUNT).map(toCreatorDraftCard) : [],
+  // 2026-12-05（F1 Codex 01）：審査の状態を読むまでは、同梱のお題を状態に入れない（読めたあと bootChallenge で選ぶ）
+  cards: [],
   answers: [],
   questionIndex: 0,
   creatorName: quickStart?.name || '',
@@ -255,12 +257,14 @@ async function reportQuestion(button) {
   const box = button?.closest('[data-report-box]');
   const reason = box?.querySelector('[data-report-reason]')?.value || '';
   if (!questionId || !reason) return;
-  if (!localizedConfirm('このお題を通報し、確認が終わるまで公開ライブラリから非公開にしますか？')) return;
+  // 2026-12-05（F1 Codex 05）：すぐ非公開になるかはサーバーが通報の内容と人数で決める。返ってきた結果どおりに知らせる。
+  if (!window.confirm(questionReportCopy(currentLocale, 'confirm'))) return;
   button.disabled = true;
   try {
-    await reportManagedQuestion(questionId, reason);
+    const reported = await reportManagedQuestion(questionId, reason);
     allCards = allCards.filter((card) => String(card.managedQuestionId || card.id) !== questionId);
-    localizedAlert('通報を受け付けました。このお題は公開ライブラリから非公開になりました。');
+    if (reported?.quarantined === true) localizedAlert('通報を受け付けました。このお題は公開ライブラリから非公開になりました。');
+    else window.alert(questionReportCopy(currentLocale, 'received'));
     skipCreatorQuestion({ trackSkip: false });
   } catch (error) {
     button.disabled = false;
@@ -270,9 +274,6 @@ async function reportQuestion(button) {
 
 let celebratedResult = null;
 
-// MANAGE_KEEP_MS は前と同じこの場所に置く。起動の途中（上の savedManageToken）で manageHistory が呼ばれるとき、
-// 束の中ではまだ値が入っていない（undefined）ので、起動時は30日の期限で消さずに読む。移すとこの動きが変わるので動かさない。
-const MANAGE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
 async function bootChallenge() {
   // The ordinary start screen does not need catalog data to paint. Keep its
@@ -297,7 +298,9 @@ async function bootChallenge() {
     return;
   }
   if (!(await catalogLoad)) {
-    setState({ error: 'question-catalog-unavailable' });
+    // 2026-12-05（F1 Codex 01）：トップから名前を入れて来た人も、審査の状態が読めないときは問題を出さず、
+    // 名前を入れたままの開始画面と再読み込みだけにする（停止したお題を同梱のデータから出さない）。
+    setState({ error: 'question-catalog-unavailable', cards: [], answers: [], mode: state.mode === 'creator-edit' ? 'create' : state.mode });
     app.querySelectorAll('button[data-action]').forEach((button) => { button.disabled = true; });
     // 2026-11-22（Gemini 見直し32）：押せるボタンが1つもない状態にしない
     const alertBox = app.querySelector('.challenge-error');

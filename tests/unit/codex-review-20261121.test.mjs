@@ -26,7 +26,7 @@ test('#11 invitation, board and management screens start before the question cat
   const src = challengeGameSource();
   const boot = src.slice(src.indexOf('async function bootChallenge'), src.indexOf('function startChallengeMode'));
   assert.ok(boot.indexOf("['join', 'ranking', 'manage'].includes(state.mode)") < boot.indexOf('await catalogLoad'));
-  assert.match(boot, /setState\(\{ error: 'question-catalog-unavailable' \}\)/);
+  assert.match(boot, /setState\(\{ error: 'question-catalog-unavailable'/);
 });
 
 test('#15 a hidden question disappears from the pack page HTML as well as the interactive list', async () => {
