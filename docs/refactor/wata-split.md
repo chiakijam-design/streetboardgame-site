@@ -82,7 +82,26 @@ W2・W4 で束の中身の並びが変わると、働きが同じでも印が変
 2026-12-04 本人OK で、キーの中の印も本文と同じく伏せるようにした（golden の差分は、束・CSS・言語の部品の3つのキーの書き方だけ）。
 住所ごとの応答（状態・見出し・中身の指紋・題など）は今までどおり全部比べる。束の中身が同じかは、上の3の「束を比べる確かめ」で見る。
 
-## W4：文言の整理（予定）
+## W4：文言の整理
 
-`src/i18n/legacy-copy.js` などの文言の置き場を整理する。34言語の訳を壊さない（`pnpm run check:translations`・組み立てた `locale-assets/` が変わらないことで確かめる）。
-W2 と同じく、ブラウザに出す束の中身が同じかを、束を比べる確かめで見る。
+`src/i18n/legacy-copy.js`（英語のページで、翻訳データより先に引く昔の言いかえ・約43KB）は、表・決まり・引き方が1つのファイルに混ざっていた。中身を変えずに3つに分けた。
+
+| ファイル | 中身 |
+|---|---|
+| `src/i18n/legacy-ui-text.js` | 言いかえの表 `UI_TEXT`（日本語の文 → 英語の文・436組）。文は1文字も変えない |
+| `src/i18n/legacy-patterns.js` | 数や名前が入る文の決まり `translatePattern`（正規表現） |
+| `src/i18n/legacy-copy.js` | 引き方 `translateLegacyEnglish` だけ（呼ぶ側の `src/i18n/runtime.js` は変えない） |
+
+確かめたこと：
+
+- 束の比べ：この3つのファイルを「まとまり」にして、文言を使う束の入口ぜんぶ（`challenge_game.js`・`src/i18n/shell.js`・`home_entry.js`・`prototype_app.jsx`・`question_ops.js` ほか）で比べ、関数・文・ほかの部品が同じ：
+
+  ```sh
+  node scripts/compare-bundle/compare.mjs --entry home_entry.js --group src/i18n/legacy-copy.js,src/i18n/legacy-ui-text.js,src/i18n/legacy-patterns.js
+  ```
+
+- 表の中身：前と後の表を読み、436組が同じ（並べたものの指紋も同じ）。
+- 34言語の訳：`pnpm run check:translations` が通り、組み立てた `locale-assets/` は変わらない（生成物の差分は束の名前だけ）。
+- 訳の元の棚卸しの道具（`tools/export-localization-source.mjs`）は、表を `src/i18n/legacy-ui-text.js` から読むようにした。
+
+表の中には、終わった LIVE 版の文なども残っている。消すと英語の表示が変わるおそれがあるので、作り直しでは消さない（消すなら動きを変える直しとして別に）。

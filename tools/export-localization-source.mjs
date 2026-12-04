@@ -6,7 +6,7 @@ import { TARGET_LOCALES } from '../src/i18n/locales.js';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
-const runtime = await read('src/i18n/legacy-copy.js');
+const runtime = await read('src/i18n/legacy-ui-text.js'); // 2026-12-04（W4）：英語の昔の言いかえの表は legacy-copy.js から legacy-ui-text.js に移した
 const context = vm.createContext({ window: { location: { pathname: '/' } } });
 vm.runInContext(runtime.replace(/^export /gm, '') + '\nthis.uiMessages = Object.fromEntries(UI_TEXT);', context);
 
