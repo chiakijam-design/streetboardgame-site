@@ -219,7 +219,8 @@ test('主要HTMLはGTMローダーを読み込み、運用・法務画面は読�
 });
 
 test('GA4が必要とする画像・計測送信先をCSPで許可する', async () => {
-  const worker = await readFile(new URL('../../_worker.js', import.meta.url), 'utf8');
+  // 2026-12-04（W1）：CSP を作る処理は _worker.js から src/worker/security-headers.js に移した（中身は同じ）。
+  const worker = await readFile(new URL('../../src/worker/security-headers.js', import.meta.url), 'utf8');
   assert.match(worker, /img-src[^\n]+https:\/\/www\.google-analytics\.com[^\n]+https:\/\/region1\.google-analytics\.com[^\n]+https:\/\/www\.googletagmanager\.com/);
   assert.match(worker, /connect-src[^\n]+https:\/\/www\.google-analytics\.com[^\n]+https:\/\/region1\.google-analytics\.com[^\n]+https:\/\/www\.googletagmanager\.com/);
 });
