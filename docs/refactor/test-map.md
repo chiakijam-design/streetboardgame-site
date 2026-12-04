@@ -61,6 +61,14 @@ UPDATE_GOLDEN=1 node --test tests/unit/questions-api-golden.test.mjs
 | 404 のページ | 539〜557行 | public-html・search-copy・precompiled-locales | なし | `/no-such-page`・`HEAD /no-such-page` |
 | 安全の見出し・計測の選び方・AdSense・言語の外枠 | 559〜661行 | analytics-guard・adsense・clarity-config・global-pv・jp-basic-ga4・pv-regions・precompiled-* | analytics・global-pv | 全部の道の見出し（CSP は golden の末尾の表） |
 
+### W1 の進み
+
+移すたびに、golden 3本が1つも変わらないこと（`UPDATE_GOLDEN` は使わない）を確かめる。
+
+| PR | 移したもの | 移した先 | 読み先を向け直したテスト |
+|---|---|---|---|
+| 1本目 | 安全の見出し（CSP・nonce・国ごとの計測の選び方・AdSense・言語の外枠・問題の字の先読み）と定期処理 | `src/worker/security-headers.js`・`src/worker/scheduled.js` | analytics-guard・clarity-config |
+
 ## `src/challenge/api.js`（W3：DB の読み書きを1か所に）
 
 | 単位 | 今の場所 | 守っている単体テスト | e2e | golden |
