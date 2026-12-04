@@ -1,0 +1,4177 @@
+{
+  "note": "tests/unit/challenge-api-golden.test.mjs が作る。手で直さない",
+  "d1": {
+    "steps": [
+      {
+        "step": "前もっての問い合わせ",
+        "request": "OPTIONS /api/challenge/rooms",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {}
+      },
+      {
+        "step": "作る：問題なし",
+        "request": "POST /api/challenge/rooms",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "ten-questions-required"
+        }
+      },
+      {
+        "step": "作る：問題文が空",
+        "request": "POST /api/challenge/rooms",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-card"
+        }
+      },
+      {
+        "step": "作る：答えの数が違う",
+        "request": "POST /api/challenge/rooms",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "ten-questions-required"
+        }
+      },
+      {
+        "step": "作る：壊れた JSON",
+        "request": "POST /api/challenge/rooms",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "ten-questions-required"
+        }
+      },
+      {
+        "step": "作る：非公開のお題が入っている",
+        "request": "POST /api/challenge/rooms",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "question-hidden"
+        }
+      },
+      {
+        "step": "作る：3問（共通のお題1問＋自作2問）",
+        "request": "POST /api/challenge/rooms",
+        "status": 201,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "code": "<room#1>",
+          "manageToken": "<token#1>",
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 0,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988407000
+          }
+        }
+      },
+      {
+        "step": "部屋を読む",
+        "request": "GET /api/challenge/rooms/<room#1>",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 0,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988407000
+          }
+        }
+      },
+      {
+        "step": "ない部屋を読む",
+        "request": "GET /api/challenge/rooms/ZZZZZZZZ",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-not-found"
+        }
+      },
+      {
+        "step": "管理：鍵なし",
+        "request": "GET /api/challenge/rooms/<room#1>/manage",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "manage-forbidden"
+        }
+      },
+      {
+        "step": "管理：違う鍵",
+        "request": "GET /api/challenge/rooms/<room#1>/manage",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "manage-forbidden"
+        }
+      },
+      {
+        "step": "管理：まだ誰もいない",
+        "request": "GET /api/challenge/rooms/<room#1>/manage",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 0,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988407000
+          },
+          "participants": [],
+          "board": []
+        }
+      },
+      {
+        "step": "ボード：まだ誰もいない",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "expiresAt": 1798988407000
+          },
+          "participants": []
+        }
+      },
+      {
+        "step": "参加：名前なし",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "name-required"
+        }
+      },
+      {
+        "step": "参加：Aさん（自動でボードに載る）",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 201,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#2>",
+          "participant": {
+            "name": "Aさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": true,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：Bさん",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 201,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#3>",
+          "participant": {
+            "name": "Bさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：Cさん",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 201,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#4>",
+          "participant": {
+            "name": "Cさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：Aさんが同じ鍵で戻る",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#2>",
+          "participant": {
+            "name": "Aさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": true,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：Bさんが戻って自動ボードを選ぶ",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#3>",
+          "participant": {
+            "name": "Bさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": true,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：知らない鍵は新しい人として名前が要る",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "name-required"
+        }
+      },
+      {
+        "step": "答える：鍵なし",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "答える：問題の番号が範囲外",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-question-index"
+        }
+      },
+      {
+        "step": "答える：選択肢が範囲外",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-answer"
+        }
+      },
+      {
+        "step": "答える：順番を飛ばす",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answer-out-of-order"
+        }
+      },
+      {
+        "step": "答える：Aさん1問目（正解）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 0,
+          "match": true,
+          "completed": false,
+          "score": 1,
+          "nextQuestionIndex": 1
+        }
+      },
+      {
+        "step": "答える：Aさん1問目をもう一度（同じ答え）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 0,
+          "match": true,
+          "completed": false,
+          "score": 1,
+          "nextQuestionIndex": 1
+        }
+      },
+      {
+        "step": "答える：Aさん1問目を変えようとする",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answer-already-submitted"
+        }
+      },
+      {
+        "step": "結果：Aさんはまだ途中",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-not-submitted"
+        }
+      },
+      {
+        "step": "答える：Aさん2問目（はずれ）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 1,
+          "match": false,
+          "completed": false,
+          "score": 1,
+          "nextQuestionIndex": 2
+        }
+      },
+      {
+        "step": "答える：Aさん3問目（正解・終わり）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 2,
+          "match": true,
+          "completed": true,
+          "score": 2,
+          "nextQuestionIndex": null
+        }
+      },
+      {
+        "step": "答える：終わったあとに次の問題",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answer-already-submitted"
+        }
+      },
+      {
+        "step": "まとめて送る：数が違う",
+        "request": "POST /api/challenge/rooms/<room#1>/submit",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "ten-answers-required"
+        }
+      },
+      {
+        "step": "まとめて送る：Bさん（全問正解）",
+        "request": "POST /api/challenge/rooms/<room#1>/submit",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "score": 3
+        }
+      },
+      {
+        "step": "まとめて送る：Bさんもう一度",
+        "request": "POST /api/challenge/rooms/<room#1>/submit",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-already-submitted"
+        }
+      },
+      {
+        "step": "答える：Cさん1問目",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 0,
+          "match": false,
+          "completed": false,
+          "score": 0,
+          "nextQuestionIndex": 1
+        }
+      },
+      {
+        "step": "まとめて送る：Cさんは1問ずつ始めている",
+        "request": "POST /api/challenge/rooms/<room#1>/submit",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-already-started"
+        }
+      },
+      {
+        "step": "結果：Bさん（まだ2人しか終わっていない）",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "code": "<room#1>",
+          "creatorName": "出す人のながーい名前です",
+          "answerStats": {
+            "minimum": 3,
+            "completed": 2,
+            "questions": null
+          },
+          "participant": {
+            "name": "Bさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 3,
+            "rankingParticipating": true,
+            "boardAutomatic": true,
+            "boardBestScore": 3
+          },
+          "score": 3,
+          "board": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ],
+          "completedParticipants": 2,
+          "maxParticipants": 50,
+          "answers": [
+            {
+              "card": {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              "selected": 1,
+              "correct": 1,
+              "match": true
+            },
+            {
+              "card": {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 2,
+              "correct": 2,
+              "match": true
+            },
+            {
+              "card": {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 3,
+              "correct": 3,
+              "match": true
+            }
+          ]
+        }
+      },
+      {
+        "step": "答える：Cさん2問目",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 1,
+          "match": true,
+          "completed": false,
+          "score": 1,
+          "nextQuestionIndex": 2
+        }
+      },
+      {
+        "step": "答える：Cさん3問目（終わり）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 2,
+          "match": true,
+          "completed": true,
+          "score": 2,
+          "nextQuestionIndex": null
+        }
+      },
+      {
+        "step": "結果：鍵なし",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "結果：知らない鍵",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "結果：Aさん（3人終わり・選ばれた数が見える）",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "code": "<room#1>",
+          "creatorName": "出す人のながーい名前です",
+          "answerStats": {
+            "minimum": 3,
+            "completed": 3,
+            "counted": 3,
+            "questions": [
+              {
+                "counts": [
+                  1,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                "total": 3
+              },
+              {
+                "counts": [
+                  1,
+                  0,
+                  2,
+                  0,
+                  0
+                ],
+                "total": 3
+              },
+              {
+                "counts": null,
+                "total": 0,
+                "hidden": true
+              }
+            ]
+          },
+          "participant": {
+            "name": "Aさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": true,
+            "boardAutomatic": true,
+            "boardBestScore": 2
+          },
+          "score": 2,
+          "board": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ],
+          "completedParticipants": 3,
+          "maxParticipants": 50,
+          "answers": [
+            {
+              "card": {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              "selected": 1,
+              "correct": 1,
+              "match": true
+            },
+            {
+              "card": {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 0,
+              "correct": 2,
+              "match": false
+            },
+            {
+              "card": {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 3,
+              "correct": 3,
+              "match": true
+            }
+          ]
+        }
+      },
+      {
+        "step": "結果：Cさん",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "code": "<room#1>",
+          "creatorName": "出す人のながーい名前です",
+          "answerStats": {
+            "minimum": 3,
+            "completed": 3,
+            "counted": 3,
+            "questions": [
+              {
+                "counts": [
+                  1,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                "total": 3
+              },
+              {
+                "counts": [
+                  1,
+                  0,
+                  2,
+                  0,
+                  0
+                ],
+                "total": 3
+              },
+              {
+                "counts": null,
+                "total": 0,
+                "hidden": true
+              }
+            ]
+          },
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          },
+          "score": 2,
+          "board": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ],
+          "completedParticipants": 3,
+          "maxParticipants": 50,
+          "answers": [
+            {
+              "card": {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              "selected": 0,
+              "correct": 1,
+              "match": false
+            },
+            {
+              "card": {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 2,
+              "correct": 2,
+              "match": true
+            },
+            {
+              "card": {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 3,
+              "correct": 3,
+              "match": true
+            }
+          ]
+        }
+      },
+      {
+        "step": "部屋を読む：3人終わり",
+        "request": "GET /api/challenge/rooms/<room#1>",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 3,
+            "completedParticipants": 3,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988407000
+          }
+        }
+      },
+      {
+        "step": "ボード：自動のAさん・Bさんだけ",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 3,
+            "maxParticipants": 50,
+            "expiresAt": 1798988407000
+          },
+          "participants": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "ボードに載せる：鍵なし",
+        "request": "POST /api/challenge/rooms/<room#1>/ranking",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "ボードに載せる：Cさん",
+        "request": "POST /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": true,
+            "boardAutomatic": false,
+            "boardBestScore": 2
+          }
+        }
+      },
+      {
+        "step": "ボードに載せる：Cさんもう一度",
+        "request": "POST /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": true,
+            "boardAutomatic": false,
+            "boardBestScore": 2
+          }
+        }
+      },
+      {
+        "step": "ボードから外す：自動のAさんは外せない",
+        "request": "DELETE /api/challenge/rooms/<room#1>/ranking",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "board-automatic"
+        }
+      },
+      {
+        "step": "ボードから外す：Cさん",
+        "request": "DELETE /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "ボードから外す：Cさんもう一度",
+        "request": "DELETE /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "ボード：Cさんが外れた",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 3,
+            "maxParticipants": 50,
+            "expiresAt": 1798988407000
+          },
+          "participants": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "やり直す：鍵なし",
+        "request": "POST /api/challenge/rooms/<room#1>/retry",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "やり直す：Aさん",
+        "request": "POST /api/challenge/rooms/<room#1>/retry",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Aさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": true,
+            "boardAutomatic": true,
+            "boardBestScore": 2
+          }
+        }
+      },
+      {
+        "step": "やり直す：Aさんもう一度（まだ答えていない）",
+        "request": "POST /api/challenge/rooms/<room#1>/retry",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-not-submitted"
+        }
+      },
+      {
+        "step": "やり直す：Cさんが自動ボードを選ぶ",
+        "request": "POST /api/challenge/rooms/<room#1>/retry",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": true,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "ボード：やり直し中も前の点が残る",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 2,
+            "maxParticipants": 50,
+            "expiresAt": 1798988407000
+          },
+          "participants": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "答える：Aさんやり直し1問目（はずれ）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 0,
+          "match": false,
+          "completed": false,
+          "score": 0,
+          "nextQuestionIndex": 1
+        }
+      },
+      {
+        "step": "答える：Aさんやり直し2問目",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 1,
+          "match": false,
+          "completed": false,
+          "score": 0,
+          "nextQuestionIndex": 2
+        }
+      },
+      {
+        "step": "答える：Aさんやり直し3問目（前より低い点）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 2,
+          "match": false,
+          "completed": true,
+          "score": 0,
+          "nextQuestionIndex": null
+        }
+      },
+      {
+        "step": "ボード：Aさんはいちばん良い点のまま",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 2,
+            "maxParticipants": 50,
+            "expiresAt": 1798988407000
+          },
+          "participants": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "操作の数：外のサイトから",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "origin-forbidden"
+        }
+      },
+      {
+        "step": "操作の数：鍵なし",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "操作の数：やり直し中のCさん",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-not-submitted"
+        }
+      },
+      {
+        "step": "操作の数：知らない操作",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "操作の数：大きすぎる",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "操作の数：Bさん",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "stored": true
+        }
+      },
+      {
+        "step": "操作の数：1分に13回目",
+        "status": 429,
+        "body": {
+          "error": "rate-limit-exceeded"
+        }
+      },
+      {
+        "step": "共有ボタン：壊れた中身",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "共有ボタン：知らない場所",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "共有ボタン：結果（Bさん）",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "stored": true
+        }
+      },
+      {
+        "step": "共有ボタン：結果（やり直し中のCさん）",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-not-submitted"
+        }
+      },
+      {
+        "step": "共有ボタン：招待（管理の鍵なし）",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "manage-forbidden"
+        }
+      },
+      {
+        "step": "共有ボタン：招待（管理の鍵）",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "stored": true
+        }
+      },
+      {
+        "step": "共有ボタン：ない部屋",
+        "request": "POST /api/challenge/rooms/ZZZZZZZZ/share-actions",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-not-found"
+        }
+      },
+      {
+        "step": "共有から来た数：正しい",
+        "request": "POST /api/challenge/funnel",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "stored": true
+        }
+      },
+      {
+        "step": "共有から来た数：知らない段階",
+        "request": "POST /api/challenge/funnel",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "共有から来た数：大きすぎる",
+        "request": "POST /api/challenge/funnel",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "お題の人気の一覧",
+        "request": "GET /api/challenge/library",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questions": [
+            {
+              "id": "Q045",
+              "title": "暇つぶしで開くのは",
+              "choices": [
+                "SNS",
+                "動画アプリ",
+                "漫画アプリ",
+                "ゲーム",
+                "ニュース"
+              ],
+              "category": "休日・遊び",
+              "playCount": 4,
+              "lastPlayedAt": 1796396460000
+            }
+          ]
+        }
+      },
+      {
+        "step": "管理：3人の答え",
+        "request": "GET /api/challenge/rooms/<room#1>/manage",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 3,
+            "completedParticipants": 2,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988407000
+          },
+          "participants": [
+            {
+              "id": "<pid#1>",
+              "name": "Bさん",
+              "submitted": true,
+              "answerCount": 3,
+              "score": 3,
+              "rankingParticipating": true,
+              "completedAt": 1796396433000,
+              "answers": [
+                {
+                  "cardId": "Q045",
+                  "selected": 1,
+                  "correct": 1,
+                  "match": true
+                },
+                {
+                  "cardId": "T0",
+                  "selected": 2,
+                  "correct": 2,
+                  "match": true
+                },
+                {
+                  "cardId": "T1",
+                  "selected": 3,
+                  "correct": 3,
+                  "match": true
+                }
+              ]
+            },
+            {
+              "id": "<pid#2>",
+              "name": "Aさん",
+              "submitted": true,
+              "answerCount": 3,
+              "score": 0,
+              "rankingParticipating": true,
+              "completedAt": 1796396460000,
+              "answers": [
+                {
+                  "cardId": "Q045",
+                  "selected": 0,
+                  "correct": 1,
+                  "match": false
+                },
+                {
+                  "cardId": "T0",
+                  "selected": 0,
+                  "correct": 2,
+                  "match": false
+                },
+                {
+                  "cardId": "T1",
+                  "selected": 0,
+                  "correct": 3,
+                  "match": false
+                }
+              ]
+            },
+            {
+              "id": "<pid#3>",
+              "name": "Cさん",
+              "submitted": false,
+              "answerCount": 0,
+              "score": null,
+              "rankingParticipating": false,
+              "completedAt": null,
+              "answers": []
+            }
+          ],
+          "board": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "ない道",
+        "request": "GET /api/challenge/rooms/<room#1>/unknown",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "not-found"
+        }
+      },
+      {
+        "step": "違う方法",
+        "request": "PUT /api/challenge/rooms/<room#1>",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "not-found"
+        }
+      },
+      {
+        "step": "部屋のコードの形が違う",
+        "request": "GET /api/challenge/rooms/abc",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "not-found"
+        }
+      },
+      {
+        "step": "参加：50人まで入れた数",
+        "joined": 50
+      },
+      {
+        "step": "参加：51人目",
+        "request": "POST /api/challenge/rooms/<room#2>/join",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-full",
+          "maxParticipants": 50
+        }
+      },
+      {
+        "step": "部屋を読む：満員",
+        "request": "GET /api/challenge/rooms/<room#2>",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#2>",
+            "creatorName": "満員",
+            "cards": [
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 50,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "full": true,
+            "expiresAt": 1798988495000
+          }
+        }
+      },
+      {
+        "step": "30日たった部屋を読む",
+        "request": "GET /api/challenge/rooms/<room#1>",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-not-found"
+        }
+      },
+      {
+        "step": "30日たった部屋に参加",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-not-found"
+        }
+      }
+    ],
+    "tables": {
+      "challenge_rooms": [
+        {
+          "code": "<room#1>",
+          "creator_name": "出す人のながーい名前です",
+          "cards_json": "[{\"id\":\"Q045\",\"sourceId\":\"Q045\",\"category\":\"休日・遊び\",\"title\":\"暇つぶしで開くのは\",\"choices\":[\"SNS\",\"動画アプリ\",\"漫画アプリ\",\"ゲーム\",\"ニュース\"]},{\"id\":\"T0\",\"sourceId\":\"\",\"category\":\"テスト\",\"title\":\"問題1\",\"choices\":[\"A\",\"B\",\"C\",\"D\",\"E\"]},{\"id\":\"T1\",\"sourceId\":\"\",\"category\":\"テスト\",\"title\":\"問題2\",\"choices\":[\"A\",\"B\",\"C\",\"D\",\"E\"]}]",
+          "answer_key_json": "[1,2,3]",
+          "manage_token_hash": "<sha#1>",
+          "created_at": 1796396407000,
+          "expires_at": 1798988407000
+        },
+        {
+          "code": "<room#2>",
+          "creator_name": "満員",
+          "cards_json": "[{\"id\":\"T0\",\"sourceId\":\"\",\"category\":\"テスト\",\"title\":\"問題1\",\"choices\":[\"A\",\"B\",\"C\",\"D\",\"E\"]}]",
+          "answer_key_json": "[0]",
+          "manage_token_hash": "<sha#2>",
+          "created_at": 1796396495000,
+          "expires_at": 1798988495000
+        }
+      ],
+      "challenge_participants": [
+        {
+          "room_code": "<room#1>",
+          "participant_id": "<pid#2>",
+          "participant_token_hash": "<sha#3>",
+          "name": "Aさん",
+          "answers_json": "[0,0,0]",
+          "score": 0,
+          "created_at": 1796396415000,
+          "completed_at": 1796396460000,
+          "ranking_consent_at": 1796396430000,
+          "board_comment": null,
+          "board_auto": 1,
+          "board_best_score": 2,
+          "board_first_at": 1796396430000,
+          "board_best_at": 1796396430000
+        },
+        {
+          "room_code": "<room#1>",
+          "participant_id": "<pid#1>",
+          "participant_token_hash": "<sha#4>",
+          "name": "Bさん",
+          "answers_json": "[1,2,3]",
+          "score": 3,
+          "created_at": 1796396416000,
+          "completed_at": 1796396433000,
+          "ranking_consent_at": 1796396433000,
+          "board_comment": null,
+          "board_auto": 1,
+          "board_best_score": 3,
+          "board_first_at": 1796396433000,
+          "board_best_at": 1796396433000
+        },
+        {
+          "room_code": "<room#1>",
+          "participant_id": "<pid#3>",
+          "participant_token_hash": "<sha#5>",
+          "name": "Cさん",
+          "answers_json": null,
+          "score": null,
+          "created_at": 1796396417000,
+          "completed_at": null,
+          "ranking_consent_at": null,
+          "board_comment": null,
+          "board_auto": 1,
+          "board_best_score": null,
+          "board_first_at": null,
+          "board_best_at": null
+        },
+        {
+          "note": "満員の部屋の参加者 50 人は省略"
+        }
+      ],
+      "challenge_question_stats": [
+        {
+          "question_id": "Q045",
+          "title": "暇つぶしで開くのは",
+          "category": "休日・遊び",
+          "choices_json": "[\"SNS\",\"動画アプリ\",\"漫画アプリ\",\"ゲーム\",\"ニュース\"]",
+          "play_count": 4,
+          "last_played_at": 1796396460000
+        }
+      ],
+      "play_daily_counts": [
+        {
+          "day": "2026-12-05",
+          "mode": "challenge",
+          "metric": "participants_joined",
+          "count": 53
+        },
+        {
+          "day": "2026-12-05",
+          "mode": "challenge",
+          "metric": "plays_completed",
+          "count": 4
+        },
+        {
+          "day": "2026-12-05",
+          "mode": "challenge",
+          "metric": "plays_started",
+          "count": 4
+        },
+        {
+          "day": "2026-12-05",
+          "mode": "challenge",
+          "metric": "retries",
+          "count": 2
+        },
+        {
+          "day": "2026-12-05",
+          "mode": "challenge",
+          "metric": "rooms_created",
+          "count": 2
+        }
+      ],
+      "play_daily_actions": [
+        {
+          "day": "2026-12-05",
+          "mode": "challenge",
+          "metric": "answer_report_viewed",
+          "count": 1
+        },
+        {
+          "day": "2026-12-05",
+          "mode": "challenge",
+          "metric": "result_image_ready",
+          "count": 11
+        }
+      ],
+      "play_daily_share_actions": [
+        {
+          "day": "2026-12-05",
+          "surface": "invite",
+          "action": "copy",
+          "count": 1
+        },
+        {
+          "day": "2026-12-05",
+          "surface": "result",
+          "action": "line",
+          "count": 1
+        }
+      ],
+      "play_daily_share_funnel": [
+        {
+          "day": "2026-12-05",
+          "locale": "en",
+          "channel": "line",
+          "step": "arrived",
+          "count": 1
+        }
+      ],
+      "rate_limits": [
+        {
+          "rate_key": "challenge:actions:<sha>",
+          "window_start": 1796396460000,
+          "request_count": 13,
+          "expires_at": 1796396580000
+        },
+        {
+          "rate_key": "challenge:share-actions:<sha>",
+          "window_start": 1796396460000,
+          "request_count": 1,
+          "expires_at": 1796396580000
+        },
+        {
+          "rate_key": "challenge:share-actions:<sha>",
+          "window_start": 1796396460000,
+          "request_count": 1,
+          "expires_at": 1796396580000
+        }
+      ]
+    }
+  },
+  "kv": {
+    "steps": [
+      {
+        "step": "前もっての問い合わせ",
+        "request": "OPTIONS /api/challenge/rooms",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {}
+      },
+      {
+        "step": "作る：問題なし",
+        "request": "POST /api/challenge/rooms",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "ten-questions-required"
+        }
+      },
+      {
+        "step": "作る：問題文が空",
+        "request": "POST /api/challenge/rooms",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-card"
+        }
+      },
+      {
+        "step": "作る：答えの数が違う",
+        "request": "POST /api/challenge/rooms",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "ten-questions-required"
+        }
+      },
+      {
+        "step": "作る：壊れた JSON",
+        "request": "POST /api/challenge/rooms",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "ten-questions-required"
+        }
+      },
+      {
+        "step": "作る：3問（共通のお題1問＋自作2問）",
+        "request": "POST /api/challenge/rooms",
+        "status": 201,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "code": "<room#1>",
+          "manageToken": "<token#1>",
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 0,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988406000
+          }
+        }
+      },
+      {
+        "step": "部屋を読む",
+        "request": "GET /api/challenge/rooms/<room#1>",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 0,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988406000
+          }
+        }
+      },
+      {
+        "step": "ない部屋を読む",
+        "request": "GET /api/challenge/rooms/ZZZZZZZZ",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-not-found"
+        }
+      },
+      {
+        "step": "管理：鍵なし",
+        "request": "GET /api/challenge/rooms/<room#1>/manage",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "manage-forbidden"
+        }
+      },
+      {
+        "step": "管理：違う鍵",
+        "request": "GET /api/challenge/rooms/<room#1>/manage",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "manage-forbidden"
+        }
+      },
+      {
+        "step": "管理：まだ誰もいない",
+        "request": "GET /api/challenge/rooms/<room#1>/manage",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 0,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988406000
+          },
+          "participants": [],
+          "board": []
+        }
+      },
+      {
+        "step": "ボード：まだ誰もいない",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "expiresAt": 1798988406000
+          },
+          "participants": []
+        }
+      },
+      {
+        "step": "参加：名前なし",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "name-required"
+        }
+      },
+      {
+        "step": "参加：Aさん（自動でボードに載る）",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 201,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#2>",
+          "participant": {
+            "name": "Aさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": true,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：Bさん",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 201,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#3>",
+          "participant": {
+            "name": "Bさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：Cさん",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 201,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#4>",
+          "participant": {
+            "name": "Cさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：Aさんが同じ鍵で戻る",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#2>",
+          "participant": {
+            "name": "Aさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": true,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：Bさんが戻って自動ボードを選ぶ",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participantToken": "<token#3>",
+          "participant": {
+            "name": "Bさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": true,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "参加：知らない鍵は新しい人として名前が要る",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "name-required"
+        }
+      },
+      {
+        "step": "答える：鍵なし",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "答える：問題の番号が範囲外",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-question-index"
+        }
+      },
+      {
+        "step": "答える：選択肢が範囲外",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-answer"
+        }
+      },
+      {
+        "step": "答える：順番を飛ばす",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answer-out-of-order"
+        }
+      },
+      {
+        "step": "答える：Aさん1問目（正解）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 0,
+          "match": true,
+          "completed": false,
+          "score": 1,
+          "nextQuestionIndex": 1
+        }
+      },
+      {
+        "step": "答える：Aさん1問目をもう一度（同じ答え）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 0,
+          "match": true,
+          "completed": false,
+          "score": 1,
+          "nextQuestionIndex": 1
+        }
+      },
+      {
+        "step": "答える：Aさん1問目を変えようとする",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answer-already-submitted"
+        }
+      },
+      {
+        "step": "結果：Aさんはまだ途中",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-not-submitted"
+        }
+      },
+      {
+        "step": "答える：Aさん2問目（はずれ）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 1,
+          "match": false,
+          "completed": false,
+          "score": 1,
+          "nextQuestionIndex": 2
+        }
+      },
+      {
+        "step": "答える：Aさん3問目（正解・終わり）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 2,
+          "match": true,
+          "completed": true,
+          "score": 2,
+          "nextQuestionIndex": null
+        }
+      },
+      {
+        "step": "答える：終わったあとに次の問題",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answer-already-submitted"
+        }
+      },
+      {
+        "step": "まとめて送る：数が違う",
+        "request": "POST /api/challenge/rooms/<room#1>/submit",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "ten-answers-required"
+        }
+      },
+      {
+        "step": "まとめて送る：Bさん（全問正解）",
+        "request": "POST /api/challenge/rooms/<room#1>/submit",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "score": 3
+        }
+      },
+      {
+        "step": "まとめて送る：Bさんもう一度",
+        "request": "POST /api/challenge/rooms/<room#1>/submit",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-already-submitted"
+        }
+      },
+      {
+        "step": "答える：Cさん1問目",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 0,
+          "match": false,
+          "completed": false,
+          "score": 0,
+          "nextQuestionIndex": 1
+        }
+      },
+      {
+        "step": "まとめて送る：Cさんは1問ずつ始めている",
+        "request": "POST /api/challenge/rooms/<room#1>/submit",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-already-started"
+        }
+      },
+      {
+        "step": "結果：Bさん（まだ2人しか終わっていない）",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "code": "<room#1>",
+          "creatorName": "出す人のながーい名前です",
+          "answerStats": {
+            "minimum": 3,
+            "completed": 2,
+            "questions": null
+          },
+          "participant": {
+            "name": "Bさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 3,
+            "rankingParticipating": true,
+            "boardAutomatic": true,
+            "boardBestScore": 3
+          },
+          "score": 3,
+          "board": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ],
+          "completedParticipants": 2,
+          "maxParticipants": 50,
+          "answers": [
+            {
+              "card": {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              "selected": 1,
+              "correct": 1,
+              "match": true
+            },
+            {
+              "card": {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 2,
+              "correct": 2,
+              "match": true
+            },
+            {
+              "card": {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 3,
+              "correct": 3,
+              "match": true
+            }
+          ]
+        }
+      },
+      {
+        "step": "答える：Cさん2問目",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 1,
+          "match": true,
+          "completed": false,
+          "score": 1,
+          "nextQuestionIndex": 2
+        }
+      },
+      {
+        "step": "答える：Cさん3問目（終わり）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 2,
+          "match": true,
+          "completed": true,
+          "score": 2,
+          "nextQuestionIndex": null
+        }
+      },
+      {
+        "step": "結果：鍵なし",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "結果：知らない鍵",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "結果：Aさん（3人終わり・選ばれた数が見える）",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "code": "<room#1>",
+          "creatorName": "出す人のながーい名前です",
+          "answerStats": {
+            "minimum": 3,
+            "completed": 3,
+            "counted": 3,
+            "questions": [
+              {
+                "counts": [
+                  1,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                "total": 3
+              },
+              {
+                "counts": [
+                  1,
+                  0,
+                  2,
+                  0,
+                  0
+                ],
+                "total": 3
+              },
+              {
+                "counts": null,
+                "total": 0,
+                "hidden": true
+              }
+            ]
+          },
+          "participant": {
+            "name": "Aさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": true,
+            "boardAutomatic": true,
+            "boardBestScore": 2
+          },
+          "score": 2,
+          "board": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ],
+          "completedParticipants": 3,
+          "maxParticipants": 50,
+          "answers": [
+            {
+              "card": {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              "selected": 1,
+              "correct": 1,
+              "match": true
+            },
+            {
+              "card": {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 0,
+              "correct": 2,
+              "match": false
+            },
+            {
+              "card": {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 3,
+              "correct": 3,
+              "match": true
+            }
+          ]
+        }
+      },
+      {
+        "step": "結果：Cさん",
+        "request": "GET /api/challenge/rooms/<room#1>/result",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "code": "<room#1>",
+          "creatorName": "出す人のながーい名前です",
+          "answerStats": {
+            "minimum": 3,
+            "completed": 3,
+            "counted": 3,
+            "questions": [
+              {
+                "counts": [
+                  1,
+                  2,
+                  0,
+                  0,
+                  0
+                ],
+                "total": 3
+              },
+              {
+                "counts": [
+                  1,
+                  0,
+                  2,
+                  0,
+                  0
+                ],
+                "total": 3
+              },
+              {
+                "counts": null,
+                "total": 0,
+                "hidden": true
+              }
+            ]
+          },
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          },
+          "score": 2,
+          "board": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ],
+          "completedParticipants": 3,
+          "maxParticipants": 50,
+          "answers": [
+            {
+              "card": {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              "selected": 0,
+              "correct": 1,
+              "match": false
+            },
+            {
+              "card": {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 2,
+              "correct": 2,
+              "match": true
+            },
+            {
+              "card": {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "selected": 3,
+              "correct": 3,
+              "match": true
+            }
+          ]
+        }
+      },
+      {
+        "step": "部屋を読む：3人終わり",
+        "request": "GET /api/challenge/rooms/<room#1>",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 3,
+            "completedParticipants": 3,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988406000
+          }
+        }
+      },
+      {
+        "step": "ボード：自動のAさん・Bさんだけ",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 3,
+            "maxParticipants": 50,
+            "expiresAt": 1798988406000
+          },
+          "participants": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "ボードに載せる：鍵なし",
+        "request": "POST /api/challenge/rooms/<room#1>/ranking",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "ボードに載せる：Cさん",
+        "request": "POST /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": true,
+            "boardAutomatic": false,
+            "boardBestScore": 2
+          }
+        }
+      },
+      {
+        "step": "ボードに載せる：Cさんもう一度",
+        "request": "POST /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": true,
+            "boardAutomatic": false,
+            "boardBestScore": 2
+          }
+        }
+      },
+      {
+        "step": "ボードから外す：自動のAさんは外せない",
+        "request": "DELETE /api/challenge/rooms/<room#1>/ranking",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "board-automatic"
+        }
+      },
+      {
+        "step": "ボードから外す：Cさん",
+        "request": "DELETE /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "ボードから外す：Cさんもう一度",
+        "request": "DELETE /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": true,
+            "answerCount": 3,
+            "score": 2,
+            "rankingParticipating": false,
+            "boardAutomatic": false,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "ボード：Cさんが外れた",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 3,
+            "maxParticipants": 50,
+            "expiresAt": 1798988406000
+          },
+          "participants": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "やり直す：鍵なし",
+        "request": "POST /api/challenge/rooms/<room#1>/retry",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "やり直す：Aさん",
+        "request": "POST /api/challenge/rooms/<room#1>/retry",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Aさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": true,
+            "boardAutomatic": true,
+            "boardBestScore": 2
+          }
+        }
+      },
+      {
+        "step": "やり直す：Aさんもう一度（まだ答えていない）",
+        "request": "POST /api/challenge/rooms/<room#1>/retry",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-not-submitted"
+        }
+      },
+      {
+        "step": "やり直す：Cさんが自動ボードを選ぶ",
+        "request": "POST /api/challenge/rooms/<room#1>/retry",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "participant": {
+            "name": "Cさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": false,
+            "boardAutomatic": true,
+            "boardBestScore": null
+          }
+        }
+      },
+      {
+        "step": "ボード：やり直し中も前の点が残る",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 2,
+            "maxParticipants": 50,
+            "expiresAt": 1798988406000
+          },
+          "participants": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "答える：Aさんやり直し1問目（はずれ）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 0,
+          "match": false,
+          "completed": false,
+          "score": 0,
+          "nextQuestionIndex": 1
+        }
+      },
+      {
+        "step": "答える：Aさんやり直し2問目",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 1,
+          "match": false,
+          "completed": false,
+          "score": 0,
+          "nextQuestionIndex": 2
+        }
+      },
+      {
+        "step": "答える：Aさんやり直し3問目（前より低い点）",
+        "request": "POST /api/challenge/rooms/<room#1>/answer",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questionIndex": 2,
+          "match": false,
+          "completed": true,
+          "score": 0,
+          "nextQuestionIndex": null
+        }
+      },
+      {
+        "step": "ボード：Aさんはいちばん良い点のまま",
+        "request": "GET /api/challenge/rooms/<room#1>/ranking",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "questionCount": 3,
+            "completedParticipants": 2,
+            "maxParticipants": 50,
+            "expiresAt": 1798988406000
+          },
+          "participants": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "操作の数：外のサイトから",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "origin-forbidden"
+        }
+      },
+      {
+        "step": "操作の数：鍵なし",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "participant-forbidden"
+        }
+      },
+      {
+        "step": "操作の数：やり直し中のCさん",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-not-submitted"
+        }
+      },
+      {
+        "step": "操作の数：知らない操作",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "操作の数：大きすぎる",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "操作の数：Bさん",
+        "request": "POST /api/challenge/rooms/<room#1>/actions",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "stored": false
+        }
+      },
+      {
+        "step": "操作の数：1分に13回目",
+        "status": 200,
+        "body": {
+          "stored": false
+        }
+      },
+      {
+        "step": "共有ボタン：壊れた中身",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "共有ボタン：知らない場所",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "共有ボタン：結果（Bさん）",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "stored": false
+        }
+      },
+      {
+        "step": "共有ボタン：結果（やり直し中のCさん）",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "answers-not-submitted"
+        }
+      },
+      {
+        "step": "共有ボタン：招待（管理の鍵なし）",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 403,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "manage-forbidden"
+        }
+      },
+      {
+        "step": "共有ボタン：招待（管理の鍵）",
+        "request": "POST /api/challenge/rooms/<room#1>/share-actions",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "stored": false
+        }
+      },
+      {
+        "step": "共有ボタン：ない部屋",
+        "request": "POST /api/challenge/rooms/ZZZZZZZZ/share-actions",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-not-found"
+        }
+      },
+      {
+        "step": "共有から来た数：正しい",
+        "request": "POST /api/challenge/funnel",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "stored": false
+        }
+      },
+      {
+        "step": "共有から来た数：知らない段階",
+        "request": "POST /api/challenge/funnel",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "共有から来た数：大きすぎる",
+        "request": "POST /api/challenge/funnel",
+        "status": 400,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "invalid-action"
+        }
+      },
+      {
+        "step": "お題の人気の一覧",
+        "request": "GET /api/challenge/library",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "questions": [
+            {
+              "id": "Q045",
+              "title": "暇つぶしで開くのは",
+              "choices": [
+                "SNS",
+                "動画アプリ",
+                "漫画アプリ",
+                "ゲーム",
+                "ニュース"
+              ],
+              "category": "休日・遊び",
+              "playCount": 4,
+              "lastPlayedAt": 1796396459000
+            }
+          ]
+        }
+      },
+      {
+        "step": "管理：3人の答え",
+        "request": "GET /api/challenge/rooms/<room#1>/manage",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#1>",
+            "creatorName": "出す人のながーい名前です",
+            "cards": [
+              {
+                "id": "Q045",
+                "sourceId": "Q045",
+                "category": "休日・遊び",
+                "title": "暇つぶしで開くのは",
+                "choices": [
+                  "SNS",
+                  "動画アプリ",
+                  "漫画アプリ",
+                  "ゲーム",
+                  "ニュース"
+                ]
+              },
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              {
+                "id": "T1",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題2",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 3,
+            "completedParticipants": 2,
+            "maxParticipants": 50,
+            "full": false,
+            "expiresAt": 1798988406000
+          },
+          "participants": [
+            {
+              "id": "<pid#1>",
+              "name": "Bさん",
+              "submitted": true,
+              "answerCount": 3,
+              "score": 3,
+              "rankingParticipating": true,
+              "completedAt": 1796396432000,
+              "answers": [
+                {
+                  "cardId": "Q045",
+                  "selected": 1,
+                  "correct": 1,
+                  "match": true
+                },
+                {
+                  "cardId": "T0",
+                  "selected": 2,
+                  "correct": 2,
+                  "match": true
+                },
+                {
+                  "cardId": "T1",
+                  "selected": 3,
+                  "correct": 3,
+                  "match": true
+                }
+              ]
+            },
+            {
+              "id": "<pid#2>",
+              "name": "Aさん",
+              "submitted": true,
+              "answerCount": 3,
+              "score": 0,
+              "rankingParticipating": true,
+              "completedAt": 1796396459000,
+              "answers": [
+                {
+                  "cardId": "Q045",
+                  "selected": 0,
+                  "correct": 1,
+                  "match": false
+                },
+                {
+                  "cardId": "T0",
+                  "selected": 0,
+                  "correct": 2,
+                  "match": false
+                },
+                {
+                  "cardId": "T1",
+                  "selected": 0,
+                  "correct": 3,
+                  "match": false
+                }
+              ]
+            },
+            {
+              "id": "<pid#3>",
+              "name": "Cさん",
+              "submitted": false,
+              "answerCount": 0,
+              "score": null,
+              "rankingParticipating": false,
+              "completedAt": null,
+              "answers": []
+            }
+          ],
+          "board": [
+            {
+              "name": "Bさん",
+              "score": 3
+            },
+            {
+              "name": "Aさん",
+              "score": 2
+            }
+          ]
+        }
+      },
+      {
+        "step": "ない道",
+        "request": "GET /api/challenge/rooms/<room#1>/unknown",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "not-found"
+        }
+      },
+      {
+        "step": "違う方法",
+        "request": "PUT /api/challenge/rooms/<room#1>",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "not-found"
+        }
+      },
+      {
+        "step": "部屋のコードの形が違う",
+        "request": "GET /api/challenge/rooms/abc",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "not-found"
+        }
+      },
+      {
+        "step": "参加：50人まで入れた数",
+        "joined": 50
+      },
+      {
+        "step": "参加：51人目",
+        "request": "POST /api/challenge/rooms/<room#2>/join",
+        "status": 409,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-full",
+          "maxParticipants": 50
+        }
+      },
+      {
+        "step": "部屋を読む：満員",
+        "request": "GET /api/challenge/rooms/<room#2>",
+        "status": 200,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "room": {
+            "code": "<room#2>",
+            "creatorName": "満員",
+            "cards": [
+              {
+                "id": "T0",
+                "sourceId": "",
+                "category": "テスト",
+                "title": "問題1",
+                "choices": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              }
+            ],
+            "participantCount": 50,
+            "completedParticipants": 0,
+            "maxParticipants": 50,
+            "full": true,
+            "expiresAt": 1798988494000
+          }
+        }
+      },
+      {
+        "step": "30日たった部屋を読む",
+        "request": "GET /api/challenge/rooms/<room#1>",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-not-found"
+        }
+      },
+      {
+        "step": "30日たった部屋に参加",
+        "request": "POST /api/challenge/rooms/<room#1>/join",
+        "status": 404,
+        "headers": {
+          "cache-control": "no-store",
+          "content-type": "application/json; charset=UTF-8"
+        },
+        "body": {
+          "error": "room-not-found"
+        }
+      }
+    ],
+    "values": {
+      "challenge:<room#1>": {
+        "creatorName": "出す人のながーい名前です",
+        "cards": [
+          {
+            "id": "Q045",
+            "sourceId": "Q045",
+            "category": "休日・遊び",
+            "title": "暇つぶしで開くのは",
+            "choices": [
+              "SNS",
+              "動画アプリ",
+              "漫画アプリ",
+              "ゲーム",
+              "ニュース"
+            ]
+          },
+          {
+            "id": "T0",
+            "sourceId": "",
+            "category": "テスト",
+            "title": "問題1",
+            "choices": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "id": "T1",
+            "sourceId": "",
+            "category": "テスト",
+            "title": "問題2",
+            "choices": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          }
+        ],
+        "answerKey": [
+          1,
+          2,
+          3
+        ],
+        "manageToken": "<token#1>",
+        "createdAt": 1796396406000,
+        "expiresAt": 1798988406000,
+        "participants": [
+          {
+            "id": "<pid#2>",
+            "token": "<token#2>",
+            "name": "Aさん",
+            "answers": [
+              0,
+              0,
+              0
+            ],
+            "score": 0,
+            "createdAt": 1796396414000,
+            "completedAt": 1796396459000,
+            "rankingConsentAt": 1796396429000,
+            "boardAuto": true,
+            "boardBestScore": 2,
+            "boardFirstAt": 1796396429000,
+            "boardBestAt": 1796396429000,
+            "boardComment": null
+          },
+          {
+            "id": "<pid#1>",
+            "token": "<token#3>",
+            "name": "Bさん",
+            "answers": [
+              1,
+              2,
+              3
+            ],
+            "score": 3,
+            "createdAt": 1796396415000,
+            "completedAt": 1796396432000,
+            "rankingConsentAt": 1796396432000,
+            "boardAuto": true,
+            "boardBestScore": 3,
+            "boardFirstAt": 1796396432000,
+            "boardBestAt": 1796396432000,
+            "boardComment": null
+          },
+          {
+            "id": "<pid#3>",
+            "token": "<token#4>",
+            "name": "Cさん",
+            "answers": null,
+            "score": null,
+            "createdAt": 1796396416000,
+            "completedAt": null,
+            "rankingConsentAt": null,
+            "boardAuto": true,
+            "boardBestScore": null,
+            "boardFirstAt": null,
+            "boardBestAt": null,
+            "boardComment": null
+          }
+        ]
+      },
+      "challenge:<room#2>": {
+        "creatorName": "満員",
+        "cards": [
+          {
+            "id": "T0",
+            "sourceId": "",
+            "category": "テスト",
+            "title": "問題1",
+            "choices": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E"
+            ]
+          }
+        ],
+        "answerKey": [
+          0
+        ],
+        "manageToken": "<token#5>",
+        "createdAt": 1796396494000,
+        "expiresAt": 1798988494000,
+        "participants": "50 人（省略）"
+      },
+      "challenge:question-stats": {
+        "Q045": {
+          "id": "Q045",
+          "title": "暇つぶしで開くのは",
+          "category": "休日・遊び",
+          "choices": [
+            "SNS",
+            "動画アプリ",
+            "漫画アプリ",
+            "ゲーム",
+            "ニュース"
+          ],
+          "playCount": 4,
+          "lastPlayedAt": 1796396459000
+        }
+      }
+    }
+  },
+  "noStorage": {
+    "status": 503,
+    "body": {
+      "error": "service-unavailable"
+    }
+  }
+}
