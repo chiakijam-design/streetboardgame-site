@@ -1,22 +1,24 @@
-import { infoPageMarkup, infoPageFontStyles } from './src/generated/info-pages.js';
 import { injectLibraryCatalog, removeLibraryCatalog } from './src/challenge/library-catalog.js';
-import { hiddenQuestionIds, stripHiddenQuestions, trimPackQuestions } from './src/questions/hidden-public.js';
+import { hiddenQuestionIds, stripHiddenQuestions } from './src/questions/hidden-public.js';
 import { personalizeRoomPage } from './src/challenge/share-meta.js';
-import { injectChallengeCopy, injectHomeCopy, injectSearchCopy, matchPackPage, setLibraryHeading, renderPackPage, SEARCH_COPY_LOCALES, matchIntlGuide, intlGuidePath, renderIntlGuide } from './src/content/search-copy.js';
+import { injectChallengeCopy, injectHomeCopy, injectSearchCopy, setLibraryHeading } from './src/content/search-copy.js';
 import { localeFromPath, stripLocalePrefix, SEARCH_INDEXED_LOCALES as SEARCH_LOCALE_LIST } from './src/i18n/locales.js';
 import { localizePublicHtml, localizedAssetRoute } from './src/i18n/public-html.js';
 import { PUBLIC_LOCALES } from './src/generated/public-locales.js';
 import { PUBLIC_LOCALE_PAGES } from './src/generated/public-locale-pages.js';
 import { pvRegionMode } from './src/analytics/pv-regions.js';
 import { pvPublicPath } from './src/analytics/pv-policy.js';
-import { applySeoMeta, applyChallengeLibraryMeta, selectQuestionDataScript, applyChallengeShareMeta } from './src/worker/page-meta.js';
-import { INFO_PAGES } from './src/worker/info-pages.js';
+import { applyChallengeLibraryMeta, selectQuestionDataScript, applyChallengeShareMeta } from './src/worker/page-meta.js';
 import { renderNotFound } from './src/worker/not-found.js';
 import { staticAssetResponse } from './src/worker/static-assets.js';
 import { withSecurityHeaders } from './src/worker/security-headers.js';
 import { handleScheduled } from './src/worker/scheduled.js';
 import { retiredPageResponse, htmlAliasRedirect, retiredGameResponse, legacyRedirect } from './src/worker/redirects.js';
 import { workersDevAdminResponse, apiResponse } from './src/worker/api-routes.js';
+import { packPageResponse, intlGuideResponse } from './src/worker/content-pages.js';
+import { legalHistoryResponse, legalPageResponse } from './src/worker/legal-pages.js';
+import { opsPageResponse } from './src/worker/ops-page.js';
+import { infoPageResponse } from './src/worker/info-page-route.js';
 // LIVE ended (2026-10-23) and its code was removed (2026-11-15). The Durable
 // Object classes stay as empty stubs so no deployment migration is needed.
 export { LiveRoomCoordinator, LiveVoteShard } from './src/retired/durable-objects.js';
@@ -35,15 +37,6 @@ const CHALLENGE_PAGE_PATHS = new Set([
   '/challenge/ranking',
   '/challenge/library',
 ]);
-const LEGAL_PAGE_FILES = Object.freeze({
-  '/terms': '/terms.html',
-  '/privacy': '/privacy.html',
-  '/legal': '/legal.html',
-  '/refund-policy': '/refund-policy.html',
-  '/content-guidelines': '/content-guidelines.html',
-  '/minor-policy': '/minor-policy.html',
-});
-
 export default {
   async fetch(request, env) {
     const pvMode = pvRegionMode(request.cf); // Capture trusted metadata before Request cloning.
@@ -93,55 +86,11 @@ async function handleRequest(request, env) {
     const path = rawPath.replace(/\/+$/, '');
     { const routed = await retiredPageResponse(request, url, path); if (routed) return routed; }
 
-    // One page per 10-question pack (2026-11-16), written separately for each
-    // search language. Other public languages go to their library page.
-    const packPage = matchPackPage(path);
-    if (packPage) {
-      if (!SEARCH_COPY_LOCALES.includes(packPage.locale)) {
-        if (!PUBLIC_LOCALES.includes(packPage.locale)) return new Response('Not Found', { status: 404, headers: { 'x-robots-tag': 'noindex', 'cache-control': 'no-store' } });
-        return Response.redirect(url.origin + '/' + packPage.locale + '/challenge/library', 301);
-      }
-      if (rawPath !== path) return Response.redirect(url.origin + path + url.search, 301);
-      // 2026-11-22（Gemini 見直し9）：/ja/ 付きは日本語の正しい住所へ（同じページを2つの住所で出さない）
-      if (/^\/ja\//.test(path)) return Response.redirect(url.origin + path.slice(3) + url.search, 301);
-      return new Response(request.method === 'HEAD' ? null : trimPackQuestions(stripHiddenQuestions(renderPackPage(packPage.slug, packPage.locale), await hiddenQuestionIds(env))), {
-        status: 200,
-        headers: { 'content-type': 'text/html; charset=UTF-8', 'cache-control': 'public, max-age=0, must-revalidate' },
-      });
-    }
+    { const routed = await packPageResponse(request, env, url, rawPath, path); if (routed) return routed; }
 
-    // 2026-11-27 (Codex review 11/26 #2-1): reading pages for the English, Spanish and Portuguese searches.
-    const intlGuide = matchIntlGuide(rawPath);
-    if (intlGuide) {
-      const canonicalPath = intlGuidePath(intlGuide.locale, intlGuide.key);
-      if (rawPath !== canonicalPath) return Response.redirect(url.origin + canonicalPath + url.search, 301);
-      // 2026-12-03 (Astra #1-2): the example questions in the English, Spanish and Portuguese articles also follow the hidden-question list
-      return new Response(request.method === 'HEAD' ? null : stripHiddenQuestions(renderIntlGuide(intlGuide.locale, intlGuide.key), await hiddenQuestionIds(env)), {
-        status: 200,
-        headers: { 'content-type': 'text/html; charset=UTF-8', 'cache-control': 'public, max-age=0, must-revalidate' },
-      });
-    }
+    { const routed = await intlGuideResponse(request, env, url, rawPath); if (routed) return routed; }
 
-    if (path.startsWith('/legal-history/')) {
-      const response = await env.ASSETS.fetch(new Request(url, { method: 'GET' }));
-      const headers = new Headers(response.headers);
-      headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
-      headers.set('cache-control', 'no-store');
-      let body = response.body;
-      if (response.ok && /text\/html/i.test(headers.get('content-type') || '')) {
-        const notice = '<aside style="max-width:68rem;margin:1rem auto;padding:1rem;background:#fff5d0;border:2px solid #333;line-height:1.8;font-family:sans-serif"><strong>改定前の版</strong><p>これは改定前の版です。現在の内容は各ページをご覧ください。</p><a href="/challenge">無料クイズ</a> / <a href="/contact">お問い合わせフォーム</a></aside>';
-        // 2026-11-17: /creator-terms and /refund-policy are gone (410). Links to
-        // them inside an archived version point to the archived copy of the same
-        // period instead (the archive files themselves stay byte-identical).
-        const era = /^\/legal-history\/2026-10-23-/.test(path) ? '2026-10-23-' : '';
-        body = (await response.text())
-          .replace(/(href="|"url":")((?:https:\/\/www\.streetboardgame\.com)?)\/(creator-terms|refund-policy)"/g, (match, attr, origin, page) => `${attr}${origin}/legal-history/${era}${page}.html"`)
-          .replace(/<body\b[^>]*>/i, '$&' + notice)
-          // 2026-11-27（Codex 見直し 11/26 ①-10）：ページの中の robots の印も HTTP の印とそろえる（保存している原本は変えない）
-          .replace(/(<meta\b[^>]*\bname=["']robots["'][^>]*\bcontent=)["'][^"']*["']/i, '$1"noindex, nofollow, noarchive"');
-      }
-      return new Response(request.method === 'HEAD' ? null : body, { status: response.status, headers });
-    }
+    { const routed = await legalHistoryResponse(request, env, url, path); if (routed) return routed; }
 
     { const routed = await workersDevAdminResponse(request, url, path); if (routed) return routed; }
 
@@ -262,78 +211,11 @@ async function handleRequest(request, env) {
 
     { const routed = await retiredGameResponse(request, env, path); if (routed) return routed; }
 
-    if (rawPath !== '/' && rawPath.endsWith('/') && path === '/question-ops') {
-      return Response.redirect(url.origin + path, 301);
-    }
+    { const routed = await opsPageResponse(request, env, url, rawPath, path); if (routed) return routed; }
 
-    if (path === '/question-ops') {
-      const opsUrl = new URL('/question_ops.html', url.origin);
-      const response = await env.ASSETS.fetch(new Request(opsUrl.toString(), {
-        method: 'GET',
-        headers: request.headers,
-      }));
-      const headers = new Headers(response.headers);
-      headers.set('content-type', 'text/html; charset=UTF-8');
-      headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
-      headers.set('cache-control', 'no-store');
-      headers.set('referrer-policy', 'no-referrer');
-      return new Response(request.method === 'HEAD' ? null : await response.text(), { status: response.status, headers });
-    }
+    { const routed = await legalPageResponse(request, env, url, rawPath, path); if (routed) return routed; }
 
-    const cleanLegalPath = Object.entries(LEGAL_PAGE_FILES)
-      .find(([, file]) => rawPath === file)?.[0];
-    if (cleanLegalPath) {
-      return Response.redirect(url.origin + cleanLegalPath, 301);
-    }
-
-    if (rawPath !== '/' && rawPath.endsWith('/') && LEGAL_PAGE_FILES[path]) {
-      return Response.redirect(url.origin + path, 301);
-    }
-
-    if (LEGAL_PAGE_FILES[path]) {
-      const legalUrl = new URL(LEGAL_PAGE_FILES[path], url.origin);
-      const response = await env.ASSETS.fetch(new Request(legalUrl.toString(), {
-        method: 'GET',
-        headers: request.headers,
-      }));
-      const headers = new Headers(response.headers);
-      headers.set('content-type', 'text/html; charset=UTF-8');
-      return new Response(request.method === 'HEAD' ? null : await response.text(), {
-        status: response.status,
-        headers,
-      });
-    }
-
-    const pageMap = INFO_PAGES;
-
-    if (rawPath !== '/' && rawPath.endsWith('/') && pageMap[path]) {
-      return Response.redirect(url.origin + path, 301);
-    }
-
-    if (pageMap[path]) {
-      const indexUrl = new URL('/index.html', url.origin);
-      const indexRequest = new Request(indexUrl.toString(), {
-        method: 'GET',
-        headers: request.headers,
-      });
-      const response = await env.ASSETS.fetch(indexRequest);
-      const html = await response.text();
-      const headers = new Headers(response.headers);
-      headers.set('content-type', 'text/html; charset=UTF-8');
-      let rendered = html.replace(
-        /<div id="root"[^>]*>[\s\S]*?<\/div><!-- \/home-prerender -->/,
-        () => `<div id="root" aria-live="polite">${infoPageMarkup[path]}</div><!-- /home-prerender -->`,
-      );
-      if (infoPageFontStyles[path]) {
-        rendered = rendered
-          .replace(/<link id="brand-font-styles" data-href="[^"]+"/, `<link id="brand-font-styles" data-page-subset="true" data-href="${infoPageFontStyles[path]}"`)
-          .replace(/(<noscript id="brand-font-fallback"><link href=")[^"]+/, `$1${infoPageFontStyles[path]}`);
-      }
-      return new Response(applySeoMeta(rendered, pageMap[path]), {
-        status: 200,
-        headers,
-      });
-    }
+    { const routed = await infoPageResponse(request, env, url, rawPath, path); if (routed) return routed; }
 
     { const routed = await legacyRedirect(url, path); if (routed) return routed; }
 
