@@ -13,7 +13,8 @@ const session = () => { try { return globalThis.sessionStorage || null; } catch 
 export function rememberShareArrival(search = globalThis.location?.search || '', storage = session()) {
   try {
     const params = new URLSearchParams(search);
-    const room = params.get('room') || '';
+    // 2026-12-05（F1 Gemini 8）：画面と同じく部屋の番号は大文字で覚える（小文字の住所でも同じ部屋として数える）
+    const room = (params.get('room') || '').trim().toUpperCase();
     if (!room) return '';
     const source = params.get('utm_source') || '';
     const via = params.get('utm_medium') === 'qr' ? 'qr' : (FUNNEL_CHANNELS.includes(source) ? source : '');

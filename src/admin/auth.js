@@ -227,11 +227,11 @@ async function revokeAllAdminSessions(env, now) {
   }
 }
 
-const adminSchemaByDatabase = new WeakMap();
+// 2026-12-05（F1 Gemini 5）：表づくりが終わったデータベースだけを覚える（途中の処理を別のリクエストと共有しない・失敗は覚えない）
+const adminSchemaDatabases = new WeakSet();
 async function ensureAdminSessionSchema(env) {
-  let adminSchemaPromise = adminSchemaByDatabase.get(env.REMOTE_DB);
-  if (!adminSchemaPromise) {
-    adminSchemaPromise = env.REMOTE_DB.prepare(`
+  if (adminSchemaDatabases.has(env.REMOTE_DB)) return;
+  await env.REMOTE_DB.prepare(`
       CREATE TABLE IF NOT EXISTS admin_sessions (
         session_id_hash TEXT PRIMARY KEY,
         token_hash TEXT NOT NULL UNIQUE,
@@ -242,16 +242,12 @@ async function ensureAdminSessionSchema(env) {
         last_seen_at INTEGER NOT NULL,
         revoked_at INTEGER
       )
-    `).run().then(() => env.REMOTE_DB.prepare(`
+    `).run();
+  await env.REMOTE_DB.prepare(`
       CREATE INDEX IF NOT EXISTS idx_admin_sessions_active
       ON admin_sessions (revoked_at, expires_at DESC)
-    `).run()).catch((error) => {
-      adminSchemaByDatabase.delete(env.REMOTE_DB);
-      throw error;
-    });
-    adminSchemaByDatabase.set(env.REMOTE_DB, adminSchemaPromise);
-  }
-  return adminSchemaPromise;
+    `).run();
+  adminSchemaDatabases.add(env.REMOTE_DB);
 }
 
 function adminAuthConfig(env) {

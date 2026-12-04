@@ -24,14 +24,14 @@ function clientFunction(name) {
   return next<0?tail:tail.slice(0,next+1);
 }
 const code=['answerQuestion','createChallengeRoom','startRoleSwap','beginRoleSwap','deleteCreatorDraft','toCreatorDraftCard',
-  'finishConfirmationView','creatorDraft','resumeCreate','rankingView','understandingBoard','boardLaterView','boardLaterItems','saveBoardLater','forgetBoardLater','numberedCopy','manageUrl','replaceManageUrl','replaceUnavailableDraftCards'].map(clientFunction).join('\n');
+  'finishConfirmationView','creatorDraft','resumeCreate','rankingView','understandingBoard','boardLaterView','boardLaterItems','saveBoardLater','forgetBoardLater','numberedCopy','manageUrl','replaceManageUrl','replaceUnavailableDraftCards','newCreateKey'].map(clientFunction).join('\n');
 const cards=Array.from({length:10},(_,i)=>({id:`T${i}`,sourceId:`T${i}`,title:`Topic ${i}`,choices:['A','B','C','D','E']}));
 function harness() {
   const values=new Map(),kv={async get(key,options={}){const v=values.get(key);return v?options.type==='json'?JSON.parse(v):v:null;},async put(key,v){values.set(key,String(v));}};
   const saved=new Map();let requests=0;
   const context={pendingRoleSwap:null,QUESTION_COUNT:10,BOARD_LATER_KEY:'board-later',BOARD_LATER_KEEP_MS:30*864e5,BOARD_LATER_MAX:10,writeStorage:(key,v)=>{saved.set(key,structuredClone(v));return true;},CREATOR_DRAFT_KEY:'draft',MANAGE_STATE_KEY:'wataChallengeManage',state:{mode:'creator-edit',cards:structuredClone(cards),answers:[],questionIndex:0,creatorName:'Local creator',finishCount:0,loading:false,questionSubmissionConsent:false},
     allCards:structuredClone(cards),questionCatalogReady:true,pickChallengeCards,hiddenQuestionIdSet:()=>new Set(),currentLocale:'ja',languagePrefix:'',validQuizLength,answeredQuestionCount,completedCreatorQuiz,challengeCopy,challengeCompletionCopy,boardCopy,
-    structuredClone,Date,Number,Array,JSON,Map,Set,console,window:{},tagShareUrl,submissionEligibleCards,publicQuizCards,
+    structuredClone,crypto:globalThis.crypto,Uint8Array,Date,Number,Array,JSON,Map,Set,console,window:{},tagShareUrl,submissionEligibleCards,publicQuizCards,
     escapeHtml:x=>String(x).replaceAll('<','&lt;'),translateText:x=>x,shell:(...args)=>args,
     captureCreatorConsent(){},trackGamePlay(){},trackDailyResultAction(){},sendShareFunnel(){},rememberShareArrival(){},
     changedQuestionCandidates:()=>[],saveManageRoom(){},removeStorage:key=>saved.delete(key),

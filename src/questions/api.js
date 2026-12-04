@@ -8,8 +8,8 @@ import { ensureQuestionSchema } from '../db/question-schema.js';
 import { questionSubmissionInsertStatement, readPendingQuestionSubmissionsPage, readQuestionSubmissionsForOperations, countPendingQuestionSubmissions, readQuestionSubmissionForReview, questionSubmissionReviewStatement } from '../db/question-submissions.js';
 import { questionSubmissionFlagsInsertStatement } from '../db/question-submission-flags.js';
 import { readPublicQuestionCatalog, readQuestionCatalogForOperations, readQuestionCatalogReportTarget, quarantineQuestionCatalogRow, approvedQuestionCatalogInsertStatement, saveQuestionCatalogRow, readQuestionCatalogRowForOperations } from '../db/question-catalog.js';
-import { readQuestionSelectionStats, addQuestionSelectionStat, readQuestionSelectionStatsForOperations } from '../db/question-selection-stats.js';
-import { countRecentQuestionSelectionEventsByIp, countRecentQuestionSelectionEventsByDevice, insertQuestionSelectionEvent } from '../db/question-selection-events.js';
+import { readQuestionSelectionStats, addQuestionSelectionStatAfterInsert, readQuestionSelectionStatsForOperations } from '../db/question-selection-stats.js';
+import { insertQuestionSelectionEventWithinLimit, readQuestionSelectionEventKey } from '../db/question-selection-events.js';
 import { insertQuestionReport, countQuestionReports, readQuestionReportsForOperations } from '../db/question-reports.js';
 import { revokeQuestionReporterRestriction, saveQuestionReporterRestriction, readActiveQuestionReporterRestriction } from '../db/question-reporter-restrictions.js';
 import { deleteExpiredQuestionReportRateLimits, claimQuestionReportRateLimit, releaseQuestionReportRateLimit } from '../db/question-report-rate-limits.js';
@@ -197,34 +197,32 @@ async function recordSelectionEvent(request, env) {
   if (selectionSession.ipHash !== ipHash && selectionSession.ipHash !== await legacyRequestIpHash(request)) {
     throw apiError('question-selection-session-invalid', 403);
   }
-  const recentIpCount = await countRecentQuestionSelectionEventsByIp(env.REMOTE_DB, ipHash, now - REPORT_WINDOW_MS);
-  const recentDeviceCount = await countRecentQuestionSelectionEventsByDevice(env.REMOTE_DB, selectionSession.deviceHash, now - REPORT_WINDOW_MS);
-  if (Number(recentIpCount?.count || 0) >= 1200 || Number(recentDeviceCount?.count || 0) >= 600) {
-    await recordOpsEvent(env, {
-      category: 'security', severity: 'warning', eventType: 'question-selection-rate-limited',
-      message: '大量の問題選択イベントを制限しました。',
-      metadata: { ipHash, deviceHash: selectionSession.deviceHash },
-    }).catch(() => {});
-    throw apiError('question-selection-rate-limited', 429);
-  }
   const eventKey = await sha256Hex([
     selectionSession.sessionId, selectionSession.deviceHash, questionId, mode, event,
   ].join(':'));
-  const inserted = await insertQuestionSelectionEvent(env.REMOTE_DB, eventKey, selectionSession.sessionId, selectionSession.deviceHash, ipHash,
-    questionId, mode, event, now);
-  if (Number(inserted?.meta?.changes || 0) !== 1) return json({ recorded: false, duplicate: true });
-  const shownIncrement = event === 'shown' ? 1 : 0;
-  const skipIncrement = event === 'skipped' ? 1 : 0;
-  await addQuestionSelectionStat(
-    env.REMOTE_DB,
-    questionId,
-    mode,
-    shownIncrement,
-    skipIncrement,
-    event === 'shown' ? now : null,
-    event === 'skipped' ? now : null,
-  );
-  return json({ recorded: true });
+  // 2026-12-05（F1 Codex 11）：上限の確かめ・記録の追加・合計への加算を1つの一括（取引）で確定する。
+  // 前は別々に確定していたので、合計の更新だけが失敗すると再送しても数に入らず、同時に届くと上限を超えて受け付けた。
+  const results = await env.REMOTE_DB.batch([
+    insertQuestionSelectionEventWithinLimit(env.REMOTE_DB, eventKey, selectionSession.sessionId, selectionSession.deviceHash, ipHash,
+      questionId, mode, event, now, now - REPORT_WINDOW_MS, 1200, 600),
+    addQuestionSelectionStatAfterInsert(
+      env.REMOTE_DB,
+      questionId,
+      mode,
+      event === 'shown' ? 1 : 0,
+      event === 'skipped' ? 1 : 0,
+      event === 'shown' ? now : null,
+      event === 'skipped' ? now : null,
+    ),
+  ]);
+  if (Number(results?.[0]?.meta?.changes || 0) > 0) return json({ recorded: true });
+  if (await readQuestionSelectionEventKey(env.REMOTE_DB, eventKey)) return json({ recorded: false, duplicate: true });
+  await recordOpsEvent(env, {
+    category: 'security', severity: 'warning', eventType: 'question-selection-rate-limited',
+    message: '大量の問題選択イベントを制限しました。',
+    metadata: { ipHash, deviceHash: selectionSession.deviceHash },
+  }).catch(() => {});
+  throw apiError('question-selection-rate-limited', 429);
 }
 
 async function createSelectionSession(request, env) {

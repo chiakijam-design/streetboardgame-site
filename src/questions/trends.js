@@ -1,4 +1,5 @@
-const schemaReadyByDatabase = new WeakMap();
+// 2026-12-05（F1 Gemini 5）：表づくりが終わったデータベースだけを覚える（失敗を覚えない・途中の処理を別のリクエストと共有しない）
+const schemaReadyDatabases = new WeakSet();
 const QUESTION_ID_PATTERN = /^[A-Za-z0-9_-]{2,80}$/;
 
 export function startOfJstWeek(now = Date.now()) {
@@ -121,8 +122,7 @@ export function liveSplitDetails(optionCounts) {
 export async function ensureQuestionTrendSchema(env) {
   const database = env?.REMOTE_DB;
   if (!database) return false;
-  if (!schemaReadyByDatabase.has(database)) {
-    const ready = (async () => {
+  if (!schemaReadyDatabases.has(database)) {
       await database.prepare(`
         CREATE TABLE IF NOT EXISTS question_weekly_activity (
           question_id TEXT NOT NULL,
@@ -137,10 +137,8 @@ export async function ensureQuestionTrendSchema(env) {
         CREATE INDEX IF NOT EXISTS idx_question_weekly_activity_recent
         ON question_weekly_activity (week_start, selected_count DESC)
       `).run();
-    })();
-    schemaReadyByDatabase.set(database, ready);
+    schemaReadyDatabases.add(database);
   }
-  await schemaReadyByDatabase.get(database);
   return true;
 }
 

@@ -114,20 +114,23 @@ export async function handleContactApi(request, env, now = Date.now()) {
   const elapsed = Number(data.elapsedMs);
   const bot = Boolean(cleanText(data.hp, 200, true)) || !Number.isFinite(elapsed) || elapsed < CONTACT_LIMITS.minElapsedMs;
   const id = crypto.randomUUID();
-  await db.prepare(`INSERT INTO contact_messages
+  // 2026-12-05（F1 Codex 12）：本文の受付と同じ1つの文で、通知の枠（直近24時間）を確保する。同時に届いても、
+  // 残り1枠を取れるのは1件だけ（前は両方が先に自分を「送信中」にしてから数え、両方とも見送ることがあった）。
+  const stored = await db.prepare(`INSERT INTO contact_messages
     (id, site, created_at, name, email, message, extra_json, verdict, mail_status)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(id, match.key, now, name, email, message, JSON.stringify(extra), bot ? 'bot' : 'ok', bot ? 'not_sent' : 'sending')
-    .run();
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?,
+      CASE WHEN ? = 1 THEN 'not_sent'
+        WHEN (SELECT COUNT(*) FROM contact_messages WHERE created_at > ? AND mail_status IN ('sending', 'sent', 'failed')) >= ? THEN 'skipped_limit'
+        ELSE 'sending' END
+    RETURNING mail_status`)
+    .bind(id, match.key, now, name, email, message, JSON.stringify(extra), bot ? 'bot' : 'ok', bot ? 1 : 0, now - 86_400_000, CONTACT_LIMITS.mailsPerDay)
+    .first();
   if (bot) return reply({ ok: true });
 
   let status = 'failed';
   let resendId = null;
   try {
-    const sentToday = await db.prepare(`SELECT COUNT(*) AS n FROM contact_messages
-      WHERE created_at > ? AND mail_status IN ('sending', 'sent', 'failed') AND id <> ?`)
-      .bind(now - 86_400_000, id).first();
-    if (Number(sentToday?.n || 0) >= CONTACT_LIMITS.mailsPerDay) {
+    if (stored?.mail_status === 'skipped_limit') {
       status = 'skipped_limit';
     } else if (env.RESEND_API_KEY && env.CONTACT_NOTIFY_TO) {
       const mail = buildContactMail({ site: match.site, name, email, message, extra, now });
