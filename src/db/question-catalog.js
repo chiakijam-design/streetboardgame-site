@@ -48,13 +48,20 @@ export function quarantineQuestionCatalogRow(db, quarantinedAt, reason, updatedA
     `).bind(quarantinedAt, reason, updatedAt, questionId).run();
 }
 
-export function insertApprovedQuestionCatalogRow(db, questionId, sourceRef, title, category, choicesJson, useChallenge, useLive, createdAt, updatedAt) {
+// 2026-12-04（Astra 見直し07）：採用の公開登録。同じ一括の中で候補がこの番号で採用済みになったときだけ入れ、
+// 番号は候補ごとに決まった値なので、同じ候補を2回採用しても公開は1件のまま。
+export function approvedQuestionCatalogInsertStatement(db, questionId, sourceRef, title, category, choicesJson, useChallenge, useLive, createdAt, updatedAt, submissionId) {
   return db.prepare(`
       INSERT INTO question_catalog
         (question_id, source_kind, source_ref, title, category, choices_json, status,
           use_challenge, use_live, created_at, updated_at)
-      VALUES (?, 'custom', ?, ?, ?, ?, 'approved', ?, ?, ?, ?)
-    `).bind(questionId, sourceRef, title, category, choicesJson, useChallenge, useLive, createdAt, updatedAt).run();
+      SELECT ?, 'custom', ?, ?, ?, ?, 'approved', ?, ?, ?, ?
+      WHERE EXISTS (
+        SELECT 1 FROM question_submissions
+        WHERE submission_id = ? AND status = 'approved' AND catalog_id = ?
+      )
+      ON CONFLICT(question_id) DO NOTHING
+    `).bind(questionId, sourceRef, title, category, choicesJson, useChallenge, useLive, createdAt, updatedAt, submissionId, questionId);
 }
 
 export function saveQuestionCatalogRow(db, questionId, sourceKind, sourceRef, title, category, choicesJson, status, useChallenge, useLive, createdAt, updatedAt) {
