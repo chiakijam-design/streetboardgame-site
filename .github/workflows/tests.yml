@@ -78,13 +78,18 @@ jobs:
           echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-downloaded-packages > /dev/null
           if ls ~/.cache/playwright-apt/*.deb > /dev/null 2>&1; then sudo cp ~/.cache/playwright-apt/*.deb /var/cache/apt/archives/; fi
           for attempt in 1 2; do
-            if timeout 900 sh -c 'pnpm exec playwright install-deps chromium webkit && pnpm exec playwright install chromium webkit'; then break; fi
+            if timeout --kill-after=20 900 sh -c 'pnpm exec playwright install-deps chromium webkit && pnpm exec playwright install chromium webkit'; then break; fi
             if [ "$attempt" = 2 ]; then exit 1; fi
-            echo '取り込みが失敗・時間切れ。1回だけやり直す。'
+            echo '取り込みが失敗・時間切れ。残った apt を止め、取り込み先を変えて1回だけやり直す。'
+            sudo pkill -9 -x apt-get || true
+            sudo pkill -9 -x dpkg || true
+            for i in $(seq 1 30); do sudo fuser /var/lib/dpkg/lock-frontend /var/lib/apt/lists/lock > /dev/null 2>&1 || break; sleep 2; done
             sudo dpkg --configure -a || true
+            if [ -f /etc/apt/apt-mirrors.txt ]; then sudo sed -i '1i http://archive.ubuntu.com/ubuntu/' /etc/apt/apt-mirrors.txt; fi
           done
           mkdir -p ~/.cache/playwright-apt
           cp /var/cache/apt/archives/*.deb ~/.cache/playwright-apt/ 2> /dev/null || true
+          echo "覚えておく .deb: $(ls ~/.cache/playwright-apt | wc -l) 個"; du -sh ~/.cache/ms-playwright ~/.cache/playwright-apt || true
       - name: Save Playwright browsers and OS packages
         if: steps.pw-cache.outputs.cache-hit != 'true'
         continue-on-error: true
