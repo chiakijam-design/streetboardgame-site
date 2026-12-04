@@ -5,9 +5,9 @@ import { scanQuestionSafety } from './safety.js';
 import { getQuestionTrendMetrics } from './trends.js';
 import { consumeCostBudget, costBudgetResponse } from '../cost/guard.js';
 import { ensureQuestionSchema } from '../db/question-schema.js';
-import { questionSubmissionInsertStatement, readPendingQuestionSubmissionsPage, readQuestionSubmissionsForOperations, countPendingQuestionSubmissions, readQuestionSubmissionForReview, saveQuestionSubmissionReview } from '../db/question-submissions.js';
+import { questionSubmissionInsertStatement, readPendingQuestionSubmissionsPage, readQuestionSubmissionsForOperations, countPendingQuestionSubmissions, readQuestionSubmissionForReview, questionSubmissionReviewStatement } from '../db/question-submissions.js';
 import { questionSubmissionFlagsInsertStatement } from '../db/question-submission-flags.js';
-import { readPublicQuestionCatalog, readQuestionCatalogForOperations, readQuestionCatalogReportTarget, quarantineQuestionCatalogRow, insertApprovedQuestionCatalogRow, saveQuestionCatalogRow, readQuestionCatalogRowForOperations } from '../db/question-catalog.js';
+import { readPublicQuestionCatalog, readQuestionCatalogForOperations, readQuestionCatalogReportTarget, quarantineQuestionCatalogRow, approvedQuestionCatalogInsertStatement, saveQuestionCatalogRow, readQuestionCatalogRowForOperations } from '../db/question-catalog.js';
 import { readQuestionSelectionStats, addQuestionSelectionStat, readQuestionSelectionStatsForOperations } from '../db/question-selection-stats.js';
 import { countRecentQuestionSelectionEventsByIp, countRecentQuestionSelectionEventsByDevice, insertQuestionSelectionEvent } from '../db/question-selection-events.js';
 import { insertQuestionReport, countQuestionReports, readQuestionReportsForOperations } from '../db/question-reports.js';
@@ -401,6 +401,7 @@ async function reviewSubmission(request, env, submissionId) {
   const now = Date.now();
   const reviewNote = sanitizeShortText(body.reviewNote, 300);
   let catalogId = null;
+  const statements = [];
   if (decision === 'approved') {
     const question = sanitizeQuestion({
       title: body.title || current.title,
@@ -408,22 +409,32 @@ async function reviewSubmission(request, env, submissionId) {
       sourceQuestionId: current.source_question_id,
     });
     const isEnglishSubmission = String(current.source_mode || '').endsWith('-en');
-    catalogId = `${isEnglishSubmission ? 'CUSEN' : 'CUS'}${crypto.randomUUID().replace(/-/g, '').slice(0, 20).toUpperCase()}`;
-    await insertApprovedQuestionCatalogRow(
-      env.REMOTE_DB,
-      catalogId,
-      question.sourceQuestionId,
-      question.title,
-      sanitizeShortText(body.category, 60) || (isEnglishSubmission ? 'Community questions' : 'みんなのお題'),
-      JSON.stringify(question.choices),
-      1,
-      1,
-      now,
-      now,
+    // 2026-12-04（Astra 見直し07）：番号は候補ごとに決まった値（採用のたびに新しい番号を作らない）。
+    catalogId = `${isEnglishSubmission ? 'CUSEN' : 'CUS'}${(await sha256Hex(`question-submission:${submissionId}`)).slice(0, 20).toUpperCase()}`;
+    statements.push(
+      questionSubmissionReviewStatement(env.REMOTE_DB, decision, now, reviewNote, catalogId, submissionId),
+      approvedQuestionCatalogInsertStatement(
+        env.REMOTE_DB,
+        catalogId,
+        question.sourceQuestionId,
+        question.title,
+        sanitizeShortText(body.category, 60) || (isEnglishSubmission ? 'Community questions' : 'みんなのお題'),
+        JSON.stringify(question.choices),
+        1,
+        1,
+        now,
+        now,
+        submissionId,
+      ),
     );
+  } else {
+    statements.push(questionSubmissionReviewStatement(env.REMOTE_DB, decision, now, reviewNote, catalogId, submissionId));
   }
 
-  await saveQuestionSubmissionReview(env.REMOTE_DB, decision, now, reviewNote, catalogId, submissionId);
+  // 審査済みの記録と公開の登録は、同じ一括（D1 の batch は1つの取引）で確定する。
+  // ほかのタブ・再送ですでに審査済みなら、何も変えずに 409 を返す。
+  const results = await env.REMOTE_DB.batch(statements);
+  if (Number(results?.[0]?.meta?.changes || 0) !== 1) throw apiError('submission-already-reviewed', 409);
   return json({ submissionId, status: decision, catalogId,
     question: catalogId ? await catalogQuestionForOperations(env, catalogId) : null });
 }

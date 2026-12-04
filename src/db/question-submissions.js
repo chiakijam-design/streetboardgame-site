@@ -43,10 +43,11 @@ export function readQuestionSubmissionForReview(db, submissionId) {
   `).bind(submissionId).first();
 }
 
-export function saveQuestionSubmissionReview(db, status, reviewedAt, reviewNote, catalogId, submissionId) {
+// 2026-12-04（Astra 見直し07）：まだ審査していない候補だけを審査済みにする（別のタブ・再送で二重に決めない）。
+export function questionSubmissionReviewStatement(db, status, reviewedAt, reviewNote, catalogId, submissionId) {
   return db.prepare(`
     UPDATE question_submissions
     SET status = ?, reviewed_at = ?, review_note = ?, catalog_id = ?
-    WHERE submission_id = ?
-  `).bind(status, reviewedAt, reviewNote, catalogId, submissionId).run();
+    WHERE submission_id = ? AND status = 'pending'
+  `).bind(status, reviewedAt, reviewNote, catalogId, submissionId);
 }
