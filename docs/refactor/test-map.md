@@ -109,7 +109,7 @@ W3 で D1 の文は表ごとに src/db/ へ移す（進みは `docs/refactor/wat
 
 ## `challenge_game.js`（W2：画面ごと・状態・描画に分ける）
 
-画面の DOM は単体の golden がないので、**e2e が頼り**（自動チェックで 6本並列・20〜30分）。
+画面の DOM は単体の golden がないので、**e2e が頼り**（自動チェックで 6本並列・20〜30分）。分けた前後の束の同じさは `scripts/compare-bundle/compare.mjs` で確かめる（進みは `docs/refactor/wata-split.md`）。
 
 | 単位 | 主な関数 | 守っている e2e | 守っている単体テスト |
 |---|---|---|---|

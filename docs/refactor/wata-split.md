@@ -31,7 +31,7 @@ W3-2 で、呼ぶ側は元の `bind` の引数の式を、そのままの順で�
 
 `src/challenge/rate-limit.js`・`src/analytics/` などほかのファイルの D1 の文は、W3 の対象（2つの api.js）ではないので今は動かさない。
 
-## W2：`challenge_game.js` の分け方（予定）
+## W2：`challenge_game.js` の分け方
 
 ブラウザに出す束は今と同じ1本（`dist/challenge_game-*.js`）のまま。組み立て（`tools/build-js.mjs`）の入口も `challenge_game.js` のまま変えない。分けたファイルは esbuild が1本に束ねる。
 
@@ -53,8 +53,21 @@ W3-2 で、呼ぶ側は元の `bind` の引数の式を、そのままの順で�
    - 関数でない文の並びが同じ（移した値の定数と変数は、同じ文が別の所にあればよい）
    - 元からある部品（src/i18n/ など）の中身と並びが同じ
    を機械で確かめる。そのうえで e2e（6本）で画面を確かめる。
+   道具は `scripts/compare-bundle/compare.mjs`（基準は `origin/main`。git のコミットのファイルだけで前の束を作るので、作業中のファイルは混ざらない）：
+
+   ```sh
+   node scripts/compare-bundle/compare.mjs --moved 移した宣言の名前,…
+   ```
+
+   「移した宣言」は、PR の説明に名前を全部書く（ただの値の定数と、それを書きかえる関数といっしょに移した変数だけ）。
 4. `challenge_game.js` を文字列で読む単体テスト8本は、読み先を「入口と分けたファイル全部」に向け直す（期待する中身は変えない）。
    `tools/export-localization-source.mjs`・`tools/prepare-translation-corpus.mjs`（訳の元の棚卸し）の読むファイルにも、分けたファイルを足す。
+   単体テストは `tests/helpers/challenge-game-source.mjs` から読む（入口と src/challenge-game/ のファイル全部）。
+5. 入口で使う名前がなくなった部品も、`import './…';` の形で前と同じ順番に読み込む（束の中の部品の並びを変えない）。
+
+| PR | 移したもの | 移した先 | 束の比べ |
+|---|---|---|---|
+| W2-1 | 端末への保存とリンク（26）・文言の読み出し（7）・計測と広告の場面（14）・結果の画像（8）。関数43と、移した宣言12（`BOARD_LATER_KEY`・`BOARD_LATER_KEEP_MS`・`BOARD_LATER_MAX`・`MANAGE_KEEP_MAX`・`SINGULAR_FIXES`・`trackedCreatorQuestions`・`dailyReportObserver`・`LIBRARY_LONG_BROWSE_MS`・`libraryBrowseStartedAt`・`libraryLongBrowseCompleted`・`libraryBrowseTimer`・`libraryScrollListener`） | `src/challenge-game/storage.js`・`src/challenge-game/copy.js`・`src/challenge-game/analytics.js`・`src/challenge-game/result-image.js` | 関数132が1文字も同じ・関数でない文57の並びが同じ・ほかの部品53が同じ |
 
 ### golden のキーの印（2026-12-04 本人OK で解決）
 
