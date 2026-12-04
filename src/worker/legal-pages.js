@@ -39,12 +39,13 @@ export async function legalHistoryResponse(request, env, url, path) {
 export async function legalPageResponse(request, env, url, rawPath, path) {
   const cleanLegalPath = Object.entries(LEGAL_PAGE_FILES)
     .find(([, file]) => rawPath === file)?.[0];
+  // 2026-12-04（Astra 見直し08）：転送先にクエリ（?analytics=exclude など）を引き継ぐ
   if (cleanLegalPath) {
-    return Response.redirect(url.origin + cleanLegalPath, 301);
+    return Response.redirect(url.origin + cleanLegalPath + url.search, 301);
   }
 
   if (rawPath !== '/' && rawPath.endsWith('/') && LEGAL_PAGE_FILES[path]) {
-    return Response.redirect(url.origin + path, 301);
+    return Response.redirect(url.origin + path + url.search, 301);
   }
 
   if (LEGAL_PAGE_FILES[path]) {
