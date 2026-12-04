@@ -193,7 +193,7 @@ test('運営だけが二要素認証後に表形式でお題を審査し、採�
   await page.locator('#questionFilter').selectOption('all');
   await expect(page.locator('#pendingSubmissions')).toContainText('放課後にみんなでしたいことは？');
   await expect(page.locator('#pendingSubmissions')).toContainText('重点審査：いじめ・容姿攻撃');
-  await expect(page.getByText('問題数ではなく「どの問題が出ても答え合わせで会話になる」を品質基準に、通常版・LIVE版で共通のお題を管理します。')).toBeVisible();
+  await expect(page.getByText('問題数ではなく「どの問題が出ても答え合わせで会話になる」を品質基準に、わたし理解度診断のお題を管理します。')).toBeVisible();
   await expect(page.getByText(/問題文の成立性、重複選択肢、誤字・意味不明/)).toBeVisible();
   await expect(page.locator('#allQuestions')).toContainText('一時隔離中');
   await expect(page.locator('#allQuestions')).toContainText('通報1件');
