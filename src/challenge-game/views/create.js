@@ -6,12 +6,14 @@ import { answeredQuestionCount, answerGapBeforeLater } from '../../challenge/len
 import { boardCopy } from '../../i18n/challenge-board-copy.js';
 import { challengeCompletionCopy, challengeGapCopy } from '../../i18n/challenge-completion-copy.js';
 import { challengeStartCopy } from '../../i18n/challenge-start-copy.js';
+import { questionReportCopy } from '../../i18n/question-report-copy.js';
+import { generalConsentCopy } from '../../i18n/question-consent-copy.js';
 import { questionPackBySlug, questionPackCards, packStartPlan } from '../../challenge/packs.js';
 import { QUESTION_PUBLICATION_NOTICE, QUESTION_REVIEW_CRITERIA } from '../../questions/safety.js';
 import { renderNotebookQuestionCard } from '../../challenge/question-card.js';
 import { localizedQuestionCard } from '../../i18n/display-copy.js';
 import { isEnglish, currentLocale, translateText } from '../../i18n/runtime.js';
-import { COLORS, COLOR_NAMES, QUESTION_COUNT, allCards, preferredCardId, preferredPackSlug, state } from '../../../challenge_game.js';
+import { COLORS, COLOR_NAMES, QUESTION_COUNT, allCards, preferredCardId, preferredPackSlug, state, questionCatalogReady } from '../../../challenge_game.js';
 import { creatorDraft, manageHistory, manageUrl } from '../storage.js';
 import { escapeHtml } from '../copy.js';
 import { nameErrorAttributes, nameFieldError, shell, errorView } from './common.js';
@@ -99,7 +101,7 @@ function creatorEditView() {
         <input id="question-submit-consent" type="checkbox" ${state.questionSubmissionConsent ? 'checked' : ''}
           aria-label="このクイズを友達や他の人も使えるようにする">
         <span><b>このクイズを友達や他の人も使えるようにする</b><br>
-        <small>初期状態はONです。ONのままなら、自作・編集した問題を掲載候補として運営へ送ります。外してもクイズは作れます。<br>${QUESTION_PUBLICATION_NOTICE}<br>${QUESTION_REVIEW_CRITERIA}</small></span>
+        <small>${escapeHtml(generalConsentCopy(currentLocale))}<br>${QUESTION_PUBLICATION_NOTICE}<br>${QUESTION_REVIEW_CRITERIA}</small></span>
       </label>
       <div class="challenge-builder-footer">
         ${state.questionIndex > 0 ? '<button class="challenge-secondary" data-action="previous-builder-question">← 前の問題へ戻る</button>' : ''}
@@ -128,7 +130,7 @@ function creatorQuestionEditView(card) {
         <input id="question-submit-consent" type="checkbox" ${state.questionSubmissionConsent ? 'checked' : ''}
           aria-label="このクイズを友達や他の人も使えるようにする">
         <span><b>このクイズを友達や他の人も使えるようにする</b><br>
-        <small>初期状態はONです。ONのままなら、自作・編集した問題を掲載候補として運営へ送ります。外してもクイズは作れます。<br>${QUESTION_PUBLICATION_NOTICE}<br>${QUESTION_REVIEW_CRITERIA}</small></span>
+        <small>${escapeHtml(generalConsentCopy(currentLocale))}<br>${QUESTION_PUBLICATION_NOTICE}<br>${QUESTION_REVIEW_CRITERIA}</small></span>
       </label>
       ${personalConsentView(card)}
       <button class="challenge-primary" data-action="save-question-edit">この内容で問題に戻る <span>▶</span></button>
@@ -155,13 +157,14 @@ function questionReportControls(card) {
       <option value="other">その他</option>
     </select>
     <button class="challenge-secondary" data-action="report-question" data-question-id="${escapeHtml(card.managedQuestionId)}">このお題を通報する</button>
-    <small>通報すると、このお題は確認が終わるまで公開ライブラリから非公開になります。</small>
+    <small>${escapeHtml(questionReportCopy(currentLocale, 'notice'))}</small>
   </div>`;
 }
 
 function createStartView() {
   const draft = creatorDraft();
-  const preferredCard = allCards.find((card) => card.id === preferredCardId);
+  // 2026-12-05（F1 Codex 01）：指定のお題の題名は、審査の状態を読めたあとだけ出す（読めないときは停止したお題かもしれない）
+  const preferredCard = questionCatalogReady ? allCards.find((card) => card.id === preferredCardId) : null;
   const preferredPack = questionPackBySlug(preferredPackSlug, isEnglish);
   const preferredPackQuestions = questionPackCards(allCards, preferredPackSlug, isEnglish, QUESTION_COUNT);
   const historyItems = manageHistory().slice(0, 5); // 2026-12-03 (Astra #1-5): the list shows the newest 5; older tokens stay usable until they expire

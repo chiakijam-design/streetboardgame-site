@@ -25,6 +25,9 @@ function understandingBoard(participants, count) {
 
 async function refreshBoard() {
   const { roomCode, mode } = state;
+  // 2026-12-05（F1 Codex 04）：主催者の画面では、ボードと一緒に参加人数・参加者の一覧も同じ時点の値に更新する
+  // （前は回答済みの人数だけが新しくなり「1人回答済み／0人参加」と出ることがあった）。
+  if (mode === 'manage' && state.manageToken) return refreshManageBoard(roomCode, state.manageToken);
   const response = await fetch(`/api/challenge/rooms/${roomCode}/ranking`);
   const data = await response.json();
   if (state.roomCode !== roomCode || state.mode !== mode) return;
@@ -37,6 +40,21 @@ async function refreshBoard() {
     if (state.mode === 'result' && state.result) patch.result = { ...state.result, completedParticipants: completed };
   }
   setState(patch);
+}
+
+async function refreshManageBoard(roomCode, manageToken) {
+  const response = await fetch(`/api/challenge/rooms/${roomCode}/manage`, {
+    headers: { 'x-challenge-manage-token': manageToken },
+  });
+  const data = await response.json();
+  if (state.roomCode !== roomCode || state.mode !== 'manage') return;
+  if (!response.ok) throw new Error(data.error || 'manage-forbidden');
+  setState({
+    room: data.room,
+    participants: data.participants || [],
+    ranking: data.board || [],
+    error: '',
+  });
 }
 
 function rankingView() {

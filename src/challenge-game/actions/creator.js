@@ -221,7 +221,9 @@ function replaceUnavailableDraftCards(cards, answers) {
 function deleteCreatorDraft() {
   removeStorage(CREATOR_DRAFT_KEY);
   if (pendingRoleSwap) return beginRoleSwap(pendingRoleSwap);
-  setState({ error: '' });
+  // 2026-12-05（F1 Codex 03）：消した下書きは画面の上にも残さない（「名前入力に戻る」のあとに消して作り直すと、
+  // 名前を変えるだけの分岐が消した問題と答えを新しい名前で保存し直していた）。入れた名前の欄はそのまま。
+  setState({ error: '', renamingDraft: false, cards: [], answers: [], questionIndex: 0, editingQuestion: false, editingOriginalCard: null, finishCount: 0 });
 }
 
 async function createChallengeRoom(answers) {

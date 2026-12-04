@@ -2,7 +2,11 @@
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
 import { validQuizLength } from '../challenge/length.js';
 import { isEnglish, languagePrefix, translateText } from '../i18n/runtime.js';
-import { CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_STATE_KEY, state, setState, MANAGE_KEEP_MS } from '../../challenge_game.js';
+import { CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_STATE_KEY, state, setState } from '../../challenge_game.js';
+
+// 2026-12-05（F1 Gemini 7）：主催者用の管理の記録は30日で消す。前は入口（challenge_game.js）の起動の途中より後ろで
+// 決めていたので、起動の最初に読むときだけ値がまだなく、30日を過ぎた記録も読んでいた。ここで先に決める。
+const MANAGE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
 export { saveCurrentProgress, saveCreatorDraft, creatorDraft, saveParticipantDraft, participantDraft, participantDraftKey, participantToken, saveParticipantToken, boardLaterItems, saveBoardLater, forgetBoardLater, saveManageRoom, saveRecentChallenge, paintRecentChallengeSave, manageHistory, removeStorage, challengeUrl, manageUrl, replaceManageUrl };
 

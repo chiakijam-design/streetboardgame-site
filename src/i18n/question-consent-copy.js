@@ -1,0 +1,49 @@
+// 2026-12-05（F1 Codex 15）：クイズ全体の「友達や他の人も使えるようにする」の説明。
+// 自分で作った・編集した問題は、その問題の欄で選んだときだけ送る（初期はオフ）。全体の印が効くのは、
+// 「次は私が出題する」で引き継いだクイズにある、お題ライブラリにない問題だけ。初期状態はONのまま（本人の決定 2026-11-15）。
+// Fixed UI copy only; machine translated, native-language review remains unverified (as for existing catalogs).
+const rows = `ja|初期状態はONです。ONのままなら、引き継いだクイズにあるお題ライブラリにない問題を、掲載候補として運営へ送ります。自分で作った・編集した問題は、その問題で選んだときだけ送ります。外してもクイズは作れます。
+en|This is on by default. Leave it on to send questions from a quiz you took over that are not in the question library to the team for possible publication. Questions you write or edit are sent only if you choose that for each question. You can turn it off and still create your quiz.
+es|Está activado de forma predeterminada. Si lo dejas activado, las preguntas de un cuestionario que continuaste y que no están en la biblioteca se envían al equipo como candidatas para publicarse. Las preguntas que escribes o editas solo se envían si lo eliges en cada pregunta. Puedes desactivarlo y crear igualmente tu cuestionario.
+fr|Activé par défaut. S’il reste activé, les questions d’un quiz repris qui ne figurent pas dans la bibliothèque sont envoyées à l’équipe comme candidates à la publication. Les questions que vous écrivez ou modifiez ne sont envoyées que si vous le choisissez pour chacune. Vous pouvez le désactiver et créer quand même votre quiz.
+de|Standardmäßig an. Bleibt es an, werden Fragen aus einem übernommenen Quiz, die nicht in der Fragenbibliothek sind, dem Team als Kandidaten zur Veröffentlichung gesendet. Selbst geschriebene oder bearbeitete Fragen werden nur gesendet, wenn du das bei der jeweiligen Frage auswählst. Du kannst es ausschalten und trotzdem dein Quiz erstellen.
+it|È attivo per impostazione predefinita. Se lo lasci attivo, le domande di un quiz ripreso che non sono nella libreria vengono inviate al team come candidate alla pubblicazione. Le domande che scrivi o modifichi vengono inviate solo se lo scegli per ciascuna. Puoi disattivarlo e creare comunque il quiz.
+pt|Vem ativado por padrão. Se ficar ativado, as perguntas de um quiz que você continuou e que não estão na biblioteca são enviadas à equipe como candidatas à publicação. As perguntas que você escreve ou edita só são enviadas se você escolher isso em cada pergunta. Você pode desativar e criar o quiz mesmo assim.
+ru|По умолчанию включено. Если оставить, вопросы из перенятого теста, которых нет в библиотеке, отправляются команде как кандидаты для публикации. Вопросы, которые вы пишете или меняете сами, отправляются, только если вы выберете это для каждого вопроса. Можно выключить и всё равно создать тест.
+uk|Типово увімкнено. Якщо залишити, запитання з перейнятого тесту, яких немає в бібліотеці, надсилаються команді як кандидати для публікації. Запитання, які ви пишете чи змінюєте самі, надсилаються, лише якщо ви оберете це для кожного запитання. Можна вимкнути й однаково створити тест.
+pl|Domyślnie włączone. Jeśli zostanie włączone, pytania z przejętego quizu, których nie ma w bibliotece, trafią do zespołu jako kandydaci do publikacji. Pytania, które piszesz lub edytujesz, są wysyłane tylko wtedy, gdy wybierzesz to przy danym pytaniu. Możesz to wyłączyć i nadal utworzyć quiz.
+nl|Dit staat standaard aan. Laat je het aan, dan worden vragen uit een overgenomen quiz die niet in de vragenbibliotheek staan naar het team gestuurd als kandidaat voor publicatie. Vragen die je zelf schrijft of bewerkt worden alleen verstuurd als je dat per vraag kiest. Je kunt het uitzetten en toch je quiz maken.
+sv|Det är på som standard. Om det är på skickas frågor från ett övertaget quiz som inte finns i frågebiblioteket till teamet som förslag för publicering. Frågor du skriver eller redigerar skickas bara om du väljer det för varje fråga. Du kan stänga av det och ändå skapa ditt quiz.
+da|Det er slået til som standard. Hvis det forbliver slået til, sendes spørgsmål fra en overtaget quiz, som ikke findes i spørgsmålsbiblioteket, til teamet som forslag til udgivelse. Spørgsmål, du selv skriver eller redigerer, sendes kun, hvis du vælger det for hvert spørgsmål. Du kan slå det fra og stadig oprette din quiz.
+no|Dette er på som standard. Hvis det står på, sendes spørsmål fra en overtatt quiz som ikke finnes i spørsmålsbiblioteket, til teamet som forslag til publisering. Spørsmål du skriver eller redigerer selv, sendes bare hvis du velger det for hvert spørsmål. Du kan slå det av og likevel lage quizen.
+fi|Oletuksena päällä. Jos se on päällä, jatketun visan kysymykset, joita ei ole kysymyskirjastossa, lähetetään ylläpidolle julkaisuehdotuksiksi. Itse kirjoittamasi tai muokkaamasi kysymykset lähetetään vain, jos valitset sen kunkin kysymyksen kohdalla. Voit poistaa sen käytöstä ja luoda visan silti.
+cs|Ve výchozím stavu zapnuto. Když zůstane zapnuté, otázky z převzatého kvízu, které nejsou v knihovně, se pošlou týmu jako návrhy ke zveřejnění. Otázky, které sami napíšete nebo upravíte, se pošlou jen tehdy, když to zvolíte u každé otázky. Můžete to vypnout a kvíz přesto vytvořit.
+el|Είναι ενεργό από προεπιλογή. Αν μείνει ενεργό, οι ερωτήσεις από ένα κουίζ που συνεχίσατε και δεν υπάρχουν στη βιβλιοθήκη στέλνονται στην ομάδα ως υποψήφιες για δημοσίευση. Οι ερωτήσεις που γράφετε ή επεξεργάζεστε στέλνονται μόνο αν το επιλέξετε σε κάθε ερώτηση. Μπορείτε να το απενεργοποιήσετε και να φτιάξετε το κουίζ.
+ro|Este activat implicit. Dacă rămâne activat, întrebările dintr-un quiz preluat care nu sunt în bibliotecă sunt trimise echipei ca propuneri pentru publicare. Întrebările pe care le scrii sau le editezi sunt trimise doar dacă alegi asta la fiecare întrebare. Îl poți dezactiva și tot poți crea quizul.
+hu|Alapból be van kapcsolva. Ha bekapcsolva marad, az átvett kvíz azon kérdései, amelyek nincsenek a kérdéstárban, közzétételi javaslatként a csapathoz kerülnek. A saját írású vagy szerkesztett kérdéseket csak akkor küldjük el, ha kérdésenként ezt választod. Kikapcsolhatod, és így is elkészítheted a kvízt.
+bg|По подразбиране е включено. Ако остане включено, въпросите от поет тест, които ги няма в библиотеката, се изпращат на екипа като предложения за публикуване. Въпросите, които пишете или редактирате сами, се изпращат само ако изберете това за всеки въпрос. Можете да го изключите и пак да създадете теста.
+hr|Zadano je uključeno. Ako ostane uključeno, pitanja iz preuzetog kviza kojih nema u knjižnici šalju se timu kao prijedlozi za objavu. Pitanja koja sam napišeš ili urediš šalju se samo ako to odabereš kod svakog pitanja. Možeš to isključiti i svejedno izraditi kviz.
+sk|Predvolene je zapnuté. Ak zostane zapnuté, otázky z prevzatého kvízu, ktoré nie sú v knižnici, sa pošlú tímu ako návrhy na zverejnenie. Otázky, ktoré sami napíšete alebo upravíte, sa pošlú len vtedy, keď to zvolíte pri každej otázke. Môžete to vypnúť a kvíz aj tak vytvoriť.
+tr|Varsayılan olarak açıktır. Açık kalırsa, devraldığın testte olup soru kütüphanesinde bulunmayan sorular yayın adayı olarak ekibe gönderilir. Kendi yazdığın veya düzenlediğin sorular yalnızca her soru için bunu seçersen gönderilir. Kapatıp yine de testini oluşturabilirsin.
+ar|هذا الخيار مفعّل افتراضيًا. إذا بقي مفعّلًا، تُرسل أسئلة الاختبار الذي أكملته وغير الموجودة في مكتبة الأسئلة إلى الفريق كمرشحة للنشر. أما الأسئلة التي تكتبها أو تعدّلها بنفسك فلا تُرسل إلا إذا اخترت ذلك لكل سؤال. يمكنك إيقافه وإنشاء اختبارك مع ذلك.
+he|האפשרות מופעלת כברירת מחדל. אם היא נשארת מופעלת, שאלות מחידון שהמשכת שאינן בספריית השאלות נשלחות לצוות כמועמדות לפרסום. שאלות שכתבת או ערכת בעצמך נשלחות רק אם בחרת בכך בכל שאלה. אפשר לכבות אותה ועדיין ליצור את החידון.
+hi|यह शुरू से चालू रहता है। चालू रहने पर, आगे बढ़ाए गए क्विज़ के वे सवाल जो सवाल लाइब्रेरी में नहीं हैं, प्रकाशन के उम्मीदवार के रूप में टीम को भेजे जाते हैं। आपके लिखे या बदले सवाल तभी भेजे जाते हैं जब आप हर सवाल पर यह चुनें। इसे बंद करके भी क्विज़ बना सकते हैं।
+bn|এটি শুরু থেকেই চালু থাকে। চালু থাকলে, এগিয়ে নেওয়া কুইজের যে প্রশ্নগুলো প্রশ্ন লাইব্রেরিতে নেই সেগুলো প্রকাশের প্রার্থী হিসেবে টিমের কাছে পাঠানো হয়। আপনার লেখা বা সম্পাদনা করা প্রশ্ন শুধু তখনই পাঠানো হয় যখন আপনি প্রতিটি প্রশ্নে তা বেছে নেন। এটি বন্ধ করেও কুইজ তৈরি করা যায়।
+id|Ini aktif secara bawaan. Jika tetap aktif, pertanyaan dari kuis yang kamu lanjutkan yang tidak ada di pustaka pertanyaan dikirim ke tim sebagai kandidat untuk dipublikasikan. Pertanyaan yang kamu tulis atau ubah sendiri hanya dikirim jika kamu memilihnya di setiap pertanyaan. Kamu bisa mematikannya dan tetap membuat kuis.
+ms|Ini dihidupkan secara lalai. Jika kekal hidup, soalan daripada kuiz yang anda sambung yang tiada dalam pustaka soalan dihantar kepada pasukan sebagai calon untuk diterbitkan. Soalan yang anda tulis atau sunting sendiri hanya dihantar jika anda memilihnya bagi setiap soalan. Anda boleh mematikannya dan masih mencipta kuiz.
+th|ค่าเริ่มต้นคือเปิด หากเปิดไว้ คำถามจากควิซที่คุณรับต่อมาซึ่งไม่มีในคลังคำถามจะถูกส่งให้ทีมงานเป็นตัวเลือกสำหรับเผยแพร่ คำถามที่คุณเขียนหรือแก้ไขเองจะส่งเฉพาะเมื่อคุณเลือกในแต่ละข้อ คุณปิดได้และยังสร้างควิซได้ตามปกติ
+vi|Mặc định đang bật. Nếu để bật, các câu hỏi trong bài quiz bạn tiếp nhận mà không có trong thư viện câu hỏi sẽ được gửi cho đội ngũ làm ứng viên để đăng. Câu hỏi bạn tự viết hoặc chỉnh sửa chỉ được gửi nếu bạn chọn ở từng câu. Bạn có thể tắt mà vẫn tạo được quiz.
+ko|기본으로 켜져 있습니다. 켜 두면 이어받은 퀴즈에 있는 질문 중 질문 라이브러리에 없는 질문을 게재 후보로 운영팀에 보냅니다. 직접 만들거나 편집한 질문은 그 질문에서 선택했을 때만 보냅니다. 꺼도 퀴즈를 만들 수 있습니다.
+zh-Hans|默认开启。保持开启时，接手的测验中不在题库里的题目会作为发布候选发送给团队。你自己写的或编辑过的题目，只有在该题中选择时才会发送。关闭后也能创建测验。
+zh-Hant|預設為開啟。保持開啟時，接手的測驗中不在題庫裡的題目會作為發布候選傳送給團隊。你自己寫的或編輯過的題目，只有在該題中選擇時才會傳送。關閉後也能建立測驗。`;
+
+const TABLE = Object.freeze(Object.fromEntries(rows.split('\n').map((row) => {
+  const index = row.indexOf('|');
+  return [row.slice(0, index), row.slice(index + 1)];
+})));
+
+export function generalConsentCopy(locale) {
+  return TABLE[locale] || TABLE.en;
+}
+
+export const GENERAL_CONSENT_COPY_LOCALES = Object.freeze(Object.keys(TABLE));

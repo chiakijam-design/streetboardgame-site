@@ -45,7 +45,7 @@ LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削
 - `/question-ops` signs in through `/api/questions/admin/session` (token + TOTP, `src/admin/`). The page and every `/api/questions/admin/*` API sit behind Cloudflare Access.
 - `migrations/0034_question_quality_20261115.sql` is a data fix (duplicates hidden, unclear titles reworded); its change list is `docs/records/question-quality-20261115.md`.
 - Do not expose `LIVE_ADMIN_TOKEN` or the TOTP secret in static assets or browser code.
-- The "このクイズを友達や他の人も使えるようにする" checkbox is ON by default (owner decision, confirmed 2026-11-15). While it stays ON, custom or edited questions are sent to `/question-ops` as library candidates; creators can turn it off and still create the quiz. The screen states that it starts ON.
+- The "このクイズを友達や他の人も使えるようにする" checkbox is ON by default (owner decision, confirmed 2026-11-15). While it stays ON, questions from a quiz taken over with "次は私が出題する" that are not in the question library are sent to `/question-ops` as library candidates; creators can turn it off and still create the quiz. The screen states that it starts ON. Questions the creator writes or edits have their own per-question checkbox, OFF by default, and are sent only when it is ticked (`submissionEligibleCards` in `src/questions/personal-library.js`). The screen text is `src/i18n/question-consent-copy.js` (2026-12-05).
 - Configure all three Worker secrets before using the moderation page: `LIVE_ADMIN_TOKEN`,
   `LIVE_ADMIN_TOTP_SECRET`, and `LIVE_ADMIN_SESSION_SECRET`. Each secret must meet the
   validation in `src/admin/auth.js`; production fails closed with HTTP 503 when they are absent.
