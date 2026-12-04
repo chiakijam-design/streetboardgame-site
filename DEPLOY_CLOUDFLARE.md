@@ -57,7 +57,7 @@ LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削
 
 1. Commit changes in this folder.
 2. Push to `chiakijam-design/streetboardgame-site`.
-3. Wait for Cloudflare Pages / Workers to redeploy.
+3. Wait for Workers Builds (`streetboardgame`) to deploy `main`.
 4. Verify `https://streetboardgame.com`.
 5. Confirm Workers & Pages > `streetboardgame` > Observability is enabled and Invocation Logs remain disabled to avoid storing capability URLs.
 
@@ -66,10 +66,10 @@ LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削
 Check these after a deployment:
 
 - `/` loads the top screen.
-- `/?screen=intro` opens the how-to-play screen.
-- `/?screen=about&to=contact` opens About and scrolls to the contact form.
+- `/challenge-guide` opens the how-to-play page.
+- `/about?to=contact` opens About and scrolls to the contact form.
 - `/watachan` redirects to `/`.
-- `/contact` redirects to `/?screen=about&to=contact`.
+- `/contact` redirects to `/about?to=contact`.
 - `assets/ogp-challenge-v4.jpg` (and `assets/ogp-challenge-en-v2.jpg` for English) is reachable for SNS previews.
 - `/live-challenge`, `/pricing`, `/refund-policy` and `/creator-terms` answer 410.
 
