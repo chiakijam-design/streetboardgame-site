@@ -29,7 +29,7 @@ e2e のテストで固めてある画面の形は、本人が決めたもので�
 
 ## 計測・広告・配信
 
-- GA4・Clarity は日本からの接続だけで動かす（`src/analytics/passive-policy.js` の GOOGLE_NO_CONSENT_COUNTRIES）。Cookie などの同意の画面はサイトに出さない。海外を含む全部の国の数は、Cookie を使わない Cloudflare の集計で数える（2026-11-22）。
+- GA4・Clarity は日本からの接続だけで動かす（国の一覧は `src/analytics/jp-ga4-policy.js` の GOOGLE_ANALYTICS_COUNTRIES の1か所。Worker の国の確かめ・`japanGA4Mode`・`src/analytics/passive-policy.js` の GOOGLE_NO_CONSENT_COUNTRIES はここを読む）。Cookie などの同意の画面はサイトに出さない。海外を含む全部の国の数は、Cookie を使わない Cloudflare の集計で数える（2026-11-22）。
 - 海外の計測では、クエリ付きのアドレスと参照元を数えない（部屋の番号などを外へ送らないため）。
 - 訪問数は人だけで数える。ロボット・点検は入れない。AI の読み取りは遮断しない。
 - 国ごとに変わる HTML と、リクエストごとに変わる CSP の値を扱うため、HTML はキャッシュしない（テストで確かめている）。

@@ -50,8 +50,9 @@ LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削
   `LIVE_ADMIN_TOTP_SECRET`, and `LIVE_ADMIN_SESSION_SECRET`. Each secret must meet the
   validation in `src/admin/auth.js`; production fails closed with HTTP 503 when they are absent.
 - `/question-ops` is intentionally unlinked, `noindex`, and `no-store`, but the URL itself is not
-  treated as a security boundary. The signed 15-minute two-factor session protects every read and
+  treated as a security boundary. The signed two-factor session protects every read and
   write API. Cloudflare Access (operator email) is the outer gate.
+- 管理セッションの期限は、ふつうは15分、ログインの画面で「このパソコンでは14日間、再認証を省略する」を選んだ端末は14日間（`src/admin/auth.js`）。共用の端末では印を外し、使い終わったら「この端末の認証を解除」を押す。全部の端末のセッションを止めるときは `LIVE_ADMIN_SESSION_SECRET` を交換する（2026-12-04）。
 
 ## Manual GitHub Flow
 

@@ -1,3 +1,13 @@
+# 今の仕様（2026-12-04 時点・ここが正）
+
+この資料の下の英語の本文は、日本だけを対象にしていた時点（2026-11-05〜11-21）の記録と、その後の GA4・Clarity の見直しの記録が混ざっている。今の動きは次のとおり（コードは `src/analytics/pv-regions.js`・`src/analytics/jp-ga4-policy.js`・`src/analytics/passive-policy.js`）。
+
+- Cloudflare の閲覧数（Cookie なし・同意の画面なし）：日本は 2026-11-07 00:00、日本以外と地域不明は 2026-11-22 00:00（日本時間）から。除外の条件は `docs/GLOBAL_PV_MEASUREMENT.md` の先頭。
+- Google Analytics 4・Microsoft Clarity：日本からの接続だけ（国の一覧は `src/analytics/jp-ga4-policy.js` の GOOGLE_ANALYTICS_COUNTRIES の1か所）。Clarity は 2026-11-19 に再開した（下の記録）。
+- 下の本文の「日本以外はすべて止める」「Clarity は止める」は、その時点の記録で、今の動きではない。
+
+# 当時の記録
+
 # Passive measurement policy — 2026-11-05
 
 This supersedes the consent-dialog design in release 368b156. The operator requested no measurement prompts, banners, advance-notice bars or measurement controls on use screens, in all 34 languages. Ordinary provider, purpose, processing/reuse and stop information stays inside the privacy page. No substitute widget is introduced.
