@@ -35,7 +35,10 @@ test('normal creation limit is atomic, scope-separated, expires, and stores no r
   assert.ok(db.prepare('SELECT rate_key FROM rate_limits').all().every(row => !row.rate_key.includes('192.0.2.')));
   db.close();
 });
-test('only normal POST creation is limited, returns Retry-After, never blocks GET or other IP', async () => {
+test('only normal POST creation is limited, returns Retry-After, never blocks GET or other IP', async (t) => {
+  // 2026-12-04：1分ごとの数え方なので、本当の時刻のままだと途中で1分の区切りをまたいだときだけ数が戻って落ちていた。
+  // 時刻を1分の途中（30秒）で止めて、決まりの中身（1分に30回まで・31回目は 429）はそのまま確かめる。
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_030_000 });
   const db = database(); const env = { REMOTE_DB: adapter(db) };
   const call = (method, path = '/api/challenge/rooms', ip = '192.0.2.4') => handleChallengeApi(new Request(`https://example.com${path}`, { method,
     headers: { 'CF-Connecting-IP': ip }, ...(method === 'POST' ? { body: '{}' } : {}), }), env, path);
