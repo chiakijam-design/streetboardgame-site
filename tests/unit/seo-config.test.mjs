@@ -90,7 +90,8 @@ test('公開説明は現行の二本立てと答え合わせ中心の方針に�
 
 test('運営画面は検索除外・キャッシュ禁止・参照元非送信を重ねて指定する', async () => {
   const headers = await readFile('_headers', 'utf8');
-  const worker = await readFile('_worker.js', 'utf8');
+  // 2026-12-04（W1）：運営の画面の段は _worker.js から src/worker/ops-page.js に移した（中身は同じ）。
+  const worker = await readFile('src/worker/ops-page.js', 'utf8');
 
   for (const route of ['/question-ops']) {
     const escapedRoute = route.replace('/', '\\/');

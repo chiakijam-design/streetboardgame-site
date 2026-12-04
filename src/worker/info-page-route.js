@@ -1,0 +1,38 @@
+// 2026-12-04（作り直し W1）：_worker.js の handleRequest から移した、説明ページ（遊び方・About・製品版）の段。中身は変えていない。
+import { infoPageMarkup, infoPageFontStyles } from '../generated/info-pages.js';
+import { INFO_PAGES } from './info-pages.js';
+import { applySeoMeta } from './page-meta.js';
+
+// 説明ページ（トップの組み立てに中身と SEO の印を入れる）
+export async function infoPageResponse(request, env, url, rawPath, path) {
+  const pageMap = INFO_PAGES;
+
+  if (rawPath !== '/' && rawPath.endsWith('/') && pageMap[path]) {
+    return Response.redirect(url.origin + path, 301);
+  }
+
+  if (pageMap[path]) {
+    const indexUrl = new URL('/index.html', url.origin);
+    const indexRequest = new Request(indexUrl.toString(), {
+      method: 'GET',
+      headers: request.headers,
+    });
+    const response = await env.ASSETS.fetch(indexRequest);
+    const html = await response.text();
+    const headers = new Headers(response.headers);
+    headers.set('content-type', 'text/html; charset=UTF-8');
+    let rendered = html.replace(
+      /<div id="root"[^>]*>[\s\S]*?<\/div><!-- \/home-prerender -->/,
+      () => `<div id="root" aria-live="polite">${infoPageMarkup[path]}</div><!-- /home-prerender -->`,
+    );
+    if (infoPageFontStyles[path]) {
+      rendered = rendered
+        .replace(/<link id="brand-font-styles" data-href="[^"]+"/, `<link id="brand-font-styles" data-page-subset="true" data-href="${infoPageFontStyles[path]}"`)
+        .replace(/(<noscript id="brand-font-fallback"><link href=")[^"]+/, `$1${infoPageFontStyles[path]}`);
+    }
+    return new Response(applySeoMeta(rendered, pageMap[path]), {
+      status: 200,
+      headers,
+    });
+  }
+}
