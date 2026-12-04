@@ -127,6 +127,12 @@ function maskText(text, nonce) {
   return out;
 }
 const pick = (html, re) => { const m = html.match(re); return m ? m[1] : null; };
+// 見出しの文字だけを記録用に取り出す（タグの中身は捨てる。画面に出すものではない）。
+function textOnly(html) {
+  if (html == null) return null;
+  const text = html.split('<').map((part, index) => (index === 0 ? part : part.slice(part.indexOf('>') + 1))).join('');
+  return text.replace(/\s+/g, ' ').trim().slice(0, 120);
+}
 
 async function describe(response, cspTable) {
   const csp = response.headers.get('content-security-policy') || '';
@@ -153,7 +159,7 @@ async function describe(response, cspTable) {
       record.body.title = pick(text, /<title>([\s\S]*?)<\/title>/i);
       record.body.canonical = pick(text, /<link\b[^>]*rel="canonical"[^>]*href="([^"]*)"/i);
       record.body.robots = pick(text, /<meta\b[^>]*name="robots"[^>]*content="([^"]*)"/i);
-      record.body.h1 = pick(text, /<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) ?? null;
+      record.body.h1 = textOnly(pick(text, /<h1\b[^>]*>([\s\S]*?)<\/h1>/i));
     } else if (/application\/json/i.test(type) && text.length < 2000) {
       record.body.json = JSON.parse(text);
     } else if (text.length < 400) {
