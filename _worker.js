@@ -16,6 +16,8 @@ import { pvRegionMode } from './src/analytics/pv-regions.js';
 import { pvPublicPath } from './src/analytics/pv-policy.js';
 import { applySeoMeta, applyChallengeLibraryMeta, selectQuestionDataScript, applyChallengeShareMeta } from './src/worker/page-meta.js';
 import { INFO_PAGES } from './src/worker/info-pages.js';
+import { renderNotFound } from './src/worker/not-found.js';
+import { staticAssetResponse } from './src/worker/static-assets.js';
 import { withSecurityHeaders } from './src/worker/security-headers.js';
 import { handleScheduled } from './src/worker/scheduled.js';
 // LIVE ended (2026-10-23) and its code was removed (2026-11-15). The Durable
@@ -30,9 +32,6 @@ export { LiveRoomCoordinator, LiveVoteShard } from './src/retired/durable-object
 
 // Only Japanese and English pages are offered for search indexing (see src/i18n/locales.js).
 const SEARCH_INDEXED_LOCALES = new Set(SEARCH_LOCALE_LIST);
-// 2026-11-27 (Codex review 11/26 #2-12): translation scripts are named by a hash of their content (tools/build-public-locale-pages.mjs), so they are cached for a year too.
-const HASHED_BUILD_ASSET_PATH = /^\/(?:dist\/(?:[a-z0-9_]+-[a-z0-9]{8}\.js|[a-z0-9-]+-[a-f0-9]{12}\.css)|assets\/vendor\/react(?:-dom)?\.production\.min-[a-f0-9]{12}\.js|locale-assets\/[a-z]{2}(?:-[A-Za-z]{4})?-[a-f0-9]{12}\.js)$/i;
-const VERSIONED_STATIC_ASSET_PATH = /\.(?:css|js|png|jpe?g|svg|webp|woff2)$/i;
 const RETIRED_GAME_PATHS = new Set([
   '/love',
   '/friends',
@@ -447,46 +446,7 @@ async function handleRequest(request, env) {
       return renderNotFound(request, env);
     }
 
-    if (response.ok && (path === '/llms.txt' || /^\/assets\/locale-share-v2\/[a-z-]+\.jpg$/i.test(path))) {
-      const headers = new Headers(response.headers);
-      if (path === '/llms.txt') headers.set('content-type', 'text/plain; charset=UTF-8');
-      else headers.set('cache-control', 'public, max-age=86400, stale-while-revalidate=604800');
-      return new Response(response.body, { status: response.status, headers });
-    }
-
-    if (response.ok && (HASHED_BUILD_ASSET_PATH.test(url.pathname) || isVersionedStaticAsset(url))) {
-      const headers = new Headers(response.headers);
-      headers.set('cache-control', 'public, max-age=31536000, immutable');
-      return new Response(response.body, { status: response.status, headers });
-    }
-
-    return response;
-}
-
-async function renderNotFound(request, env, locale = 'ja') {
-  const origin = new URL(request.url).origin;
-  const headers = {
-    'content-type': 'text/html; charset=UTF-8',
-    'cache-control': 'no-cache, must-revalidate',
-    'x-robots-tag': 'noindex, follow',
-  };
-  if (request.method === 'HEAD') return new Response(null, { status: 404, headers });
-  const template = await env.ASSETS.fetch(new Request(new URL('/404.html', origin)));
-  let html = await template.text();
-  if (!template.ok) headers['content-type'] = 'text/plain; charset=UTF-8';
-  else if (locale !== 'ja') {
-    try {
-      const dictionary = await env.ASSETS.fetch(new Request(new URL(`/locale-assets/${locale}.json`, origin)));
-      if (dictionary.ok) html = localizePublicHtml(html, await dictionary.json(), new URL(`/${locale}/`, origin), [], { errorPage: true });
-    } catch { /* 訳が読めなくても案内ページを返す。 */ }
-  }
-  return new Response(html, { status: 404, headers });
-}
-
-function isVersionedStaticAsset(url) {
-  const version = String(url.searchParams.get('v') || '');
-  return VERSIONED_STATIC_ASSET_PATH.test(url.pathname)
-    && /^[a-z0-9][a-z0-9._-]{0,63}$/i.test(version);
+    return staticAssetResponse(response, url, path);
 }
 
 function jsonResponse(data, status = 200, extraHeaders) {

@@ -51,7 +51,8 @@ test('#2-7 #2-8 expired/full screens keep a way to play; Stories button copies t
 });
 
 test('#2-12 hashed translation scripts are cached for a year', async () => {
-  const worker = await readFile(new URL('_worker.js', root), 'utf8');
+  // 2026-12-04（W1）：キャッシュの決まりは _worker.js から src/worker/static-assets.js に移した（中身は同じ）。
+  const worker = await readFile(new URL('src/worker/static-assets.js', root), 'utf8');
   const pattern = new RegExp(worker.match(/const HASHED_BUILD_ASSET_PATH = \/(.*)\/i;/)[1], 'i');
   assert.ok(pattern.test('/locale-assets/es-9735f088cdbf.js'));
   assert.ok(pattern.test('/locale-assets/zh-Hans-c15f41a39f96.js'));
