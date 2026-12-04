@@ -1,5 +1,6 @@
 import { PUBLIC_LOCALES } from './src/generated/public-locales.js';
 import { pvRegionMode } from './src/analytics/pv-regions.js';
+import { GOOGLE_ANALYTICS_COUNTRIES } from './src/analytics/jp-ga4-policy.js';
 import { pvPublicPath } from './src/analytics/pv-policy.js';
 import { withSecurityHeaders } from './src/worker/security-headers.js';
 import { handleScheduled } from './src/worker/scheduled.js';
@@ -26,7 +27,8 @@ export { LiveRoomCoordinator, LiveVoteShard } from './src/retired/durable-object
 export default {
   async fetch(request, env) {
     const pvMode = pvRegionMode(request.cf); // Capture trusted metadata before Request cloning.
-    const googleRegion = request.cf?.country === 'JP' ? { country: 'JP' } : null;
+    // 2026-12-04（Astra 見直し23）：国の一覧は src/analytics/jp-ga4-policy.js の GOOGLE_ANALYTICS_COUNTRIES（いまは日本だけ・動きは同じ）
+    const googleRegion = GOOGLE_ANALYTICS_COUNTRIES.includes(request.cf?.country) ? { country: request.cf.country } : null;
     // These HTML documents are rewritten with a fresh nonce and choice UI.
     // A template's validator cannot validate the rewritten representation.
     if (/^(?:GET|HEAD)$/.test(request.method) && pvPublicPath(new URL(request.url).pathname, PUBLIC_LOCALES)) {

@@ -23,9 +23,10 @@ SQLトリガーとブラウザー通知の完全性は区別する。過去分�
 
 ## 通常版ルーム作成の連続アクセス制限
 
-対象は `POST /api/challenge/rooms` だけ。同一Cloudflare接続元IP・固定1分60回まで。
-61回目以降は429とRetry-After。GET、通常回答、LIVE定期通信、Stripe Webhookはこの制限の対象外。
-既存D1 `live_rate_limits` に原子的UPSERTで加算し、時間窓を含むハッシュだけを保存する。
+対象は `POST /api/challenge/rooms`。同一Cloudflare接続元IP・固定1分30回まで（`src/challenge/rate-limit.js` の CHALLENGE_CREATE_LIMIT=30）。
+31回目以降は429とRetry-After（2026-12-04 に実装と合わせて直した。前は「60回」と書いていた）。
+参加・回答・送信・やり直し・理解度ボードは別の枠（同じ接続元・1分ごと）で、`CHALLENGE_PLAY_LIMITS` の参加120回・回答1200回・送信120回・やり直し120回・ボード120回。共有の流れの記録は1分120回、日ごとの操作・共有ボタンの記録は同じ参加の印ごとに1分12回。
+D1 `rate_limits` に原子的UPSERTで加算し、時間窓を含む HMAC（`src/security/sender-key.js`）だけを保存する（LIVE の `live_rate_limits` は2026-11-15に削除）。
 有効期間2分、既存の毎時Cronで期限切れを削除するため物理削除には最大約1時間の遅れがある。
 CF-Connecting-IPまたはD1のないローカルKV経路では作成制限を適用しない。本番はD1・Cloudflare経路。
 共有IPや境界直前直後のバースト、分散アクセスには限界がある。エッジWAFルールの追加ではない。

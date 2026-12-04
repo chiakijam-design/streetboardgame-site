@@ -1,7 +1,7 @@
-import {japanGA4Mode} from './jp-ga4-policy.js';
+import {japanGA4Mode, GOOGLE_ANALYTICS_COUNTRIES} from './jp-ga4-policy.js';
 // Only the purpose-limited Japan direct-GA4 configuration has been cleared.
 // Do not infer it from Cloudflare's country decision or from an old Allow record.
-export const GOOGLE_NO_CONSENT_COUNTRIES = Object.freeze(['JP']);
+export const GOOGLE_NO_CONSENT_COUNTRIES = GOOGLE_ANALYTICS_COUNTRIES; // 2026-12-04：中身は jp-ga4-policy.js の1か所
 export function injectGooglePolicy(html, cf) {
   if (!/src=["']\/analytics\.js(?:[?"'])/.test(html) || html.includes('__WATACHAN_GOOGLE_ANALYTICS_POLICY__')) return html;
   const mode = japanGA4Mode(cf);

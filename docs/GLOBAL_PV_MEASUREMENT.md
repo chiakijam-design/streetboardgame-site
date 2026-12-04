@@ -1,3 +1,15 @@
+# 今の仕様（2026-12-04 時点・ここが正）
+
+この資料の下の英語の本文は、同意の画面を出して「許可した人だけ」を数えていた最初の設計の記録（2026-11-05 に同意の画面は終了）。今の動きは次のとおりで、コードは `global-pv.js`・`src/analytics/pv-regions.js`・`src/analytics/pv-policy.js`、決まりは AGENTS.md の「計測・広告・配信」。
+
+- 何を数えるか：Cloudflare Web Analytics（Cookie を使わない）で、公開ページ（34言語の一覧にあるページ）を開いた回数。同意の画面・バナー・ボタンは出さない（2026-11-05 本人）。
+- いつから・どの国：日本からの接続は 2026-11-07 00:00（日本時間）から、日本以外と地域が分からない接続は 2026-11-22 00:00（日本時間）から（`PV_NOTICE_START_UTC`・`PV_ALL_REGIONS_START_UTC`）。それより前の海外の数は、同意した人だけの数なので、続けて比べない。
+- 数えないもの：前に保存した拒否（`cf_pv=off` など）、`?analytics=exclude` と運営者の除外、GPC・Do Not Track、自動操作、端末の保存が使えないとき、クエリやハッシュの付いた住所（部屋の番号などを送らない）、秘密の値らしいものを含む住所・参照元、公開の一覧にないページ。
+- 別のもの：Google Analytics 4 と Microsoft Clarity は日本からの接続だけ（`src/analytics/jp-ga4-policy.js` の GOOGLE_ANALYTICS_COUNTRIES）。Cloudflare の数と GA4 の数は足さない。
+- 国ごとの法的な適否や、外部の事業者の側の設定は、このリポジトリだけでは確かめられない。
+
+# 当時の記録（最初の設計・2026-11-05 に同意の方式は終了）
+
 # Global page-view measurement
 
 The optional Cloudflare collector is separate from the existing Japanese/English

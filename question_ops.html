@@ -30,7 +30,7 @@
     </section>
     <section class="panel" id="authPanel">
       <h2>管理者二要素認証</h2>
-      <p class="help">LIVE運営コンソールと同じ管理トークン・認証アプリを使います。このパソコンを信頼すると14日間、再認証を省略できます。認証情報はHttpOnly Cookieで保護します。</p>
+      <p class="help">管理トークンと認証アプリの6桁コードでログインします。ふつうは15分で切れます。このパソコンを信頼すると14日間、再認証を省略できます（共用の端末では印を外し、使い終わったら「この端末の認証を解除」を押してください）。認証情報はHttpOnly Cookieで保護します。</p>
       <div class="grid two">
         <div class="field"><label for="adminToken">管理トークン</label><input id="adminToken" type="password" autocomplete="current-password" spellcheck="false"></div>
         <div class="field"><label for="adminOtp">認証アプリの6桁コード</label><input id="adminOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
