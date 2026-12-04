@@ -48,10 +48,13 @@ test('05：CSP 違反の報告から、クエリ・部屋の番号・読み込�
   let response;
   const logs = await captureLogs(async () => { response = await handleAdminApi(request, {}, '/api/security/csp-report'); });
   assert.equal(response.status, 204);
-  assert.ok(logs.includes('csp-violation'));
-  assert.ok(logs.includes('script-src-elem'), '違反の種類は残す');
-  assert.ok(logs.includes('https://www.streetboardgame.com/challenge'), 'ページのホストと経路は残す');
-  assert.ok(logs.includes('https://cdn.example.net'), '読み込み先のホストは残す');
+  const event = JSON.parse(logs.split('
+').find((line) => line.includes('csp-violation'))).opsEvent;
+  assert.deepEqual(event.metadata, {
+    documentUri: 'https://www.streetboardgame.com/challenge',
+    violatedDirective: 'script-src-elem',
+    blockedUri: 'https://cdn.example.net',
+  }, 'ページはホストと経路、違反の種類、読み込み先はホストだけ');
   assert.equal(logs.includes(ROOM), false);
   assert.equal(logs.includes(MARK), false);
   assert.equal(logs.includes('utm_source'), false);
