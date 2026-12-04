@@ -6,7 +6,7 @@ import { answeredQuestionCount, answerGapBeforeLater } from '../../challenge/len
 import { boardCopy } from '../../i18n/challenge-board-copy.js';
 import { challengeCompletionCopy, challengeGapCopy } from '../../i18n/challenge-completion-copy.js';
 import { challengeStartCopy } from '../../i18n/challenge-start-copy.js';
-import { questionPackBySlug, questionPackCards } from '../../challenge/packs.js';
+import { questionPackBySlug, questionPackCards, packStartPlan } from '../../challenge/packs.js';
 import { QUESTION_PUBLICATION_NOTICE, QUESTION_REVIEW_CRITERIA } from '../../questions/safety.js';
 import { renderNotebookQuestionCard } from '../../challenge/question-card.js';
 import { localizedQuestionCard } from '../../i18n/display-copy.js';
@@ -200,9 +200,12 @@ function createStartView() {
       ${preferredPack ? `<div class="challenge-selected-question" data-testid="selected-question-pack">
         <b>選んだ10問パック</b>
         <span>${escapeHtml(preferredPack.title)}</span>
-        <small>${preferredPackQuestions.length === QUESTION_COUNT
-          ? 'このパックの10問を順番に使います。問題・選択肢はあとから編集できます。'
-          : '現在使える問題が10問に満たないため、このパックは利用できません。'}</small>
+        <small>${({
+          // 2026-12-04（Astra 見直し10）：開始の処理と同じ決まり（packStartPlan）で案内する
+          full: 'このパックの10問を順番に使います。問題・選択肢はあとから編集できます。',
+          fill: 'このパックの一部のお題は見直し中のため、ほかのお題を足して10問にします。問題・選択肢はあとから編集できます。',
+          unavailable: '現在使える問題が10問に満たないため、このパックは利用できません。',
+        })[packStartPlan(preferredPackQuestions.length, allCards.length, QUESTION_COUNT)]}</small>
       </div>` : ''}
       <label class="challenge-label" for="creator-name">出題者の名前（12文字まで）</label>
       <input id="creator-name" class="challenge-input" maxlength="12" autocomplete="nickname"

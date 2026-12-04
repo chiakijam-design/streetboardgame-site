@@ -3,7 +3,7 @@
 import { autoSavePersonalQuestion, submissionEligibleCards, publicQuizCards } from '../../questions/personal-library.js';
 import { validQuizLength, completedCreatorQuiz } from '../../challenge/length.js';
 import { pickChallengeCards } from '../../challenge/data.js';
-import { questionPackBySlug, questionPackCards } from '../../challenge/packs.js';
+import { questionPackBySlug, questionPackCards, packStartPlan } from '../../challenge/packs.js';
 import { changedQuestionCandidates, hiddenQuestionIdSet, recordQuestionSelectionEvent, submitQuestionCandidates } from '../../questions/catalog.js';
 import { editedQuestionValue } from '../../i18n/display-copy.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
@@ -30,7 +30,8 @@ function startCreate() {
   let packedCards = questionPackCards(allCards, preferredPackSlug, isEnglish, QUESTION_COUNT);
   // 2026-12-03 (Astra prev #1-11): as the pack page says, when some pack questions are under review, other public
   // questions fill the quiz up to 10 (before, creation stopped with an error).
-  if (preferredPack && packedCards.length > 0 && packedCards.length < QUESTION_COUNT) {
+  // 2026-12-04（Astra 見直し10）：決まりは packStartPlan（紹介のページ・作成の画面と同じ）。
+  if (preferredPack && packStartPlan(packedCards.length, allCards.length, QUESTION_COUNT) === 'fill') {
     const used = new Set(packedCards.map((card) => String(card.id)));
     packedCards = [...packedCards, ...pickChallengeCards(allCards.filter((card) => !used.has(String(card.id))), QUESTION_COUNT - packedCards.length)];
   }

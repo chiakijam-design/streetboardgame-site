@@ -59,6 +59,14 @@ const PACK_SHORT_NOTE = {
   es: (n) => `Ahora se muestran ${n} preguntas (algunas están en revisión). Al crear el quiz, otras preguntas completan las 10.`,
   pt: (n) => `No momento, ${n} perguntas estão listadas (algumas estão em revisão). Ao criar o quiz, outras perguntas completam as 10.`,
 };
+// 2026-12-04（Astra 見直し10）：パックのお題が1問も残らないときは、作成の画面・開始の処理と同じく「このパックは使えない」と書く
+// （ほかのお題で補って始めるのは1〜9問のときだけ。src/challenge/packs.js の packStartPlan）。
+const PACK_EMPTY_NOTE = {
+  ja: 'いまはこのパックのお題をすべて見直し中のため、このパックからはクイズを作れません。ほかのお題ではクイズを作れます。',
+  en: 'All questions in this pack are under review right now, so this pack cannot be used to make a quiz. You can still make a quiz with other questions.',
+  es: 'Ahora todas las preguntas de este paquete están en revisión, así que no se puede usar para crear un quiz. Puedes crear un quiz con otras preguntas.',
+  pt: 'No momento, todas as perguntas deste pacote estão em revisão, então ele não pode ser usado para criar um quiz. Você ainda pode criar um quiz com outras perguntas.',
+};
 export function trimPackQuestions(html, count = 10) {
   if (!html || !html.includes('data-pack-page=')) return html;
   const locale = (html.match(/<html\b[^>]*\blang="([a-z]{2})/i)?.[1] || 'ja').toLowerCase();
@@ -66,7 +74,9 @@ export function trimPackQuestions(html, count = 10) {
     let kept = 0;
     const list = open + items.replace(/<li\b[\s\S]*?<\/li>/g, (item) => (kept++ < count ? item : '')) + close;
     const shown = Math.min(kept, count);
-    return shown < count ? `${list}<p class="pack-short-note" data-testid="pack-short-note">${(PACK_SHORT_NOTE[locale] || PACK_SHORT_NOTE.en)(shown)}</p>` : list;
+    if (shown >= count) return list;
+    const note = shown === 0 ? (PACK_EMPTY_NOTE[locale] || PACK_EMPTY_NOTE.en) : (PACK_SHORT_NOTE[locale] || PACK_SHORT_NOTE.en)(shown);
+    return `${list}<p class="pack-short-note" data-testid="pack-short-note">${note}</p>`;
   });
 }
 

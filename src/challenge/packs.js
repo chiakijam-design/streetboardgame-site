@@ -199,6 +199,15 @@ export function questionPackBySlug(slug, isEnglish = false) {
   return questionPacks(isEnglish).find((pack) => pack.slug === String(slug || '')) || null;
 }
 
+// 2026-12-04（Astra 見直し10）：パックからクイズを始めるときの決まり（紹介のページ・作成の画面・開始の処理で共通）。
+// - full：パックのお題だけで10問そろう
+// - fill：パックの公開中のお題が1〜9問。ほかの公開中のお題を足して10問にする
+// - unavailable：パックの公開中のお題が0問、または公開中のお題が全部で10問に届かない
+export function packStartPlan(packCount, totalCount, count = 10) {
+  if (!(totalCount >= count) || !(packCount > 0)) return 'unavailable';
+  return packCount >= count ? 'full' : 'fill';
+}
+
 export function questionPackCards(cards, slug, isEnglish = false, count = 10) {
   const pack = questionPackBySlug(slug, isEnglish);
   if (!pack) return [];

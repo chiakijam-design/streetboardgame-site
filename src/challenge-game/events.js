@@ -13,7 +13,7 @@ import { bindPersonalLibrary } from './views/personal.js';
 import { refreshBoard } from './views/board.js';
 import { startCreate, captureCreatorConsent, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, resumeCreate, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap } from './actions/creator.js';
 import { previousQuestion, answerQuestion, joinRoom, retryChallenge } from './actions/participant.js';
-import { invitationImage, invitationKey, copyValue } from './actions/share.js';
+import { invitationImage, invitationKey, copyValue, retryInvitationImage } from './actions/share.js';
 import { loadManageRoom } from './actions/load.js';
 
 export { bindEvents };
@@ -103,6 +103,7 @@ function bindEvents() {
   document.querySelector('[data-action="save-board-later"]')?.addEventListener('click', (event) => saveBoardLater(event.currentTarget.dataset.room));
   document.querySelector('[data-action="forget-board-later"]')?.addEventListener('click', (event) => forgetBoardLater(event.currentTarget.dataset.room));
   document.querySelector('[data-action="refresh-manage"]')?.addEventListener('click', loadManageRoom);
+  document.querySelector('[data-action="retry-invitation-image"]')?.addEventListener('click', retryInvitationImage);
   document.querySelector('[data-action="retry-question-submit"]')?.addEventListener('click', submitCreatorQuestionCandidates);
   document.querySelector('[data-action="report-question"]')?.addEventListener('click', (event) => reportQuestion(event.currentTarget));
   document.querySelector('[data-action="join"]')?.addEventListener('click', joinRoom);

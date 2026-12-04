@@ -37,7 +37,8 @@ function manageView() {
         ready: invitationImage.key === invitationKey() && Boolean(invitationImage.src),
         nativeLabel: INVITE_SHARE_LABELS[currentLocale][0], nativeHint: INVITE_SHARE_LABELS[currentLocale][2], showNativeHint: true,
         saveLabel: INVITE_SHARE_LABELS[currentLocale][1], saveAction: 'save-invitation-image', primary: RESULT_SHARE_PRIMARY.invite })}
-      ${invitationImage.key === invitationKey() && invitationImage.error ? `<p role="status">${escapeHtml(translateText('画像を保存できませんでした。もう一度お試しください。'))}</p>` : ''}
+      ${invitationImage.key === invitationKey() && invitationImage.error ? `<p role="status">${escapeHtml(translateText('画像を保存できませんでした。もう一度お試しください。'))}</p>
+      <button type="button" class="challenge-secondary" data-action="retry-invitation-image">${escapeHtml(translateText('もう一度読み込む'))}</button>` : ''}
       <div class="challenge-share-actions" aria-label="完成した理解度診断を共有・保存">
         <a class="challenge-share-action board" href="/challenge/ranking?room=${room.code}" aria-label="理解度ボードを見る">
           <span class="challenge-share-action-icon" aria-hidden="true">

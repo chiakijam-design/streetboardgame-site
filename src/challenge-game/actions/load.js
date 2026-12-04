@@ -102,18 +102,6 @@ async function loadRanking() {
   }
 }
 
-async function loadLibrary() {
-  setState({ loading: true, error: '' });
-  try {
-    const response = await fetch('/api/challenge/library');
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'library-failed');
-    setState({ loading: false, library: data.questions || [], mode: 'library' });
-  } catch (error) {
-    setState({ loading: false, library: [], mode: 'library', error: error.message });
-  }
-}
-
 async function loadResult(token = state.participantToken) {
   stopResultFeedbackSequence();
   const response = await fetch(`/api/challenge/rooms/${state.roomCode}/result`, {
