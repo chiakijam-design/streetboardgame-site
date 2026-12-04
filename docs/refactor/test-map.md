@@ -105,7 +105,7 @@ W3 で D1 の文は表ごとに src/db/ へ移す（進みは `docs/refactor/wat
 | 通報・一時隔離・通報した人を止める | 341〜465行 | question-moderation（一部） | なし | 共通のお題は通報できない・同じ端末・止めた人・重い理由で隔離 |
 | 運営の一覧 | 296〜339行 | question-operations-performance・question-operations-read-budget | question-operations-pagination・read-budget | 一覧・審査待ちのページ |
 | 審査・お題を直す | 467〜571行 | question-moderation | question-operations・skip-review | CSRF の印なし・もう一度審査・英語の採用 |
-| 表の準備（ensureQuestionSchema） | 697〜762行 | question-moderation（古い DB の直し） | なし | 全手順（最初の呼び出しで通る） |
+| 表の準備（ensureQuestionSchema・W3 で `src/db/question-schema.js` へ） | 697〜762行 | question-moderation（古い DB の直し） | なし | 全手順（最初の呼び出しで通る） |
 
 ## `challenge_game.js`（W2：画面ごと・状態・描画に分ける）
 

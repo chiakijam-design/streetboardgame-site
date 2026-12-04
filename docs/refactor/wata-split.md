@@ -7,8 +7,8 @@
 ## 順番
 
 1. W3（DB の読み書きを表ごとのファイルに）を先にする。サーバーの中だけの移動で、ブラウザに出す束（dist）が変わらないので、golden 3本でそのまま確かめられる。
-   - W3-1：`src/challenge/api.js` の D1 の文 17（済み）
-   - W3-2：`src/questions/api.js` の D1 の文
+   - W3-1：`src/challenge/api.js` の D1 の文 17
+   - W3-2：`src/questions/api.js` の D1 の文 32 と、表の準備（作る文 10・列を見る文 1・足す列の文 3）
 2. W2（クイズの画面 `challenge_game.js` を画面ごと・状態・描画・文言の読み出しに分ける）
 3. W4（文言の整理）
 
@@ -24,6 +24,10 @@
 | PR | 移したもの | 移した先 |
 |---|---|---|
 | W3-1 | `src/challenge/api.js` の D1 の文 17（部屋・参加者・お題の回数・お題の一覧の読み取り）と、参加者の文の断片を作る `completionBoardUpdate` | `src/db/challenge-rooms.js`・`src/db/challenge-participants.js`・`src/db/challenge-question-stats.js`・`src/db/question-catalog.js` |
+| W3-2 | `src/questions/api.js` の D1 の文 32（お題の一覧・送られたお題と重点審査の印・表示とスキップの数と1回ずつ・通報・通報した人の制限・通報の回数の枠・送る1日の上限）と、表の準備 `ensureQuestionSchema`（作る文 10・列を見る文 1・足す列の文 3。`env.REMOTE_DB` を `db` と書きかえただけ） | `src/db/question-catalog.js`・`src/db/question-submissions.js`・`src/db/question-submission-flags.js`・`src/db/question-selection-stats.js`・`src/db/question-selection-events.js`・`src/db/question-reports.js`・`src/db/question-reporter-restrictions.js`・`src/db/question-report-rate-limits.js`・`src/db/question-submission-limits.js`・`src/db/question-schema.js` |
+
+W3-2 で、呼ぶ側は元の `bind` の引数の式を、そのままの順で関数に渡している（値も順番も同じ）。お題を送るときの一括（送られたお題と重点審査の印の2つの表を1回で書く `batch`）は、2つの表にまたがるので api.js に残し、文を用意する所だけを各表のファイルにした。
+公開の一覧（`readQuestionSelectionStats`）と運営の一覧（`readQuestionSelectionStatsForOperations`）は、空白だけが違う同じ問い合わせ。文を1文字も変えない決まりなので、2つのままにしている。
 
 `src/challenge/rate-limit.js`・`src/analytics/` などほかのファイルの D1 の文は、W3 の対象（2つの api.js）ではないので今は動かさない。
 
