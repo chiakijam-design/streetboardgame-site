@@ -14,6 +14,7 @@
 | [records/](./records/) | データの直しの変更一覧（例：お題の質の直し） |
 | [RELEASE.md](./RELEASE.md) | 出し方（main に入ると Workers Builds が本番に出す）・本番で開いて確かめる画面の一覧・戻し方・D1 を変える前の書き出し |
 | [refactor/test-map.md](./refactor/test-map.md) | 作り直し（W1〜W3）の前のテストの地図と、今の応答を固めた golden の扱い |
+| [refactor/wata-split.md](./refactor/wata-split.md) | 作り直し W2（クイズの画面）・W3（D1 の文を表ごとに）・W4（文言）の分け方と順番・確かめ方・止まっていること |
 
 ## 当時の記録（history/）
 

@@ -92,6 +92,8 @@ W1 で `_worker.js` は 961行 → 約100行（入口と段の順番だけ）に
 | DB の読み書き（D1 と KV の2通り） | 650〜1132行 | challenge（D1・KV） | **KV だけ**（tools/test-server.mjs） | D1 の表の中身（部屋・参加者・お題の回数・日ごとの数・流量制限） |
 | 流量制限（`rate-limit.js`） | 別ファイル | daily-actions-rate-limit | なし | 429 と retry-after |
 
+W3 で D1 の文は表ごとに src/db/ へ移す（進みは `docs/refactor/wata-split.md`）。上の「DB の読み書き」の段の中で、D1 の文だけが移り、KV の動きは api.js に残る。
+
 ## `src/questions/api.js`（W3）
 
 | 単位 | 今の場所 | 守っている単体テスト | e2e | golden |
