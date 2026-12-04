@@ -12,8 +12,9 @@ import { readQuestionSelectionStats, addQuestionSelectionStat, readQuestionSelec
 import { countRecentQuestionSelectionEventsByIp, countRecentQuestionSelectionEventsByDevice, insertQuestionSelectionEvent } from '../db/question-selection-events.js';
 import { insertQuestionReport, countQuestionReports, readQuestionReportsForOperations } from '../db/question-reports.js';
 import { revokeQuestionReporterRestriction, saveQuestionReporterRestriction, readActiveQuestionReporterRestriction } from '../db/question-reporter-restrictions.js';
-import { deleteExpiredQuestionReportRateLimits, readQuestionReportRateLimit, addQuestionReportRateLimit } from '../db/question-report-rate-limits.js';
-import { deleteExpiredQuestionSubmissionLimits, readQuestionSubmissionLimit, addQuestionSubmissionLimit } from '../db/question-submission-limits.js';
+import { deleteExpiredQuestionReportRateLimits, claimQuestionReportRateLimit, releaseQuestionReportRateLimit } from '../db/question-report-rate-limits.js';
+import { deleteExpiredQuestionSubmissionLimits, claimQuestionSubmissionLimit, releaseQuestionSubmissionLimit } from '../db/question-submission-limits.js';
+import { senderDigest } from '../security/sender-key.js';
 
 const DAILY_QUESTION_LIMIT = 20;
 const MAX_BATCH_SIZE = 10;
@@ -121,9 +122,11 @@ async function createSubmissions(request, env) {
     throw apiError('question-personal-information-detected', 400, { flags: personalInfoFlags });
   }
 
-  const ipHash = await requestIpHash(request);
-  await consumeDailyLimit(env, ipHash, questions.length);
   const now = Date.now();
+  const day = new Date(now).toISOString().slice(0, 10);
+  // 2026-12-04（Astra 見直し25）：用途（送る）と日付を入れた、秘密の鍵つきの値。ほかの用途・ほかの日とは結び付かない。
+  const ipHash = await requestIpHash(request, env, `submit:${day}`);
+  const limit = await consumeDailyLimit(env, ipHash, questions.length, now);
   const submissions = questions.map((question) => ({
     submissionId: crypto.randomUUID(),
     ...question,
@@ -145,7 +148,13 @@ async function createSubmissions(request, env) {
       statements.push(questionSubmissionFlagsInsertStatement(env.REMOTE_DB, submission.submissionId, JSON.stringify(flags), now));
     }
   });
-  await env.REMOTE_DB.batch(statements);
+  try {
+    await env.REMOTE_DB.batch(statements);
+  } catch (error) {
+    // 2026-12-04（Astra 見直し06）：保存できなかった分は、1日の枠から返す
+    await releaseQuestionSubmissionLimit(env.REMOTE_DB, limit.rateKey, limit.increment).catch(() => {});
+    throw error;
+  }
   return json({ submitted: submissions.length, submissionIds: submissions.map((item) => item.submissionId) }, 201);
 }
 
@@ -183,8 +192,11 @@ async function recordSelectionEvent(request, env) {
   const event = body.event === 'shown' ? 'shown' : body.event === 'skipped' ? 'skipped' : '';
   if (!event) throw apiError('question-selection-event-invalid', 400);
   const now = Date.now();
-  const ipHash = await requestIpHash(request);
-  if (selectionSession.ipHash !== ipHash) throw apiError('question-selection-session-invalid', 403);
+  const ipHash = await requestIpHash(request, env, 'selection');
+  // 2026-12-04（Astra 見直し25）：切りかえ前に発行した券（最長2時間）は、前の値でも受け付ける。記録は新しい値で行う。
+  if (selectionSession.ipHash !== ipHash && selectionSession.ipHash !== await legacyRequestIpHash(request)) {
+    throw apiError('question-selection-session-invalid', 403);
+  }
   const recentIpCount = await countRecentQuestionSelectionEventsByIp(env.REMOTE_DB, ipHash, now - REPORT_WINDOW_MS);
   const recentDeviceCount = await countRecentQuestionSelectionEventsByDevice(env.REMOTE_DB, selectionSession.deviceHash, now - REPORT_WINDOW_MS);
   if (Number(recentIpCount?.count || 0) >= 1200 || Number(recentDeviceCount?.count || 0) >= 600) {
@@ -222,7 +234,7 @@ async function createSelectionSession(request, env) {
     throw apiError('question-selection-device-invalid', 400);
   }
   const now = Date.now();
-  const ipHash = await requestIpHash(request);
+  const ipHash = await requestIpHash(request, env, 'selection');
   const deviceHash = await sha256Hex(`question-device:${rawDeviceId}`);
   const payload = {
     version: 1,
@@ -293,17 +305,26 @@ async function reportCatalogQuestion(request, env, questionId) {
   }
 
   const now = Date.now();
-  const ipHash = await requestIpHash(request);
   const rawDeviceId = sanitizeShortText(body.deviceId, 120);
+  // 2026-12-04（Astra 見直し25）：端末の番号がないときの通報者の値は、通報だけに使う鍵つきの値にする。
+  // 運営が付けた通報の制限が切りかえで外れないよう、前の値（保存はしない）でも制限を確かめる。
   const reporterHash = rawDeviceId
     ? await sha256Hex(`question-reporter:${rawDeviceId}`)
-    : ipHash;
-  await assertReporterAllowed(env, reporterHash, now);
-  await consumeReportRateLimit(env, ipHash, now);
-  const insert = await insertQuestionReport(
-    env.REMOTE_DB,
-    crypto.randomUUID(), questionId, reason, sanitizeShortText(body.detail, 300), now, reporterHash,
-  );
+    : await requestIpHash(request, env, 'reporter');
+  await assertReporterAllowed(env, rawDeviceId ? [reporterHash] : [reporterHash, await legacyRequestIpHash(request)], now);
+  const windowStart = Math.floor(now / REPORT_WINDOW_MS) * REPORT_WINDOW_MS;
+  const rateKey = await consumeReportRateLimit(env, await requestIpHash(request, env, `report-rate:${windowStart}`), now);
+  let insert;
+  try {
+    insert = await insertQuestionReport(
+      env.REMOTE_DB,
+      crypto.randomUUID(), questionId, reason, sanitizeShortText(body.detail, 300), now, reporterHash,
+    );
+  } catch (error) {
+    // 2026-12-04（Astra 見直し06）：保存できなかった通報は、回数の枠から返す
+    await releaseQuestionReportRateLimit(env.REMOTE_DB, rateKey).catch(() => {});
+    throw error;
+  }
   const duplicate = Number(insert?.meta?.changes || 0) !== 1;
   const counts = await countQuestionReports(env.REMOTE_DB, questionId);
   const reportCount = Number(counts?.report_count || 0);
@@ -346,24 +367,27 @@ async function updateReporterRestriction(request, env, reporterHash, action) {
   return json({ reporterHash, restricted: true, expiresAt });
 }
 
-async function assertReporterAllowed(env, reporterHash, now) {
-  const row = await readActiveQuestionReporterRestriction(env.REMOTE_DB, reporterHash, now);
-  if (row) throw apiError('question-reporter-restricted', 403);
+async function assertReporterAllowed(env, reporterHashes, now) {
+  for (const reporterHash of new Set(reporterHashes)) {
+    const row = await readActiveQuestionReporterRestriction(env.REMOTE_DB, reporterHash, now);
+    if (row) throw apiError('question-reporter-restricted', 403);
+  }
 }
 
 async function consumeReportRateLimit(env, reporterHash, now) {
   const windowStart = Math.floor(now / REPORT_WINDOW_MS) * REPORT_WINDOW_MS;
   const rateKey = `${windowStart}:${reporterHash}`;
   await deleteExpiredQuestionReportRateLimits(env.REMOTE_DB, now);
-  const row = await readQuestionReportRateLimit(env.REMOTE_DB, rateKey);
-  if (Number(row?.report_count || 0) >= REPORT_RATE_LIMIT) {
+  // 2026-12-04（Astra 見直し06）：上限の確かめと確保を1つの文で行う（同時に来ても上限を超えない）
+  const claimed = await claimQuestionReportRateLimit(env.REMOTE_DB, rateKey, windowStart, windowStart + REPORT_WINDOW_MS, REPORT_RATE_LIMIT);
+  if (Number(claimed?.meta?.changes || 0) !== 1) {
     await recordOpsEvent(env, {
       category: 'security', severity: 'warning', eventType: 'question-report-rate-limited',
       message: '同一送信元からの大量通報を制限しました。', metadata: { reporterHash },
     }).catch(() => {});
     throw apiError('question-report-rate-limited', 429);
   }
-  await addQuestionReportRateLimit(env.REMOTE_DB, rateKey, windowStart, windowStart + REPORT_WINDOW_MS);
+  return rateKey;
 }
 
 async function reviewSubmission(request, env, submissionId) {
@@ -437,17 +461,17 @@ async function catalogQuestionForOperations(env, questionId) {
   return row ? mapCatalogRow(row) : null;
 }
 
-async function consumeDailyLimit(env, ipHash, increment) {
-  const now = Date.now();
+async function consumeDailyLimit(env, ipHash, increment, now = Date.now()) {
   const day = new Date(now).toISOString().slice(0, 10);
   const rateKey = `${day}:${ipHash}`;
   const expiresAt = now + 2 * 24 * 60 * 60 * 1000;
   await deleteExpiredQuestionSubmissionLimits(env.REMOTE_DB, now);
-  const row = await readQuestionSubmissionLimit(env.REMOTE_DB, rateKey);
-  if (Number(row?.question_count || 0) + increment > DAILY_QUESTION_LIMIT) {
+  // 2026-12-04（Astra 見直し06）：上限の確かめと確保を1つの文で行う（同時に来ても1日の上限を超えない）
+  const claimed = await claimQuestionSubmissionLimit(env.REMOTE_DB, rateKey, increment, expiresAt, DAILY_QUESTION_LIMIT);
+  if (Number(claimed?.meta?.changes || 0) !== 1) {
     throw apiError('question-submission-rate-limited', 429);
   }
-  await addQuestionSubmissionLimit(env.REMOTE_DB, rateKey, increment, expiresAt);
+  return { rateKey, increment };
 }
 
 function sanitizeQuestion(value) {
@@ -546,10 +570,20 @@ function parseStringArray(value) {
   }
 }
 
-async function requestIpHash(request) {
-  const ip = String(request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown')
+function requestIp(request) {
+  return String(request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || 'unknown')
     .split(',')[0].trim();
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`question-submit:${ip}`));
+}
+
+// 2026-12-04（Astra 見直し25）：送り元の値は、用途ごと（送る・選ぶ・通報者・通報の回数）に分けた秘密の鍵つきの値（HMAC）にする。
+// 短い回数制限には期間（日・時間の区切り）も入れる。前は公開のコードの決まった文字だけのハッシュで、用途をまたいで同じ値だった。
+async function requestIpHash(request, env, purpose) {
+  return senderDigest(env, `question-${purpose}:${requestIp(request)}`);
+}
+
+// 切りかえ前の値（保存はしない）。発行済みの選択の券と、運営が付けた通報の制限を途中で外さないためだけに使う。
+async function legacyRequestIpHash(request) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`question-submit:${requestIp(request)}`));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
