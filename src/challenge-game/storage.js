@@ -25,6 +25,8 @@ function saveCreatorDraft(value) {
     answers: value.answers,
     questionIndex: value.questionIndex,
     questionSubmissionConsent: value.questionSubmissionConsent !== false,
+    // 2026-12-05（F1 Codex 14）：発行の押し直しで同じ部屋を受け取るための値（発行の前に1回だけ作る）
+    ...(typeof value.createKey === 'string' && value.createKey ? { createKey: value.createKey } : {}),
     updatedAt: Date.now(),
   });
   // 2026-12-03 (Astra #1-6): when the device cannot keep the draft (storage full or blocked), say so instead of moving on silently.

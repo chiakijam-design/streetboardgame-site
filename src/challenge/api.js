@@ -1,4 +1,5 @@
 import { recordQuestionSelections } from '../questions/trends.js';
+import { senderDigest } from '../security/sender-key.js';
 import { recordOpsEvent, redactRoute } from '../ops/events.js';
 import { enforceChallengeRateLimit, CHALLENGE_PLAY_LIMITS } from './rate-limit.js';
 import { CHALLENGE_DAILY_ACTIONS, recordDailyAction } from '../analytics/daily-actions.js';
@@ -60,6 +61,8 @@ export async function handleChallengeApi(request, env, path) {
       return await registerRankingScore(request, env, rankingMatch[1]);
     }
     if (rankingMatch && request.method === 'DELETE') {
+      // 2026-12-05（F1 Gemini 8）：ボードから外す操作も、載せる操作と同じ回数の枠で数える
+      await enforceChallengeRateLimit(env, request.headers.get('CF-Connecting-IP'), 'ranking', CHALLENGE_PLAY_LIMITS.ranking);
       return await unregisterRankingScore(request, env, rankingMatch[1]);
     }
 
@@ -148,6 +151,26 @@ async function createRoom(request, env) {
     createdAt: now,
     expiresAt: now + ROOM_TTL_MS,
   };
+
+  // 2026-12-05（F1 Codex 14）：作成者の端末が発行の前に1回だけ作る値（createKey）があれば、部屋の番号と管理の鍵を
+  // その値から決める（Worker の秘密の値を混ぜた HMAC）。返事だけが途切れて押し直しても、同じ内容なら同じ部屋を返し、
+  // 管理できない部屋が2つ目として残ったり、お題の発行の数が二重に入ったりしない。内容が違うときは新しい番号で作る。
+  const createKey = /^[A-Za-z0-9_-]{32,80}$/.test(String(body.createKey || '')) ? String(body.createKey) : '';
+  if (createKey) {
+    const retry = await retryableRoomIdentity(env, createKey);
+    if (await insertRoom(env, retry.code, { ...room, manageToken: retry.manageToken })) {
+      await recordQuestionSelections(env, cards, 'challenge', now).catch(() => false);
+      return jsonResponse({ code: retry.code, manageToken: retry.manageToken, room: publicRoom(retry.code, room, 0, 0) }, 201);
+    }
+    const existing = await readRoom(env, retry.code);
+    if (existing && await tokenMatches(retry.manageToken, existing.manageTokenHash || existing.manageToken)
+      && existing.creatorName === creatorName
+      && JSON.stringify(existing.cards) === JSON.stringify(cards)
+      && JSON.stringify(existing.answerKey) === JSON.stringify(answerKey)) {
+      const counts = await participantCounts(env, retry.code, existing);
+      return jsonResponse({ code: retry.code, manageToken: retry.manageToken, room: publicRoom(retry.code, existing, counts.total, counts.completed) }, 201);
+    }
+  }
 
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const code = createRoomCode();
@@ -1055,6 +1078,13 @@ async function putKvRoom(env, code, room) {
   });
 }
 
+async function retryableRoomIdentity(env, createKey) {
+  const codeDigest = await senderDigest(env, `challenge-room-create:${createKey}`);
+  const tokenDigest = await senderDigest(env, `challenge-room-manage:${createKey}`);
+  const code = Array.from({ length: 8 }, (_, index) => ROOM_CODE_CHARS[parseInt(codeDigest.slice(index * 2, index * 2 + 2), 16) % ROOM_CODE_CHARS.length]).join('');
+  return { code, manageToken: tokenDigest.slice(0, 48) };
+}
+
 function createRoomCode() {
   const bytes = new Uint8Array(8);
   crypto.getRandomValues(bytes);
@@ -1110,8 +1140,10 @@ function jsonResponse(data, status = 200) {
 
 // 2026-11-27 (Codex review 11/26 #2-13): {step, channel, locale} only; anything else is rejected.
 async function recordShareFunnelStep(request, env) {
-  const text = await request.text();
-  if (text.length > 160) throw apiError('invalid-action', 400);
+  // 2026-12-05（F1 Gemini 8）：同じ系統の記録の API とそろえて、ほかのサイトからの送信を断り、本文は上限まで少しずつ読む
+  const origin = request.headers.get('origin');
+  if (origin && origin !== new URL(request.url).origin) throw apiError('origin-forbidden', 403);
+  const text = await readSmallBody(request, 160);
   let body;
   try { body = JSON.parse(text); } catch { throw apiError('invalid-action', 400); }
   if (!body || !validShareFunnel(body.step, body.channel, body.locale)) throw apiError('invalid-action', 400);

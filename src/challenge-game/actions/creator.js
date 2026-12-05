@@ -55,6 +55,7 @@ function startCreate() {
     questionSubmissionConsent: true,
     editingQuestion: false,
     editingOriginalCard: null,
+    createKey: '',
   };
   saveCreatorDraft(next);
   setState(next);
@@ -187,6 +188,7 @@ function resumeCreate() {
     answers: swap.answers,
     questionIndex,
     questionSubmissionConsent: draft.questionSubmissionConsent !== false,
+    createKey: typeof draft.createKey === 'string' ? draft.createKey : '',
     editingQuestion: false,
     error: swap.replaced ? 'draft-question-replaced' : '',
   });
@@ -226,6 +228,12 @@ function deleteCreatorDraft() {
   setState({ error: '', renamingDraft: false, cards: [], answers: [], questionIndex: 0, editingQuestion: false, editingOriginalCard: null, finishCount: 0 });
 }
 
+function newCreateKey() {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 async function createChallengeRoom(answers) {
   const completed = completedCreatorQuiz(state.cards, answers);
   if (state.loading || !completed || completed.answers.length !== answers.length) return;
@@ -244,12 +252,15 @@ async function createChallengeRoom(answers) {
   });
   const candidates = changedQuestionCandidates(submissionEligibleCards(cards, state.questionSubmissionConsent), allCards);
   const submissionConsent = candidates.length > 0;
-  setState({ loading: true, error: '' });
+  // 2026-12-05（F1 Codex 14）：発行の前に1回だけ作る値を下書きに残し、押し直しでも同じ値を送る（返事だけが途切れても部屋は1つ）
+  const createKey = state.createKey || newCreateKey();
+  if (createKey !== state.createKey) saveCreatorDraft({ ...state, createKey });
+  setState({ loading: true, error: '', createKey });
   try {
     const response = await fetch('/api/challenge/rooms', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ creatorName: state.creatorName, cards: publicQuizCards(cards), answers }),
+      body: JSON.stringify({ creatorName: state.creatorName, cards: publicQuizCards(cards), answers, createKey }),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'create-failed');
@@ -267,6 +278,7 @@ async function createChallengeRoom(answers) {
       ranking: [],
       mode: 'manage',
       finishCount: 0,
+      createKey: '',
       answers,
       questionSubmissionStatus: submissionConsent
         ? (candidates.length ? 'sending' : 'empty')
@@ -339,6 +351,7 @@ function startRoleSwap() {
     questionSubmissionConsent: true,
     editingQuestion: false,
     editingOriginalCard: null,
+    createKey: '',
     error: '',
   };
   if (creatorDraft()) {

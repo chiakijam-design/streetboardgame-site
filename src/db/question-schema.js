@@ -1,11 +1,13 @@
 // お題の表（question_*）を作る・足りない列を足す D1 の文。2026-12-04（W3）：src/questions/api.js の ensureQuestionSchema を、
 // env.REMOTE_DB を db と書きかえただけで、文も順番もそのまま移した（同じデータベースには1回だけ流す）。
-const schemaReadyByDatabase = new WeakMap();
+// 2026-12-05（F1 Gemini 5）：覚えるのは「表づくりが終わったデータベース」だけ（WeakSet）。途中の処理（Promise）を
+// ほかのリクエストと共有しない（Workers では別のリクエストの通信を待つとエラーになる）。失敗したら覚えずに次でやり直す。
+const schemaReadyDatabases = new WeakSet();
 
 export async function ensureQuestionSchema(db) {
-  let schemaReadyPromise = schemaReadyByDatabase.get(db);
-  if (!schemaReadyPromise) {
-    schemaReadyPromise = db.batch([
+  if (schemaReadyDatabases.has(db)) return;
+  {
+    await db.batch([
       db.prepare(`CREATE TABLE IF NOT EXISTS question_catalog (
         question_id TEXT PRIMARY KEY, source_kind TEXT NOT NULL, source_ref TEXT, title TEXT NOT NULL,
         category TEXT NOT NULL DEFAULT 'みんなのお題', choices_json TEXT NOT NULL,
@@ -58,13 +60,11 @@ export async function ensureQuestionSchema(db) {
       if (!names.has('quarantined_at')) additions.push('ALTER TABLE question_catalog ADD COLUMN quarantined_at INTEGER');
       if (!names.has('quarantine_reason')) additions.push("ALTER TABLE question_catalog ADD COLUMN quarantine_reason TEXT NOT NULL DEFAULT ''");
       if (!names.has('previous_status')) additions.push("ALTER TABLE question_catalog ADD COLUMN previous_status TEXT NOT NULL DEFAULT ''");
-      for (const sql of additions) await db.prepare(sql).run();
-    }).catch((error) => {
-      // 2026-12-04（Astra 見直し04）：どの段で失敗しても覚えずに、次の呼び出しでやり直す（成功だけを使い回す）。
-      if (schemaReadyByDatabase.get(db) === schemaReadyPromise) schemaReadyByDatabase.delete(db);
-      throw error;
+      for (const sql of additions) {
+        // 同時に届いた別のリクエストが先に足していても止めない
+        await db.prepare(sql).run().catch((error) => { if (!/duplicate column/i.test(String(error?.message || error))) throw error; });
+      }
     });
-    schemaReadyByDatabase.set(db, schemaReadyPromise);
+    schemaReadyDatabases.add(db);
   }
-  return schemaReadyPromise;
 }

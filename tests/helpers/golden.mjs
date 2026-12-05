@@ -147,19 +147,25 @@ export function d1Adapter(sqlite) {
     };
     return api;
   };
+  // 本物の D1 と同じく、一括（batch）は1つずつ順に流す（2026-12-05：同時に2つの一括が来ても取引が入れ子にならないように）
+  let batchQueue = Promise.resolve();
   return {
     prepare: statement,
-    async batch(statements) {
-      const results = [];
-      sqlite.exec('BEGIN');
-      try {
-        for (const item of statements) results.push(await item.run());
-        sqlite.exec('COMMIT');
-      } catch (error) {
-        sqlite.exec('ROLLBACK');
-        throw error;
-      }
-      return results;
+    batch(statements) {
+      const run = batchQueue.then(async () => {
+        const results = [];
+        sqlite.exec('BEGIN');
+        try {
+          for (const item of statements) results.push(await item.run());
+          sqlite.exec('COMMIT');
+        } catch (error) {
+          sqlite.exec('ROLLBACK');
+          throw error;
+        }
+        return results;
+      });
+      batchQueue = run.catch(() => {});
+      return run;
     },
     async exec(sql) { sqlite.exec(sql); return { count: 1 }; },
   };
