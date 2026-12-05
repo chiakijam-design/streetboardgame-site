@@ -11,7 +11,7 @@ const MIGRATION = readFileSync(new URL('../../migrations/0031_play_daily_share_a
 
 function database({ shareTable = true } = {}) {
   const db = new DatabaseSync(':memory:');
-  for (const name of ['0003_live_games', '0010_challenge_rooms', '0011_challenge_ranking_library', '0018_challenge_board_comments', '0029_challenge_auto_board', '0025_live_chat', '0027_play_daily_counts', '0028_play_daily_actions']) {
+  for (const name of ['0003_live_games', '0010_challenge_rooms', '0011_challenge_ranking_library', '0018_challenge_board_comments', '0029_challenge_auto_board', '0025_live_chat', '0027_play_daily_counts', '0028_play_daily_actions', '0036_challenge_first_completed']) {
     db.exec(readFileSync(new URL(`../../migrations/${name}.sql`, import.meta.url), 'utf8'));
   }
   if (shareTable) db.exec(MIGRATION);

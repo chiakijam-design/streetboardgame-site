@@ -550,15 +550,22 @@ async function getResult(request, env, code) {
 // Aggregated choice counts for the result screen. Returns only totals per choice
 // (never names, tokens or who chose what), and nothing below ANSWER_STATS_MINIMUM.
 export function aggregateAnswerStats(cards, participants, minimum = ANSWER_STATS_MINIMUM) {
-  const completed = (participants || []).filter((participant) => participant
+  const finished = (participant) => participant
     && participant.completedAt != null
     && Array.isArray(participant.answers)
-    && participant.answers.length === cards.length);
-  if (completed.length < minimum) return { minimum, completed: completed.length, questions: null };
+    && participant.answers.length === cards.length;
+  const completed = (participants || []).filter(finished);
+  // 2026-12-05（F1 Gemini 1）：まとまりの顔ぶれは「初めて答え終えた順」で決める（再挑戦しても順番が変わらない）。
+  // 前は答え終えた時刻（再挑戦で新しくなる）で並べていたので、1人が再挑戦すると後から来た人が先頭の3人に繰り上がり、
+  // 前後の割合の差からその人の答えが分かってしまった。数える人の誰かが再挑戦の途中なら、終わるまで割合を出さない。
+  const firstAt = (participant) => participant?.firstCompletedAt ?? participant?.completedAt ?? null;
+  const members = (participants || []).filter((participant) => participant && firstAt(participant) != null);
+  if (completed.length < minimum || members.length < minimum) return { minimum, completed: completed.length, questions: null };
   // 2026-11-27（Codex 見直し 11/26 ①-4）：1人終わるたびに数を更新すると、増える前と後の差から、その人が各問で何を
   // 選んだかが分かってしまう。終わった順に minimum 人ずつまとめて数え、まとまりが増えたときだけ更新する。
-  const ordered = completed.slice().sort((a, b) => Number(a.completedAt) - Number(b.completedAt));
+  const ordered = members.slice().sort((a, b) => Number(firstAt(a)) - Number(firstAt(b)));
   const counted = ordered.slice(0, Math.floor(ordered.length / minimum) * minimum);
+  if (counted.some((participant) => !finished(participant))) return { minimum, completed: completed.length, questions: null };
   return {
     minimum,
     completed: completed.length,
@@ -754,6 +761,11 @@ async function readParticipant(env, code, token, room) {
 }
 
 
+// 2026-12-05（F1 Gemini 1）：初めて答え終えた時刻（再挑戦しても変えない）
+function firstCompletionField(participant, completedAt) {
+  return completedAt == null ? {} : { firstCompletedAt: participant.firstCompletedAt ?? completedAt };
+}
+
 function completedBoardFields(participant, score, completedAt) {
   if (!participant.boardAuto || completedAt == null) return {};
   const improved = participant.boardBestScore == null || score > participant.boardBestScore;
@@ -783,7 +795,7 @@ async function saveParticipantAnswers(env, code, token, participant, answers, sc
     return Number(result?.meta?.changes || 0) > 0;
   }
   const next = { ...room, participants: (room.participants || []).map((item) => (
-    item.token === token ? { ...item, answers, score, completedAt, ...completedBoardFields(item, score, completedAt) } : item
+    item.token === token ? { ...item, answers, score, completedAt, ...completedBoardFields(item, score, completedAt), ...firstCompletionField(item, completedAt) } : item
   )) };
   await putKvRoom(env, code, next);
   return true;
@@ -826,7 +838,7 @@ async function saveParticipantProgress(
     return false;
   }
   const nextParticipants = participants.slice();
-  nextParticipants[index] = { ...current, answers, score, completedAt, ...completedBoardFields(current, score, completedAt) };
+  nextParticipants[index] = { ...current, answers, score, completedAt, ...completedBoardFields(current, score, completedAt), ...firstCompletionField(current, completedAt) };
   await putKvRoom(env, code, { ...room, participants: nextParticipants });
   return true;
 }
@@ -939,6 +951,7 @@ async function managedParticipants(env, code, room) {
       score: row.score == null ? null : Number(row.score),
       createdAt: Number(row.created_at),
       completedAt: row.completed_at == null ? null : Number(row.completed_at),
+      firstCompletedAt: row.first_completed_at == null ? null : Number(row.first_completed_at),
       rankingConsentAt: row.ranking_consent_at == null ? null : Number(row.ranking_consent_at),
       boardAuto: Boolean(row.board_auto),
       boardBestScore: row.board_best_score == null ? null : Number(row.board_best_score),
@@ -965,6 +978,7 @@ async function managedParticipants(env, code, room) {
       : null,
     rankingParticipating: participant.rankingConsentAt != null,
     completedAt: participant.completedAt,
+    firstCompletedAt: participant.firstCompletedAt ?? null,
     answers: Array.isArray(participant.answers)
       ? room.cards.map((card, index) => ({
         cardId: card.id,

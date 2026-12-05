@@ -6,8 +6,10 @@ export function completionBoardUpdate(score, at) {
   return { sql: `, board_best_score = CASE WHEN board_auto = 1 THEN MAX(COALESCE(board_best_score, 0), ?) ELSE board_best_score END,
     board_best_at = CASE WHEN board_auto = 1 AND (board_best_score IS NULL OR ? > board_best_score) THEN ? ELSE board_best_at END,
     board_first_at = CASE WHEN board_auto = 1 THEN COALESCE(board_first_at, ?) ELSE board_first_at END,
-    ranking_consent_at = CASE WHEN board_auto = 1 THEN COALESCE(ranking_consent_at, ?) ELSE ranking_consent_at END`,
-    bindings: [score, score, at, at, at] };
+    ranking_consent_at = CASE WHEN board_auto = 1 THEN COALESCE(ranking_consent_at, ?) ELSE ranking_consent_at END,
+    first_completed_at = COALESCE(first_completed_at, ?)`,
+    // 2026-12-05（F1 Gemini 1）：初めて答え終えた時刻は再挑戦しても上書きしない（migrations/0036）
+    bindings: [score, score, at, at, at, at] };
 }
 
 export function enableChallengeParticipantAutoBoard(db, code, participantId) {
@@ -101,7 +103,7 @@ export function readRankedChallengeParticipants(db, code, limit) {
 
 export function readManagedChallengeParticipants(db, code, limit) {
   return db.prepare(`
-      SELECT participant_id, name, answers_json, score, created_at, completed_at, ranking_consent_at, board_auto, board_best_score, board_first_at, board_best_at
+      SELECT participant_id, name, answers_json, score, created_at, completed_at, first_completed_at, ranking_consent_at, board_auto, board_best_score, board_first_at, board_best_at
       FROM challenge_participants
       WHERE room_code = ?
       ORDER BY completed_at IS NULL, score DESC, completed_at ASC, created_at ASC

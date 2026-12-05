@@ -21,7 +21,7 @@ This site is designed to deploy as static assets with Cloudflare Workers routing
 
 Do not ignore `wrangler.jsonc`; it contains the `ASSETS` binding and Worker entry point.
 
-「みんなに挑戦してもらう」はゲーム用D1の`REMOTE_DB`を使用する。デプロイ前に`migrations/0010_challenge_rooms.sql`、`migrations/0011_challenge_ranking_library.sql`、`migrations/0018_challenge_board_comments.sql`を番号順に適用する。挑戦者上限は画面表示だけでなくD1への条件付きINSERTでも50人に固定され、クイズと参加情報は作成から30日後にCronで削除される。0011は理解度ボード掲載同意日時と匿名のお題別プレイ回数、0018は利用者が定型候補から選んだ理解度ボードコメントを追加する。これらの表を読み書きする文（SQL）は、表ごとに `src/db/` のファイルに置いている（2026-12-04 作り直し W3）。
+「みんなに挑戦してもらう」はゲーム用D1の`REMOTE_DB`を使用する。デプロイ前に`migrations/0010_challenge_rooms.sql`、`migrations/0011_challenge_ranking_library.sql`、`migrations/0018_challenge_board_comments.sql`を番号順に適用する。挑戦者上限は画面表示だけでなくD1への条件付きINSERTでも50人に固定され、クイズと参加情報は作成から30日後にCronで削除される。0011は理解度ボード掲載同意日時と匿名のお題別プレイ回数、0018は利用者が定型候補から選んだ理解度ボードコメントを追加する。その後に足した移行も番号順に適用する：`migrations/0027_play_daily_counts.sql`・`migrations/0028_play_daily_actions.sql`（日ごとの遊んだ数）、`migrations/0029_challenge_auto_board.sql`（理解度ボードの自動掲載）、`migrations/0030_wata_cost_budgets.sql`（費用の見張り）、`migrations/0031_play_daily_share_actions.sql`・`migrations/0035_play_daily_share_funnel.sql`（シェアの数）、`migrations/0032_contact_messages.sql`（お問い合わせ）、`migrations/0036_challenge_first_completed.sql`（参加者が初めて答え終えた時刻。「みんなの答え」の3人のまとまりの順番に使う・2026-12-05）。これらの表を読み書きする文（SQL）は、表ごとに `src/db/` のファイルに置いている（2026-12-04 作り直し W3）。
 
 LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削除した（`migrations/0033_remove_live.sql`、購入用D1は `migrations-purchases/0007_remove_live.sql` と同じ内容を運営者が画面で適用済み）。旧URLは410を返す。Durable Object の2クラスは空の代役（`src/retired/durable-objects.js`）として残している。
 
