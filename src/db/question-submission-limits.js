@@ -4,20 +4,7 @@ export function deleteExpiredQuestionSubmissionLimits(db, now) {
   return db.prepare('DELETE FROM question_submission_limits WHERE expires_at <= ?').bind(now).run();
 }
 
-export function readQuestionSubmissionLimit(db, rateKey) {
-  return db.prepare('SELECT question_count FROM question_submission_limits WHERE rate_key = ?').bind(rateKey).first();
-}
-
-export function addQuestionSubmissionLimit(db, rateKey, questionCount, expiresAt) {
-  return db.prepare(`
-    INSERT INTO question_submission_limits (rate_key, question_count, expires_at)
-    VALUES (?, ?, ?)
-    ON CONFLICT(rate_key) DO UPDATE SET
-      question_count = question_submission_limits.question_count + excluded.question_count,
-      expires_at = excluded.expires_at
-  `).bind(rateKey, questionCount, expiresAt).run();
-}
-
+// 2026-12-05（F1 Codex 17・Gemini 7）：一括で確保する前の「読んでから足す」2関数は、呼び出し元がないので消した。
 // 2026-12-04（Astra 見直し06）：上限の確かめと確保を1つの文で行う（同時に来ても1日の上限を超えない）。
 // 変わった行が1なら確保できた、0なら上限に達している。
 export function claimQuestionSubmissionLimit(db, rateKey, questionCount, expiresAt, limit) {

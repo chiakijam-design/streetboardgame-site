@@ -80,39 +80,7 @@ export async function revokeAdminSession(request, env, { all = false } = {}, now
   return { revoked: true, all, cookie: clearAdminCookie() };
 }
 
-export async function listAdminSessions(env, now = Date.now()) {
-  if (!env?.REMOTE_DB) return [];
-  await ensureAdminSessionSchema(env);
-  const result = await env.REMOTE_DB.prepare(`
-    SELECT session_id_hash, trusted, created_at, expires_at, last_seen_at, revoked_at
-    FROM admin_sessions
-    WHERE expires_at > ?
-    ORDER BY last_seen_at DESC
-    LIMIT 100
-  `).bind(now).all();
-  return (result?.results || []).map((row) => ({
-    sessionId: String(row.session_id_hash || '').slice(0, 16),
-    trusted: Boolean(row.trusted),
-    createdAt: Number(row.created_at),
-    expiresAt: Number(row.expires_at),
-    lastSeenAt: Number(row.last_seen_at),
-    revokedAt: row.revoked_at == null ? null : Number(row.revoked_at),
-  }));
-}
-
-export async function revokeAdminSessionById(env, sessionIdPrefix, now = Date.now()) {
-  if (!env?.REMOTE_DB || !/^[a-f0-9]{8,64}$/i.test(String(sessionIdPrefix || ''))) {
-    throw authError('admin-session-id-invalid', 400);
-  }
-  await ensureAdminSessionSchema(env);
-  const result = await env.REMOTE_DB.prepare(`
-    UPDATE admin_sessions SET revoked_at = ?
-    WHERE session_id_hash LIKE ? AND revoked_at IS NULL
-  `).bind(now, `${sessionIdPrefix}%`).run();
-  if (Number(result?.meta?.changes || 0) !== 1) throw authError('admin-session-not-found', 404);
-  return { revoked: true, sessionId: sessionIdPrefix };
-}
-
+// 2026-12-05（F1 Gemini 7）：呼び出し元のない「セッションの一覧」「番号で取り消し」は消した（全部の取り消しと、この端末の取り消しは上にある）。
 export async function generateAdminTotp(secret, now = Date.now()) {
   const normalizedSecret = normalizeBase32Secret(secret);
   if (normalizedSecret.length < 32) throw authError('admin-2fa-not-configured', 503);

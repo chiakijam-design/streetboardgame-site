@@ -32,43 +32,6 @@ class MemoryKV {
   clear() { this.values.clear(); }
 }
 
-class MemoryR2 {
-  constructor() { this.values = new Map(); }
-  async put(key, value, options = {}) {
-    const bytes = value instanceof ReadableStream
-      ? new Uint8Array(await new Response(value).arrayBuffer())
-      : new Uint8Array(await new Response(value).arrayBuffer());
-    this.values.set(key, { bytes, httpMetadata: options.httpMetadata || {} });
-  }
-  async get(key) {
-    const item = this.values.get(key);
-    if (!item) return null;
-    return {
-      body: new Blob([item.bytes]).stream(),
-      arrayBuffer: async () => item.bytes.buffer.slice(item.bytes.byteOffset, item.bytes.byteOffset + item.bytes.byteLength),
-      writeHttpMetadata(headers) {
-        if (item.httpMetadata.contentType) headers.set('content-type', item.httpMetadata.contentType);
-      },
-    };
-  }
-  async delete(keys) { (Array.isArray(keys) ? keys : [keys]).forEach((key) => this.values.delete(key)); }
-  clear() { this.values.clear(); }
-}
-
-class PassthroughImages {
-  async info() { return { width: 512, height: 512, format: 'image/png' }; }
-  input(stream) {
-    const bytes = new Response(stream).arrayBuffer();
-    return {
-      transform() { return this; },
-      async output() {
-        const transformed = new Uint8Array(await bytes);
-        return { response: () => new Response(transformed, { headers: { 'content-type': 'image/webp' } }) };
-      },
-    };
-  }
-}
-
 const bundle = await build({
   entryPoints: [path.join(root, '_worker.js')],
   bundle: true,
@@ -81,8 +44,6 @@ const workerPath = path.join(root, '.test-worker.mjs');
 await writeFile(workerPath, bundle.outputFiles[0].text);
 const worker = (await import(`${pathToFileURL(workerPath).href}?v=${Date.now()}`)).default;
 const kv = new MemoryKV();
-const media = new MemoryR2();
-const images = new PassthroughImages();
 
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -159,17 +120,14 @@ const server = http.createServer(async (req, res) => {
     }
     if (parsed.pathname === '/__test/reset' && req.method === 'POST') {
       kv.clear();
-      media.clear();
       res.writeHead(204);
       res.end();
       return;
     }
     const response = await worker.fetch(await toRequest(req), {
       CHALLENGE_KV: kv,
+      // 管理のセッションは D1 がないときこの KV に置く（src/admin/auth.js）。LIVE の画像置き場などは2026-12-05に外した（F1 Gemini 7）
       LIVE_KV: kv,
-      LIVE_MEDIA: media,
-      IMAGES: images,
-      LIVE_CREATOR_INVITE_BYPASS_TOKEN: 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee',
       ASSETS: { fetch: fetchStaticAsset },
     });
     await sendWebResponse(res, guardTestRedirect(response, parsed.href));

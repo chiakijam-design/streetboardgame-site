@@ -6,7 +6,6 @@ const LEGAL_PAGE_FILES = Object.freeze({
   '/terms': '/terms.html',
   '/privacy': '/privacy.html',
   '/legal': '/legal.html',
-  '/refund-policy': '/refund-policy.html',
   '/content-guidelines': '/content-guidelines.html',
   '/minor-policy': '/minor-policy.html',
 });

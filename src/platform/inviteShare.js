@@ -2,7 +2,6 @@ import { inviteQrCta } from '../i18n/qr-cta-copy.js';
 import { loadQRCode } from './qr-loader.js';
 import { buildChallengeInviteText } from './share.js';
 import { LOCALE_DETAILS } from '../i18n/locales.js';
-import { challengeCopy } from '../i18n/challenge-copy.js';
 import { tagShareUrl } from './resultShare.js';
 
 // Machine-generated UI translations; native review has not been performed.

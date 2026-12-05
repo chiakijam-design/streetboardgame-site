@@ -12,7 +12,7 @@
 | result_image_ready | 通常版の結果PNG生成成功（ブラウザー通知） |
 | result_image_save_requested | 通常版の保存処理／共有保存シート呼び出し成功。端末への実保存完了は確認できない（ブラウザー通知） |
 | answer_report_viewed | 通常版の答え合わせレポート領域が25%以上画面内に入った（ブラウザー通知） |
-| role_swap_started | 通常版で同じ10問を使った役割交代を開始（ブラウザー通知） |
+| role_swap_started | 通常版で同じ問題（1〜10問）を使った役割交代を開始（ブラウザー通知） |
 
 通常版の通知は回答完了済み参加者の既存トークンをサーバーで検証し、列挙した4種以外は拒否する。
 トークンは認証に使うだけで集計には書かない。同一トークンの通知は固定1分12件まで。
@@ -36,5 +36,5 @@ CF-Connecting-IPまたはD1のないローカルKV経路では作成制限を適
 追加対象は `migrations/0028_play_daily_actions.sql` のみ。既存データの削除や書き換えはしない。
 先にマイグレーションを適用し、対応Workerを通常デプロイする。
 切り戻す場合は直前Workerバージョンへ戻す。集計表は残してよい。
-追加トリガーを止める必要がある場合だけ `play_daily_answer_publish` と `play_daily_chat_send` をDROPする。
+（LIVE 版の追加トリガー `play_daily_answer_publish`・`play_daily_chat_send` は、元の表が `migrations/0033_remove_live.sql` で消えたときに一緒に消えた。今は止める手順はない・2026-12-05 追記）
 以前の `play_daily_counts`、元ゲーム行、購入DBやその設定は変更しない。

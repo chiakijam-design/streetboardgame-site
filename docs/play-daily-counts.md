@@ -12,10 +12,10 @@
 
 | metric | 通常版 challenge | LIVE live |
 |---|---|---|
-| rooms_created | 10問と正解の保存成功 | ゲーム保存成功 |
+| rooms_created | 問題（1〜10問）と正解の保存成功 | ゲーム保存成功 |
 | participants_joined | 参加登録成功（再開は除外） | 視聴者参加登録成功 |
 | plays_started | 各挑戦で最初の回答を受理（参加だけは除外） | 視聴者の最初の回答を受理 |
-| plays_completed | 10問回答の完了（再挑戦を含む） | 設定された全問への回答完了 |
+| plays_completed | 全問（1〜10問）回答の完了（再挑戦を含む） | 設定された全問への回答完了 |
 | retries | 完了済み挑戦のリセット成功 | 使用しない |
 | rooms_started | 使用しない | lobbyからvoting/answeringへの遷移 |
 | rooms_completed | 使用しない | completeへの初回遷移 |
