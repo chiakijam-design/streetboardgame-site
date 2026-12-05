@@ -142,11 +142,11 @@ W3 で D1 の文は表ごとに src/db/ へ移す（進みは `docs/refactor/wat
 4. 偽の ASSETS は本物の Cloudflare と同じではない。本番での最後の確かめは `docs/RELEASE.md` の一覧で行う。
 5. 定期実行（`scheduled` → `runPrivacyCleanup`）は privacy-cleanup・wata-cost-guard が守る。golden には入れていない。
 
-## P0-W で見つけた気がかり（2026-12-05 の今の状態）
+## P0-W で見つけた気がかり（2026-12-05 に4つとも直した）
 
 golden を作るときに見えた動き。直すかどうかは本人と相談してから（直すなら golden も同じ PR で書き直す）。
 
-- `HEAD /about`（説明ページ）は本文つきで返している（ほかの道は HEAD で本文なし）。本物の Workers は HEAD の本文を捨てるので、利用者への害はない見込み。**今もそのまま。**
+- `HEAD /about`（説明ページ）は本文つきで返している（ほかの道は HEAD で本文なし）。**直した**（2026-12-05 本人 OK。今は本文なし）。
 - `/challenge/manage` と `/en/challenge/manage` の `cache-control`：**直した**（2026-12-05 F1 #117。今は全部の言語で `private, no-store`）。
-- `/api/challenge/*`・`/api/questions/*` の JSON には `x-robots-tag` がない（`/api/remote/*`・`/api/contact`・運営のログインの API にはある）。**今もそのまま。**
-- `/xx/challenge/library/<slug>`（ない言語）は案内ページでなく、ただの `Not Found` の文字で 404。**今もそのまま。**
+- `/api/challenge/*`・`/api/questions/*` の JSON には `x-robots-tag` がない（`/api/remote/*`・`/api/contact`・運営のログインの API にはある）。**直した**（2026-12-05 本人 OK。今は `noindex, nofollow, noarchive`・`src/worker/api-routes.js`）。
+- `/xx/challenge/library/<slug>`（ない言語）は案内ページでなく、ただの `Not Found` の文字で 404。**直した**（2026-12-05 本人 OK。今はほかの 404 と同じ案内ページ）。

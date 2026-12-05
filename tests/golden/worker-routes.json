@@ -3340,9 +3340,11 @@
     "GET /xx/challenge/library/easy-first-meeting": {
       "status": 404,
       "headers": {
-        "cache-control": "no-store",
-        "content-security-policy": "<csp:f28e560ab122>",
-        "content-type": "text/plain;charset=UTF-8",
+        "cache-control": "no-cache, must-revalidate",
+        "content-security-policy": "<csp:998a3a6c4ce9>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
         "origin-agent-cluster": "?1",
         "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
         "referrer-policy": "no-referrer",
@@ -3350,12 +3352,16 @@
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
         "x-permitted-cross-domain-policies": "none",
-        "x-robots-tag": "noindex"
+        "x-robots-tag": "noindex, follow"
       },
       "body": {
-        "length": 9,
-        "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
-        "text": "Not Found"
+        "length": 3029,
+        "sha256": "3623d4c1eca693985cb25688a0456d079c5d9a731bfd8c76dc7f81f3a8a81674",
+        "lang": "ja",
+        "title": "ページが見つかりません｜わたし理解度診断",
+        "canonical": null,
+        "robots": "noindex, follow",
+        "h1": "ページが見つかりません"
       }
     },
     "GET /challenge/library/no-such-pack": {
@@ -4082,7 +4088,8 @@
         "strict-transport-security": "max-age=31536000; includeSubDomains",
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
+        "x-permitted-cross-domain-policies": "none",
+        "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
         "length": 21,
@@ -4104,7 +4111,8 @@
         "strict-transport-security": "max-age=31536000; includeSubDomains",
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
+        "x-permitted-cross-domain-policies": "none",
+        "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
         "length": 392,
@@ -4172,7 +4180,8 @@
         "strict-transport-security": "max-age=31536000; includeSubDomains",
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
+        "x-permitted-cross-domain-policies": "none",
+        "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
         "length": 26,
@@ -4219,7 +4228,8 @@
         "strict-transport-security": "max-age=31536000; includeSubDomains",
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
+        "x-permitted-cross-domain-policies": "none",
+        "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
         "length": 21,
@@ -4241,7 +4251,8 @@
         "strict-transport-security": "max-age=31536000; includeSubDomains",
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
+        "x-permitted-cross-domain-policies": "none",
+        "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
         "length": 34,
@@ -5310,15 +5321,7 @@
         "x-frame-options": "DENY",
         "x-permitted-cross-domain-policies": "none"
       },
-      "body": {
-        "length": 30441,
-        "sha256": "7bb8b1138a9358781aff07164372bfd8f6f049b2ab19e031e75ce1bb1d9163c9",
-        "lang": "ja",
-        "title": "About｜わたし理解度診断・私のこと、ちゃんと分かってるよね？",
-        "canonical": "https://www.streetboardgame.com/about",
-        "robots": "index, follow, max-image-preview:large",
-        "h1": "About"
-      }
+      "body": null
     },
     "GET /watachan": {
       "status": 301,
@@ -6111,7 +6114,8 @@
         "strict-transport-security": "max-age=31536000; includeSubDomains",
         "x-content-type-options": "nosniff",
         "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
+        "x-permitted-cross-domain-policies": "none",
+        "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
         "length": 2,

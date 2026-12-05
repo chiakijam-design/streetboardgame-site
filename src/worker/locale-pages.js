@@ -49,11 +49,12 @@ export async function localePageResponse(request, env, url, rawPath, path, handl
     }
   }
   if (locale !== 'ja') {
-    if (!PUBLIC_LOCALES.includes(locale)) return new Response('Not Found', { status: 404, headers: { 'x-robots-tag': 'noindex', 'cache-control': 'no-store' } });
+    // 2026-12-05（本人 OK）：ない言語・訳が読めないときも、文字だけの Not Found でなく日本語の案内ページ（404）
+    if (!PUBLIC_LOCALES.includes(locale)) return renderNotFound(request, env);
     const assetRoute = localizedAssetRoute(rawPath);
     if (!assetRoute) return renderNotFound(request, env, locale);
     const dictionary = await env.ASSETS.fetch(new Request(new URL(`/locale-assets/${locale}.json`, url.origin), { method: 'GET' }));
-    if (!dictionary.ok) return new Response('Not Found', { status: 404, headers: { 'x-robots-tag': 'noindex', 'cache-control': 'no-store' } });
+    if (!dictionary.ok) return renderNotFound(request, env);
     let data;
     try { data = await dictionary.json(); }
     catch { return new Response('Translation unavailable', { status: 503, headers: { 'x-robots-tag': 'noindex', 'cache-control': 'no-store' } }); }

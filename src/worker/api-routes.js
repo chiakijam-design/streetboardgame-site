@@ -25,6 +25,17 @@ export function workersDevAdminResponse(request, url, path) {
   }
 }
 
+// 2026-12-05（本人「ちっちゃいこと4つとも直す」）：クイズとお題の API の JSON にも、検索に出さない印を付ける
+// （運営のログイン・お問い合わせ・/api/remote と同じ値。中で印を付けた応答はそのまま）。
+const API_ROBOTS_TAG = 'noindex, nofollow, noarchive';
+async function withApiRobotsTag(pending) {
+  const response = await pending;
+  if (!response || response.headers.has('x-robots-tag')) return response;
+  const tagged = new Response(response.body, response);
+  tagged.headers.set('x-robots-tag', API_ROBOTS_TAG);
+  return tagged;
+}
+
 // API の入口（運営のログイン・CSP の報告・クイズ・お問い合わせ・お題）
 export function apiResponse(request, env, path) {
   // Operator sign-in lives under /api/questions/admin/ so the Cloudflare Access
@@ -45,7 +56,7 @@ export function apiResponse(request, env, path) {
   }
 
   if (path.startsWith('/api/challenge')) {
-    return handleChallengeApi(request, env, path);
+    return withApiRobotsTag(handleChallengeApi(request, env, path));
   }
 
   if (path === '/api/contact') {
@@ -53,6 +64,6 @@ export function apiResponse(request, env, path) {
   }
 
   if (path.startsWith('/api/questions')) {
-    return handleQuestionApi(request, env, path);
+    return withApiRobotsTag(handleQuestionApi(request, env, path));
   }
 }
