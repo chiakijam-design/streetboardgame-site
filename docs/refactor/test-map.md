@@ -1,7 +1,11 @@
 # 作り直しの前のテストの地図（わたちゃん・2026-12-04）
 
-作り直し（W1〜W3）で分ける予定のファイルを、分けたい単位ごとに区切り、今のテストがどこを守っているかを書いたもの。
-P0-W（安全網）で足した golden のテストもここに書く。作り直しの PR では、この表の「守っているテスト」が全部通ることを確かめる。
+> **完了の記録（2026-12-05）**：作り直し（W1〜W4）は 2026-12-04 に終わり、最後の見直し（F1・#116〜#123）も 2026-12-05 に終わった。この文書は当時の記録として残す。
+> 下の表の「今の場所」の行番号は作り直しの前のもので、今のファイルとは合わない。今の作りは [../ARCHITECTURE.md](../ARCHITECTURE.md)。
+> 今も使うのは「足した golden のテスト（P0-W）」と「golden がずれたとき」の節（golden の扱いと書き直し方）。
+
+作り直し（W1〜W3）で分ける予定のファイルを、分けたい単位ごとに区切り、当時のテストがどこを守っていたかを書いたもの。
+P0-W（安全網）で足した golden のテストもここに書く。作り直しの PR では、この表の「守っているテスト」が全部通ることを確かめた。
 
 ## 足した golden のテスト（P0-W）
 
@@ -9,7 +13,7 @@ P0-W（安全網）で足した golden のテストもここに書く。作り�
 
 | テスト | golden | 固めているもの |
 |---|---|---|
-| `tests/unit/worker-routes-golden.test.mjs` | `tests/golden/worker-routes.json` | `_worker.js` の247の道（サイトマップの95ページ＋転送・410・404・noindex・運営の画面・API の入口・静的ファイル・HEAD・国ごとの違い）の状態コード・見出し全部・本文の指紋・題・canonical・robots・h1 |
+| `tests/unit/worker-routes-golden.test.mjs` | `tests/golden/worker-routes.json` | Worker の道（作った時は247でサイトマップは95ページ。2026-12-05 は248・96ページ。数は道やページを足すと増える。中身はサイトマップのページ＋転送・410・404・noindex・運営の画面・API の入口・静的ファイル・HEAD・国ごとの違い）の状態コード・見出し全部・本文の指紋・題・canonical・robots・h1 |
 | `tests/unit/challenge-api-golden.test.mjs` | `tests/golden/challenge-api.json` | `src/challenge/api.js` の作る・参加・答える・まとめて送る・結果・管理・ボード・やり直し・操作の数・共有ボタン・共有から来た数・満員・30日の期限の応答（D1 と KV の両方）と、D1 に残る行 |
 | `tests/unit/questions-api-golden.test.mjs` | `tests/golden/questions-api.json` | `src/questions/api.js` のお題の一覧・はやり・表示とスキップの数・お題の送信と1日の上限・通報と一時隔離・運営のログイン・一覧・審査・お題を直す・通報した人を止めるの応答と、D1 に残る行 |
 
@@ -32,7 +36,7 @@ UPDATE_GOLDEN=1 node --test tests/unit/questions-api-golden.test.mjs
 ```
 
 書き直した `tests/golden/` の差分も同じ PR に入れ、PR の説明に「golden の何が変わったか」を書く。
-1つの PR に「動きを変えない移動」と「動きを変える直し」を混ぜない（PLAN.md の決まり5）。
+1つの PR に「動きを変えない移動」と「動きを変える直し」を混ぜない（作り直しの計画〈リポジトリの外の PLAN.md〉の決まり5。今は `docs/RELEASE.md` の出し方の6）。
 
 ## `_worker.js`（W1：振り分けを役目ごとのファイルに）
 
@@ -131,18 +135,18 @@ W3 で D1 の文は表ごとに src/db/ へ移す（進みは `docs/refactor/wat
 
 1. **e2e のテストサーバーはクイズを KV で動かす**（`tools/test-server.mjs`）。本番は D1。D1 の道を守るのは単体テストだけ（今回 `challenge-api-golden` で D1 の表の中身まで固めた）。W3 で D1 の読み書きを動かすときは、この golden と `challenge.test.mjs` の D1 のテストが頼り。
 2. **ファイルを文字列として読む単体テストがある**。分けると「読み先」が変わるので、W1・W2 の PR で読み先だけを新しいファイルに向け直す（期待している中身は変えない。テストを書き換えて通すのではない）。
-   - `challenge_game.js` を読む：challenge-client-flow（関数を名前で切り出して動かす）・astra-short-quiz-count・challenge-invitation-count・challenge-participant-copy・codex-growth-20261127・codex-review-20261121・codex-review-20261126・jp-basic-ga4
+   - `challenge_game.js` を読む（W2 のあとは `tests/helpers/challenge-game-source.mjs` から、入口と `src/challenge-game/` のファイル全部を読む）：challenge-client-flow（関数を名前で切り出して動かす）・astra-short-quiz-count・challenge-invitation-count・challenge-participant-copy・codex-growth-20261127・codex-review-20261121・codex-review-20261126・jp-basic-ga4
    - `_worker.js` を読む：analytics-guard・clarity-config・codex-growth-20261127・codex-review-20261126・i18n・public-assets-boundary・seo-config
    - `src/challenge/api.js` を読む：codex-review-20261126
 3. 昔のゲームの住所（`/love` など）と昔の Wix の住所は、golden を足すまで単体テストがなかった。
 4. 偽の ASSETS は本物の Cloudflare と同じではない。本番での最後の確かめは `docs/RELEASE.md` の一覧で行う。
 5. 定期実行（`scheduled` → `runPrivacyCleanup`）は privacy-cleanup・wata-cost-guard が守る。golden には入れていない。
 
-## P0-W で見つけた気がかり（直していない・動きはそのまま）
+## P0-W で見つけた気がかり（2026-12-05 の今の状態）
 
-golden を作るときに見えた今の動き。直すかどうかは本人と相談してから（直すなら golden も同じ PR で書き直す）。
+golden を作るときに見えた動き。直すかどうかは本人と相談してから（直すなら golden も同じ PR で書き直す）。
 
-- `HEAD /about`（説明ページ）は本文つきで返している（ほかの道は HEAD で本文なし）。本物の Workers は HEAD の本文を捨てるので、利用者への害はない見込み。
-- `/challenge/manage` と `/en/challenge/manage` は `cache-control: public, max-age=0, must-revalidate`（`/challenge/ranking` やほかの言語の manage は `no-store`）。管理の鍵は URL の `#` の後ろなので HTML 自体に秘密はない。
-- `/api/challenge/*`・`/api/questions/*` の JSON には `x-robots-tag` がない（`/api/remote/*`・`/api/contact`・運営のログインの API にはある）。
-- `/xx/challenge/library/<slug>`（ない言語）は案内ページでなく、ただの `Not Found` の文字で 404。
+- `HEAD /about`（説明ページ）は本文つきで返している（ほかの道は HEAD で本文なし）。本物の Workers は HEAD の本文を捨てるので、利用者への害はない見込み。**今もそのまま。**
+- `/challenge/manage` と `/en/challenge/manage` の `cache-control`：**直した**（2026-12-05 F1 #117。今は全部の言語で `private, no-store`）。
+- `/api/challenge/*`・`/api/questions/*` の JSON には `x-robots-tag` がない（`/api/remote/*`・`/api/contact`・運営のログインの API にはある）。**今もそのまま。**
+- `/xx/challenge/library/<slug>`（ない言語）は案内ページでなく、ただの `Not Found` の文字で 404。**今もそのまま。**

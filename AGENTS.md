@@ -44,7 +44,9 @@ e2e のテストで固めてある画面の形は、本人が決めたもので�
 
 ## 作り
 
-- 本体の JavaScript は、2026-12-04 の作り直し（W1〜W4）で役目ごとに分けた：振り分けは `src/worker/`、D1 の文は `src/db/`、クイズの画面は `src/challenge-game/`（`challenge_game.js` は状態・起動・描画の入口だけ）、古い文言は `src/i18n/legacy-ui-text.js`（表）・`legacy-patterns.js`（決まり）・`legacy-copy.js`（引き方）。束の中身が前と同じかは `scripts/compare-bundle/compare.mjs` で比べる。
+- 本体の JavaScript は、2026-12-04 の作り直し（W1〜W4）で役目ごとに分けた：振り分けは `src/worker/`（`_worker.js` は入口と段の順番だけ）、D1 の文は表ごとに `src/db/`、クイズの画面は `src/challenge-game/`（`challenge_game.js` は状態・起動・描画の入口だけ）、英語の昔の言いかえは `src/i18n/legacy-ui-text.js`（表）・`legacy-patterns.js`（決まり）・`legacy-copy.js`（引き方）。どのフォルダ・ファイルが何をするかは `docs/ARCHITECTURE.md` の1か所に書く（ファイルを足したら同じ PR で直す）。
+- 動きを変えない移動（分ける・移す）の PR では、golden（`tests/golden/`）を変えず、束の中身が前と同じかを `scripts/compare-bundle/compare.mjs` で比べる。移動と動きを変える直しを1つの PR に混ぜない（`docs/RELEASE.md`）。
+- golden の道の名前（キー）と本文の中の、組み立てるたびに変わる束・CSS・言語の部品のファイル名の印は伏せて比べる（`tests/unit/worker-routes-golden.test.mjs`・2026-12-04 本人OK）。束の中身が同じかは golden ではなく束の比べで見る。
 
 # 文書の管理
 
@@ -52,4 +54,4 @@ e2e のテストで固めてある画面の形は、本人が決めたもので�
 - コードを変えた PR では、そのことを書いた文書（この AGENTS.md・`README.md`・`DEPLOY_CLOUDFLARE.md`・`docs/`）も同じ PR で直す。本人が新しく決めたことは、**決めた日のうちに**上の「わざとの決まり」に日付つきで足す（Codex・Gemini はこのファイルを読んで見直すので、古いままだと決めたことを「直せ」と指摘され続ける）。見直しを頼む前に、総合窓口が最近の本人の決定がここに入っているかを確かめる（2026-12-04 本人）。
 - 文書とコードはずれやすい。見直し（Codex・Gemini・Claude）では、文書に書いてある住所・ファイル・設定の値・決まりが今のコードと合っているかも確かめ、ずれていたら直す（指摘する）。
 - 古くなった文書は消さずに `docs/history/` へ移す。
-- `tests/unit/docs-drift.test.mjs` が、文書に書いたファイルの場所と設定の値（`NAME=値`）が今のコードにあるかを毎回確かめる。
+- `tests/unit/docs-drift.test.mjs` が、文書に書いたファイルの場所・文書どうしのリンク・設定の値（`NAME=値`）が今のコードにあるか、`docs/ARCHITECTURE.md` に `src/` のフォルダと分けたファイルが全部書いてあるか、新しい文書が確かめる一覧に入っているかを毎回確かめる。

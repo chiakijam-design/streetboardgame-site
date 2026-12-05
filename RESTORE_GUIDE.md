@@ -16,6 +16,6 @@
 2. `pnpm install --frozen-lockfile` を実行する。
 3. `pnpm run build` とテストを実行する。
 4. CloudflareのD1・Secrets・カスタムドメインを確認する（R2 は LIVE 版と一緒に2026-11-15に使うのをやめた）。
-5. `pnpm exec wrangler deploy` でWorkerを再配置する。
+5. Workers Builds（`main` を本番に出す仕組み）をつなぎ直せるなら、それで出す。つなぎ直せないときだけ `pnpm exec wrangler deploy` でWorkerを再配置する（ふだんの出し方は `docs/RELEASE.md`。手で `wrangler deploy` は打たない）。
 
 現行の公開ゲームはクイズ `/challenge` だけです（LIVE版は2026-10-23に終了し、2026-11-15にコードと本番DBの表を削除。表の控えは AI-HANDOFF/records/backup/wata-live-20261115/）。

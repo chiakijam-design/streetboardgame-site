@@ -21,7 +21,7 @@ This site is designed to deploy as static assets with Cloudflare Workers routing
 
 Do not ignore `wrangler.jsonc`; it contains the `ASSETS` binding and Worker entry point.
 
-「みんなに挑戦してもらう」はゲーム用D1の`REMOTE_DB`を使用する。デプロイ前に`migrations/0010_challenge_rooms.sql`、`migrations/0011_challenge_ranking_library.sql`、`migrations/0018_challenge_board_comments.sql`を番号順に適用する。挑戦者上限は画面表示だけでなくD1への条件付きINSERTでも50人に固定され、クイズと参加情報は作成から30日後にCronで削除される。0011は理解度ボード掲載同意日時と匿名のお題別プレイ回数、0018は利用者が定型候補から選んだ理解度ボードコメントを追加する。その後に足した移行も番号順に適用する：`migrations/0027_play_daily_counts.sql`・`migrations/0028_play_daily_actions.sql`（日ごとの遊んだ数）、`migrations/0029_challenge_auto_board.sql`（理解度ボードの自動掲載）、`migrations/0030_wata_cost_budgets.sql`（費用の見張り）、`migrations/0031_play_daily_share_actions.sql`・`migrations/0035_play_daily_share_funnel.sql`（シェアの数）、`migrations/0032_contact_messages.sql`（お問い合わせ）、`migrations/0036_challenge_first_completed.sql`（参加者が初めて答え終えた時刻。「みんなの答え」の3人のまとまりの順番に使う・2026-12-05）。これらの表を読み書きする文（SQL）は、表ごとに `src/db/` のファイルに置いている（2026-12-04 作り直し W3）。
+クイズ（`/challenge`）はゲーム用D1の`REMOTE_DB`を使用する。デプロイ前に`migrations/0010_challenge_rooms.sql`、`migrations/0011_challenge_ranking_library.sql`、`migrations/0018_challenge_board_comments.sql`を番号順に適用する。挑戦者上限は画面表示だけでなくD1への条件付きINSERTでも50人に固定され、クイズと参加情報は作成から30日後にCronで削除される。0011は理解度ボード掲載同意日時と匿名のお題別プレイ回数、0018は利用者が定型候補から選んだ理解度ボードコメントを追加する。その後に足した移行も番号順に適用する：`migrations/0027_play_daily_counts.sql`・`migrations/0028_play_daily_actions.sql`（日ごとの遊んだ数）、`migrations/0029_challenge_auto_board.sql`（理解度ボードの自動掲載）、`migrations/0030_wata_cost_budgets.sql`（費用の見張り）、`migrations/0031_play_daily_share_actions.sql`・`migrations/0035_play_daily_share_funnel.sql`（シェアの数）、`migrations/0032_contact_messages.sql`（お問い合わせ）、`migrations/0036_challenge_first_completed.sql`（参加者が初めて答え終えた時刻。「みんなの答え」の3人のまとまりの順番に使う・2026-12-05）。これらの表を読み書きする文（SQL）は、表ごとに `src/db/` のファイルに置いている（2026-12-04 作り直し W3）。
 
 LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削除した（`migrations/0033_remove_live.sql`、購入用D1は `migrations-purchases/0007_remove_live.sql` と同じ内容を運営者が画面で適用済み）。旧URLは410を返す。Durable Object の2クラスは空の代役（`src/retired/durable-objects.js`）として残している。
 
@@ -55,27 +55,11 @@ LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削
   write API. Cloudflare Access (operator email) is the outer gate.
 - 管理セッションの期限は、ふつうは15分、ログインの画面で「このパソコンでは14日間、再認証を省略する」を選んだ端末は14日間（`src/admin/auth.js`）。共用の端末では印を外し、使い終わったら「この端末の認証を解除」を押す。全部の端末のセッションを止めるときは `LIVE_ADMIN_SESSION_SECRET` を交換する（2026-12-04）。
 
-## Manual GitHub Flow
+## 出し方と本番での確かめ（1か所にまとめた）
 
-1. Commit changes in this folder.
-2. Push to `chiakijam-design/streetboardgame-site`.
-3. Wait for Workers Builds (`streetboardgame`) to deploy `main`.
-4. Verify `https://www.streetboardgame.com/` (the page list is in `docs/RELEASE.md`).
-5. Confirm Workers & Pages > `streetboardgame` > Observability is enabled and Invocation Logs remain disabled to avoid storing capability URLs.
+出し方（ブランチ → PR → 自動チェック → squash でマージ → Workers Builds が `main` を本番に出す）、出したあとに本番で開いて確かめる住所の一覧、戻し方は `docs/RELEASE.md` の1か所に書く（2026-12-05 F2 で、ここにあった手順と確かめの一覧を移した。`main` に直接 push しない）。
 
-## Manual Cloudflare Checks
-
-Check these after a deployment:
-
-- `/` loads the top screen.
-- `/challenge-guide` opens the how-to-play page.
-- `/about?to=contact` opens About and scrolls to the contact form.
-- `/watachan` redirects to `/`.
-- `/contact` redirects to `/about?to=contact` (the Worker does this, not `_redirects`, so `?analytics=exclude` is carried over; `src/worker/redirects.js` `keepAnalyticsExclusion`, 2026-12-05).
-- Archived legal pages (the `legal-history/` folder, with or without the .html ending) go through the Worker (`run_worker_first`), which adds the archive notice and swaps the removed stylesheet for the current legal CSS (`src/generated/build-styles.js`, 2026-12-05).
-- `/challenge/manage` (every locale) and `/question-ops` fetch their template without conditional headers and are never cached; when a template cannot be read the Worker answers 503 instead of an empty or error page (2026-12-05).
-- `assets/ogp-challenge-v4.jpg` (and `assets/ogp-challenge-en-v2.jpg` for English) is reachable for SNS previews.
-- `/live-challenge`, `/pricing`, `/refund-policy` and `/creator-terms` answer 410.
+Cloudflare の設定で、出すたびではなく時々確かめること：Workers & Pages > `streetboardgame` > Observability は有効のまま、Invocation Logs は無効のまま（リクエストの URL に部屋の鍵が入るため保存しない）。
 
 ## Wrangler Preview
 
@@ -86,3 +70,4 @@ npx wrangler dev
 ```
 
 If this asks to install dependencies, approve only after confirming you want local Cloudflare preview support on this machine.
+ふだんの手元の確かめ（画面のテストも）は `tools/test-server.mjs` を使う（README の「開発」）。
