@@ -4,6 +4,7 @@ import { hiddenQuestionIds, stripHiddenQuestions, trimPackQuestions } from '../q
 import { matchPackPage, renderPackPage, SEARCH_COPY_LOCALES, matchIntlGuide, intlGuidePath, renderIntlGuide } from '../content/search-copy.js';
 import { PUBLIC_LOCALES } from '../generated/public-locales.js';
 import { keepAnalyticsExclusion } from './redirects.js';
+import { renderNotFound } from './not-found.js';
 import { questionPackBySlug } from '../challenge/packs.js';
 import { PACK_QUESTIONS } from '../generated/pack-questions.js';
 import { readQuestionCatalogRowsForPlays } from '../db/question-catalog.js';
@@ -45,7 +46,8 @@ export async function packPageResponse(request, env, url, rawPath, path) {
   const packPage = matchPackPage(path);
   if (packPage) {
     if (!SEARCH_COPY_LOCALES.includes(packPage.locale)) {
-      if (!PUBLIC_LOCALES.includes(packPage.locale)) return new Response('Not Found', { status: 404, headers: { 'x-robots-tag': 'noindex', 'cache-control': 'no-store' } });
+      // 2026-12-05（本人「ちっちゃいこと4つとも直す」）：ない言語のパックの住所も、ほかの 404 と同じ案内ページ（文字だけの Not Found にしない）
+      if (!PUBLIC_LOCALES.includes(packPage.locale)) return renderNotFound(request, env);
       // 2026-12-05（F1 Codex 07）：「アクセス解析を停止」の指定は引き継ぐ
       return Response.redirect(keepAnalyticsExclusion(new URL('/' + packPage.locale + '/challenge/library', url.origin), url).toString(), 301);
     }

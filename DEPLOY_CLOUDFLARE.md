@@ -30,7 +30,7 @@ LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削
 ## Contact Form
 
 - `POST /api/contact` stores every message in `REMOTE_DB` (`contact_messages`) first, then mails the operator through Resend. Apply `migrations/0032_contact_messages.sql` before deploying.
-- It accepts this site (same origin) and `https://webpersonalitytest.com` / `https://www.webpersonalitytest.com` (CORS preflight). Other origins get 403.
+- It accepts only this site (same origin). Other origins get 403, including `https://webpersonalitytest.com` / `https://www.webpersonalitytest.com`（みんなのWeb診断は 2026-12-03 に公開を終えたので、2026-12-05 に受け付けをやめた）。
 - Worker secrets: `RESEND_API_KEY` (sending access for `notify.streetboardgame.com`) and `CONTACT_NOTIFY_TO` (operator address). Never write the address in this public repository.
 - A filled hidden field or a send within 3 seconds is stored as `bot` without mail. Each sender may send 5 messages per hour (HMAC-keyed hashes in `rate_limits`, see `src/security/sender-key.js`; no raw IP). Mail stops at 80 per day; later messages are still stored (`skipped_limit`).
 - Cron deletes contact messages 12 months after receipt.

@@ -5,6 +5,8 @@
 
 import { senderDigest } from '../security/sender-key.js';
 
+// 2026-12-05（本人「ちっちゃいこと4つとも直す」）：みんなのWeb診断（webpersonalitytest.com）は 2026-12-03 に公開を終えたので、
+// その2つのオリジンからの送信は受け付けない（ほかのオリジンと同じく 403）。前に保存した site='minna' の行はそのまま。
 export const CONTACT_SITES = Object.freeze({
   wata: Object.freeze({
     name: 'わたし理解度診断',
@@ -12,12 +14,6 @@ export const CONTACT_SITES = Object.freeze({
     fromName: 'わたちゃんお問い合わせ',
     origins: Object.freeze(['https://www.streetboardgame.com']),
     sameOrigin: true,
-  }),
-  minna: Object.freeze({
-    name: 'みんなのWeb診断',
-    fromName: 'みんなのWeb診断お問い合わせ',
-    origins: Object.freeze(['https://webpersonalitytest.com', 'https://www.webpersonalitytest.com']),
-    sameOrigin: false,
   }),
 });
 

@@ -34,7 +34,8 @@ export async function infoPageResponse(request, env, url, rawPath, path) {
         .replace(/<link id="brand-font-styles" data-href="[^"]+"/, `<link id="brand-font-styles" data-page-subset="true" data-href="${infoPageFontStyles[path]}"`)
         .replace(/(<noscript id="brand-font-fallback"><link href=")[^"]+/, `$1${infoPageFontStyles[path]}`);
     }
-    return new Response(applySeoMeta(rendered, pageMap[path]), {
+    // 2026-12-05（本人 OK）：HEAD には本文を付けない（ほかの段と同じ）
+    return new Response(request.method === 'HEAD' ? null : applySeoMeta(rendered, pageMap[path]), {
       status: 200,
       headers,
     });

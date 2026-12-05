@@ -89,21 +89,9 @@ test('名前とメールは任意で、メールがなければ reply_to を付�
   assert.equal(db.prepare('SELECT COUNT(*) n FROM contact_messages').get().n, 1);
 });
 
-test('みんなのWeb診断の2つのオリジンはCORSで受け付け、ほかのオリジンは断る', async (t) => {
+test('ほかのオリジンは断る（公開を終えたみんなのWeb診断の2つのオリジンも・2026-12-05 本人）', async (t) => {
   const db = database(); const calls = mockResend(t);
-  for (const origin of ['https://webpersonalitytest.com', 'https://www.webpersonalitytest.com']) {
-    const preflight = await handleContactApi(new Request(`${WATA}/api/contact`, { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'POST' } }), env(db), NOW);
-    assert.equal(preflight.status, 204);
-    assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
-    assert.match(preflight.headers.get('access-control-allow-headers'), /Content-Type/);
-    const response = await handleContactApi(post(valid(), { origin, ip: '192.0.2.20' }), env(db), NOW);
-    assert.equal(response.status, 200);
-    assert.equal(response.headers.get('access-control-allow-origin'), origin);
-  }
-  assert.equal(calls[0].body.from, 'みんなのWeb診断お問い合わせ <no-reply@notify.streetboardgame.com>');
-  assert.equal(calls[0].body.subject, '【みんなのWeb診断】感想：花子様');
-  assert.deepEqual(db.prepare('SELECT DISTINCT site FROM contact_messages').all().map((r) => r.site), ['minna']);
-  for (const origin of ['https://evil.example', 'https://webpersonalitytest.com.evil.example', '']) {
+  for (const origin of ['https://webpersonalitytest.com', 'https://www.webpersonalitytest.com', 'https://evil.example', 'https://webpersonalitytest.com.evil.example', '']) {
     const preflight = await handleContactApi(new Request(`${WATA}/api/contact`, { method: 'OPTIONS', headers: origin ? { origin } : {} }), env(db), NOW);
     assert.equal(preflight.status, 403);
     assert.equal(preflight.headers.get('access-control-allow-origin'), null);
@@ -112,7 +100,9 @@ test('みんなのWeb診断の2つのオリジンはCORSで受け付け、ほか
   }
   assert.equal((await handleContactApi(post(valid(), { type: 'text/plain' }), env(db), NOW)).status, 415);
   assert.equal((await handleContactApi(new Request(`${WATA}/api/contact`, { headers: { origin: WATA } }), env(db), NOW)).status, 405);
-  assert.deepEqual(Object.keys(CONTACT_SITES), ['wata', 'minna']);
+  assert.deepEqual(Object.keys(CONTACT_SITES), ['wata']);
+  assert.equal(calls.length, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM contact_messages').get().n, 0);
   // iPhone Mail reorders space-separated sender names, so the display names have no spaces.
   for (const site of Object.values(CONTACT_SITES)) assert.doesNotMatch(site.fromName, /\s/);
 });
