@@ -5,7 +5,7 @@ This site is designed to deploy as static assets with Cloudflare Workers routing
 ## Expected Production Setup
 
 - Project name: `streetboardgame`
-- Domain: `streetboardgame.com`
+- Domain: `www.streetboardgame.com` (canonical; `streetboardgame.com` redirects to it with 301)
 - Worker URL noted in the backup: `streetboardgame.chiaki-jam.workers.dev`
 - Source repository target: `chiakijam-design/streetboardgame-site`
 
@@ -60,7 +60,7 @@ LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削
 1. Commit changes in this folder.
 2. Push to `chiakijam-design/streetboardgame-site`.
 3. Wait for Workers Builds (`streetboardgame`) to deploy `main`.
-4. Verify `https://streetboardgame.com`.
+4. Verify `https://www.streetboardgame.com/` (the page list is in `docs/RELEASE.md`).
 5. Confirm Workers & Pages > `streetboardgame` > Observability is enabled and Invocation Logs remain disabled to avoid storing capability URLs.
 
 ## Manual Cloudflare Checks

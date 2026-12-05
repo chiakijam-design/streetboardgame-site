@@ -6,7 +6,7 @@
 
 - サイト: https://www.streetboardgame.com/
 - GA4: 540993260 / 測定ID G-X07PVDQWYX
-- GTM: GTM-5VMKFTGP（2026-09-16確認時はGoogleタグとClarityの2タグ。ゲームイベントタグの追加は不要）
+- GTM: GTM-5VMKFTGP（2026-09-16確認時はGoogleタグとClarityの2タグ）。今の日本向けの計測（jp-basic）は GTM を動かさず、`analytics.js` が GA4 と Clarity を直接読み込む（2026-11-19〜。2026-12-05 追記）。
 - GA4カスタム定義: 「ゲーム種別」= game_type、「参加者区分」= player_role。どちらもイベントスコープで2026-09-16に登録済み。
 
 ## 数え方

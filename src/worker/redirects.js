@@ -11,10 +11,8 @@ const RETIRED_GAME_PATHS = new Set([
   '/boardgame',
   '/remote',
   '/remote-boardgame',
-  '/live',
-  '/live-guide',
 ]);
-const LIVE_CHALLENGE_PATH = '/live-challenge';
+// 2026-12-05（F1 Gemini 7）：/live・/live-guide・/live_challenge.html は、手前の retiredPageResponse が 410 を返すので、ここからは外した。
 
 // 終わったページ（410）と、直接は見せない組み立ての中間ファイル
 export function retiredPageResponse(request, url, path) {
@@ -34,7 +32,6 @@ export function htmlAliasRedirect(url, rawPath) {
     '/en/terms.html': '/en/terms',
     '/en/privacy.html': '/en/privacy',
     '/challenge.html': '/challenge',
-    '/live_challenge.html': LIVE_CHALLENGE_PATH,
     '/question_ops.html': '/question-ops',
   };
   // /en (no slash) used to render the full runtime catalog inline (~640KB).

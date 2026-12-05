@@ -22,7 +22,6 @@ import { isPerfectResult } from './src/challenge/perfect.js';
 import './src/platform/inviteShare.js';
 import './src/platform/storyImage.js';
 import { mergeChallengeCards, pickChallengeCards } from './src/challenge/data.js';
-import './src/challenge/packs.js';
 import {
   loadManagedQuestionCards,
   reportManagedQuestion,

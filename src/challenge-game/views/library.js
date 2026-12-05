@@ -1,9 +1,8 @@
 // クイズの画面：お題一覧（10問パック・はやり・公開のお題の例）。
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
 import { challengeCopy } from '../../i18n/challenge-copy.js';
-import { weeklyQuestionPacks } from '../../challenge/packs.js';
+import { weeklyQuestionPacks, questionPackCards, questionPacks } from '../../challenge/packs.js';
 import { publicQuestionExamples } from '../../challenge/examples.js';
-import { questionPackCards, questionPacks } from '../../challenge/packs.js';
 import { loadQuestionTrendMetrics } from '../../questions/catalog.js';
 import { buildRecentQuestionGroups } from '../../questions/trends.js';
 import { isEnglish, localizeDom, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';

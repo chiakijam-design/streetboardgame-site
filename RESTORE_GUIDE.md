@@ -15,7 +15,7 @@
 1. GitHubからリポジトリを取得する。
 2. `pnpm install --frozen-lockfile` を実行する。
 3. `pnpm run build` とテストを実行する。
-4. CloudflareのD1・R2・Secrets・カスタムドメインを確認する。
+4. CloudflareのD1・Secrets・カスタムドメインを確認する（R2 は LIVE 版と一緒に2026-11-15に使うのをやめた）。
 5. `pnpm exec wrangler deploy` でWorkerを再配置する。
 
 現行の公開ゲームはクイズ `/challenge` だけです（LIVE版は2026-10-23に終了し、2026-11-15にコードと本番DBの表を削除。表の控えは AI-HANDOFF/records/backup/wata-live-20261115/）。
