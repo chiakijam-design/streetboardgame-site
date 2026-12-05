@@ -42,6 +42,7 @@ LIVE版は2026-10-23に終了し、2026-11-15にコードと本番D1の表を削
 - Apply `migrations/0014_unify_question_catalog.sql` to `REMOTE_DB` to normalize every approved question and clear the retired audience flags (historical; already applied).
 - Apply `migrations/0016_restore_common_question_overrides.sql` to `REMOTE_DB` after `0015` to restore the adopted/disabled decisions for questions moved into the common library without restoring retired game modes.
 - Apply `migrations/0017_consolidate_legacy_question_ids.sql` to `REMOTE_DB` if old `FQ`/`FAM`/`LOVE` catalog IDs remain. It keeps the newest status/edit for duplicate IDs and converts them to the common `Q` ID namespace.
+- Library candidates keep the language of the screen they were written on (`source_mode` is `challenge`, `challenge-en` or `challenge-<locale>`). An approved candidate gets the ID prefix `CUS`, `CUSEN` or `CUSX_<locale>_` and is offered only on that language's screens (other languages also get the English ones). The rules are in `src/questions/question-language.js` (2026-12-05).
 - `/question-ops` signs in through `/api/questions/admin/session` (token + TOTP, `src/admin/`). The page and every `/api/questions/admin/*` API sit behind Cloudflare Access.
 - `migrations/0034_question_quality_20261115.sql` is a data fix (duplicates hidden, unclear titles reworded); its change list is `docs/records/question-quality-20261115.md`.
 - Do not expose `LIVE_ADMIN_TOKEN` or the TOTP secret in static assets or browser code.

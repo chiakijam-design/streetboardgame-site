@@ -39,6 +39,7 @@ import './src/challenge/insights.js';
 import './src/challenge/result.js';
 import { isEnglish, localizeDom, currentLocale, translateText, protectUserCopy, localizedAlert } from './src/i18n/runtime.js';
 import { questionReportCopy } from './src/i18n/question-report-copy.js';
+import { catalogLanguagesFor } from './src/questions/question-language.js';
 import { stripLocalePrefix } from './src/i18n/locales.js';
 import { collectProtectedUserCopy } from './src/i18n/canvas-copy.js';
 import './src/analytics/events.js';
@@ -290,7 +291,8 @@ async function bootChallenge() {
   // 2026-11-21 (Codex review #11): invitation, board and management screens use the room's own
   // questions, so they start at once; the reviewed catalog keeps loading in the background.
   // (Codex review #16): if the review status cannot be read, never fall back to the bundled cards.
-  const catalogLoad = loadManagedQuestionCards(allCards, 'challenge', isEnglish ? 'en' : 'ja', { strict: true })
+  // 2026-12-05（F1 Codex 10）：みんなのお題は画面の言語のものだけ（ほかの言語の画面は英語とその言語）
+  const catalogLoad = loadManagedQuestionCards(allCards, 'challenge', catalogLanguagesFor(currentLocale), { strict: true })
     .then((cards) => { allCards = cards; questionCatalogReady = true; return true; })
     .catch(() => false);
   if (['join', 'ranking', 'manage'].includes(state.mode)) {

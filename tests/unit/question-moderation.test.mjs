@@ -377,7 +377,9 @@ test('未チェックでは保存せず、明示同意したお題だけ審査�
   const catalogWithDisabled = await catalogWithDisabledResponse.json();
   // A built-in question taken out of use is listed by ID only.
   assert.equal(catalogWithDisabled.questions.some((item) => item.id === 'Q001'), false);
-  assert.deepEqual(catalogWithDisabled.hiddenIds, ['Q001']);
+  // 2026-12-05（F1 Codex 02）：公開していないお題は種類によらず番号だけを知らせる（保留中の運営の候補 HLD999 も番号だけ）
+  assert.deepEqual([...catalogWithDisabled.hiddenIds].sort(), ['HLD999', 'Q001']);
+  assert.equal(catalogWithDisabled.questions.some((item) => item.id === 'HLD999'), false);
   const cardsAfterDisable = applyManagedQuestionCards([{
     id: 'Q001',
     title: question.title,

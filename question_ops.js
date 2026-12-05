@@ -251,6 +251,16 @@ function bindPendingRows(target) {
   bindQualityEditors(target);
 }
 
+// 2026-12-05（F1 Gemini 9・Codex 10）：終わった呼び方は使わない。どの言語の画面から送られたかを出す
+// （審査のときに本文の言語を確かめられるように。採用するとその言語の画面だけに出る）。
+function submissionSourceLabel(item) {
+  if (String(item.sourceMode || '').startsWith('live-challenge')) return 'LIVE版から（過去の投稿）';
+  const language = item.language || 'ja';
+  let name = language === 'ja' ? '日本語' : language;
+  try { name = new Intl.DisplayNames(['ja'], { type: 'language' }).of(language) || name; } catch { /* 名前が出せないときは言語の記号 */ }
+  return `クイズ（${name}）から`;
+}
+
 function pendingRow(item) {
   const matches = topMatches(item.id);
   return `
@@ -259,7 +269,7 @@ function pendingRow(item) {
         <textarea class="sheet-input sheet-title" data-field="title" maxlength="180">${html(item.title)}</textarea>
         <div class="meta">
           <span class="pill warning">審査待ち</span>
-          <span class="pill">${item.sourceMode === 'live-challenge' ? 'LIVE版から' : '通常版から'}</span>
+          <span class="pill">${html(submissionSourceLabel(item))}</span>
           ${(item.safetyFlags || []).length ? `<span class="pill critical">重点審査：${html(safetyFlagLabels(item.safetyFlags).join('・'))}</span>` : ''}
           <br>送信：${formatDate(item.submittedAt)}
         </div>
@@ -585,7 +595,9 @@ async function review(id, decision) {
   if (!row) return;
   if (decision === 'rejected' && !confirm('この掲載候補を却下しますか？')) return;
   try {
-    const body = decision === 'approved' ? readQuestionRow(row) : {
+    // 2026-12-05（F1 Gemini 6・Codex 10）：採用するお題の分類は投稿した画面の言語で決める（日本語は「みんなのお題」）
+    const submission = (overview.submissions || []).find((item) => String(item.id) === String(id));
+    const body = decision === 'approved' ? { ...readQuestionRow(row), category: (submission?.language || 'ja') === 'ja' ? 'みんなのお題' : 'Community questions' } : {
       decision,
       reviewNote: row.querySelector('[data-field="reviewNote"]').value.trim(),
     };
@@ -593,7 +605,7 @@ async function review(id, decision) {
       const assessment = assessQuestionQuality(body, { similarMatches: topMatches(id) });
       const issueNames = assessment.issues.map((issue) => issue.label).join('、');
       const message = assessment.status === 'ready'
-        ? '品質基準を満たしています。通常版の出題候補として公開・採用しますか？'
+        ? '品質基準を満たしています。クイズの出題候補として公開・採用しますか？'
         : `自動審査は「${assessment.statusLabel}（${assessment.score}点）」です。\n${issueNames}\n編集内容を確認したうえで採用しますか？`;
       if (!confirm(message)) return;
     }
@@ -623,6 +635,8 @@ async function saveQuestion(id, { reload = true } = {}) {
   if (!row || !current) return;
   const body = {
     ...readQuestionRow(row),
+    // 2026-12-05（F1 Gemini 6）：分類は元のお題のまま送る（前は保存のたびに全部「みんなのお題」に書き換わった）
+    category: current.category || 'みんなのお題',
     sourceKind: current.sourceKind,
     sourceRef: current.sourceRef || current.id,
     status: normalizeCatalogStatus(row.querySelector('[data-status]:checked')?.value || current.status),
@@ -653,6 +667,7 @@ async function saveComparisonQuestion(card) {
   const button = card.querySelector('[data-compare-save]');
   const body = {
     ...readQuestionRow(card),
+    category: current.category || 'みんなのお題',
     sourceKind: current.sourceKind,
     sourceRef: current.sourceRef || current.id,
     status: normalizeCatalogStatus(card.querySelector('[data-compare-status]:checked')?.value || current.status),
@@ -716,7 +731,6 @@ function readQuestionRow(row) {
   return {
     title: row.querySelector('[data-field="title"]').value.trim(),
     choices: Array.from(row.querySelectorAll('[data-choice]')).map((input) => input.value.trim()),
-    category: 'みんなのお題',
     reviewNote: row.querySelector('[data-field="reviewNote"]')?.value.trim() || '',
   };
 }
@@ -744,7 +758,7 @@ function buildStaticQuestions() {
     return [{
       ...item,
       id,
-      category: 'みんなのお題',
+      category: item.category || 'みんなのお題',
       sourceKind: 'static',
       sourceRef: id,
       sourceLabel: '標準のお題',

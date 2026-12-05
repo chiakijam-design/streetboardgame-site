@@ -191,6 +191,7 @@ export function applyManagedQuestionCards(baseCards, managedQuestions, series, l
     ...(Array.isArray(managedQuestions) ? managedQuestions : []).filter((row) => row?.status && row.status !== 'approved').map((row) => row.id),
   ].map(String));
   const byId = new Map(rows.map((row) => [String(row.id), row]));
+  const languages = Array.isArray(language) ? language : [language];
   const cards = [];
 
   for (const base of baseCards || []) {
@@ -208,8 +209,9 @@ export function applyManagedQuestionCards(baseCards, managedQuestions, series, l
 
   const baseIds = new Set((baseCards || []).map((card) => String(card.id)));
   for (const row of rows) {
+    // 2026-12-05（F1 Codex 10）：language は1つの言語か、言語の並び（ほかの言語の画面は英語とその言語）
     if (!['custom', 'candidate'].includes(row.sourceKind)
-      || (row.language || 'ja') !== language
+      || !languages.includes(row.language || 'ja')
       || baseIds.has(String(row.id))) continue;
     if (!row.title || !Array.isArray(row.choices) || row.choices.length !== 5) continue;
     cards.push({
