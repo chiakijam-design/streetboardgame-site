@@ -6,8 +6,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { INTL_GUIDES } from '../src/content/intl-guides.js';
+import { questionPacks } from '../src/challenge/packs.js';
 
 const root = new URL('../', import.meta.url);
+const ORIGIN = 'https://www.streetboardgame.com';
 export const SOURCES = {
   'https://www.streetboardgame.com/challenge': [{ file: 'challenge.html', part: 'head-text' }],
   'https://www.streetboardgame.com/guide/': [{ file: 'guide/index.html' }],
@@ -18,6 +21,16 @@ export const SOURCES = {
   'https://www.streetboardgame.com/guide/kind-questions-and-answer-check': [{ file: 'guide/kind-questions-and-answer-check.html' }],
   // 2026-12-03 (Astra prev #2-14): the question library page (its catalogue text and links are built from these files)
   'https://www.streetboardgame.com/challenge/library': [{ file: 'src/challenge/library-catalog.js' }, { file: 'src/generated/library-catalog.js' }],
+  // 2026-12-05（F1 Gemini 11）：英・西・葡の読みもの、4言語の10問パックのページ、英・西・葡のクイズ作成ページの本文も追う
+  ...Object.fromEntries(Object.entries(INTL_GUIDES).flatMap(([locale, guide]) => [
+    [`${ORIGIN}/${locale}/guide/`, [{ file: 'src/content/intl-guides.js' }, { file: `src/content/copy-${locale}.js` }]],
+    ...Object.values(guide.articles).map((article) => [`${ORIGIN}/${locale}/guide/${article.slug}`, [{ file: 'src/content/intl-guides.js' }, { file: `src/content/copy-${locale}.js` }]]),
+    [`${ORIGIN}/${locale}/challenge`, [{ file: `src/content/copy-${locale}.js` }, { file: 'src/content/intl-guides.js' }]],
+  ])),
+  ...Object.fromEntries(['ja', 'en', 'es', 'pt'].flatMap((locale) => questionPacks(false).map((pack) => [
+    `${ORIGIN}${locale === 'ja' ? '' : '/' + locale}/challenge/library/${pack.slug}`,
+    [{ file: `src/content/copy-${locale}.js` }, { file: 'src/generated/pack-questions.js' }, { file: 'src/challenge/packs.js' }],
+  ]))),
 };
 
 const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');

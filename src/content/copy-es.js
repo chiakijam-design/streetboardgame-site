@@ -27,7 +27,7 @@ export default {
     choiceSeparator: ' / ',
     packListTitle: 'Paquetes de 10 preguntas',
     packListLead: 'Grupos de diez preguntas armados por tema, listos para usar.',
-    footer: [['/es/', 'Inicio'], ['/es/challenge-guide', 'Cómo jugar'], ['/es/terms', 'Términos'], ['/es/privacy', 'Privacidad'], ['/es/legal', 'Responsable'], ['/es/minor-policy', 'Menores']],
+    footer: [['/es/', 'Inicio'], ['/es/challenge-guide', 'Cómo jugar'], ['/es/guide/', 'Guías'], ['/es/terms', 'Términos'], ['/es/privacy', 'Privacidad'], ['/es/legal', 'Responsable'], ['/es/minor-policy', 'Menores']],
     footnote: 'Crear y responder quizzes es gratis.',
   },
   home: [

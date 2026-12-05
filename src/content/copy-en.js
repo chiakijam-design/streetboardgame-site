@@ -27,7 +27,7 @@ export default {
     choiceSeparator: ' / ',
     packListTitle: '10-question packs',
     packListLead: 'Ready-made sets of ten questions, grouped by theme.',
-    footer: [['/en/', 'Home'], ['/en/challenge-guide', 'How to play'], ['/en/terms', 'Terms'], ['/en/privacy', 'Privacy'], ['/en/legal', 'Operator'], ['/en/minor-policy', 'Minors']],
+    footer: [['/en/', 'Home'], ['/en/challenge-guide', 'How to play'], ['/en/guide/', 'Guides'], ['/en/terms', 'Terms'], ['/en/privacy', 'Privacy'], ['/en/legal', 'Operator'], ['/en/minor-policy', 'Minors']],
     footnote: 'Making and answering quizzes is free.',
   },
   home: [

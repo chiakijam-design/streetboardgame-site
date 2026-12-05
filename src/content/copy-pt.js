@@ -27,7 +27,7 @@ export default {
     choiceSeparator: ' / ',
     packListTitle: 'Pacotes de 10 perguntas',
     packListLead: 'Conjuntos prontos de dez perguntas, separados por tema.',
-    footer: [['/pt/', 'Início'], ['/pt/challenge-guide', 'Como jogar'], ['/pt/terms', 'Termos'], ['/pt/privacy', 'Privacidade'], ['/pt/legal', 'Responsável'], ['/pt/minor-policy', 'Menores']],
+    footer: [['/pt/', 'Início'], ['/pt/challenge-guide', 'Como jogar'], ['/pt/guide/', 'Guias'], ['/pt/terms', 'Termos'], ['/pt/privacy', 'Privacidade'], ['/pt/legal', 'Responsável'], ['/pt/minor-policy', 'Menores']],
     footnote: 'Criar e responder quizzes é grátis.',
   },
   home: [
