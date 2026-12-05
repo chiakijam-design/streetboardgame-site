@@ -7,7 +7,7 @@ import { boardCopy } from '../../i18n/challenge-board-copy.js';
 import { challengeCompletionCopy, challengeGapCopy } from '../../i18n/challenge-completion-copy.js';
 import { challengeStartCopy } from '../../i18n/challenge-start-copy.js';
 import { questionReportCopy } from '../../i18n/question-report-copy.js';
-import { generalConsentCopy } from '../../i18n/question-consent-copy.js';
+import { generalConsentHtml, jaPhraseHtml } from '../../i18n/question-consent-copy.js';
 import { questionPackBySlug, questionPackCards, packStartPlan } from '../../challenge/packs.js';
 import { QUESTION_PUBLICATION_NOTICE, QUESTION_REVIEW_CRITERIA } from '../../questions/safety.js';
 import { renderNotebookQuestionCard } from '../../challenge/question-card.js';
@@ -100,8 +100,8 @@ function creatorEditView() {
       <label class="challenge-consent" ${card.personalQuestion ? 'hidden' : ''}>
         <input id="question-submit-consent" type="checkbox" ${state.questionSubmissionConsent ? 'checked' : ''}
           aria-label="このクイズを友達や他の人も使えるようにする">
-        <span><b>このクイズを友達や他の人も使えるようにする</b><br>
-        <small>${escapeHtml(generalConsentCopy(currentLocale))}<br>${QUESTION_PUBLICATION_NOTICE}<br>${QUESTION_REVIEW_CRITERIA}</small></span>
+        <span><b>${jaPhraseHtml(currentLocale, 'このクイズを友達や他の人も使えるようにする')}</b><br>
+        <small>${generalConsentHtml(currentLocale)}<br>${jaPhraseHtml(currentLocale, QUESTION_PUBLICATION_NOTICE)}<br>${jaPhraseHtml(currentLocale, QUESTION_REVIEW_CRITERIA)}</small></span>
       </label>
       <div class="challenge-builder-footer">
         ${state.questionIndex > 0 ? '<button class="challenge-secondary" data-action="previous-builder-question">← 前の問題へ戻る</button>' : ''}
@@ -129,8 +129,8 @@ function creatorQuestionEditView(card) {
       <label class="challenge-consent" ${card.personalQuestion ? 'hidden' : ''}>
         <input id="question-submit-consent" type="checkbox" ${state.questionSubmissionConsent ? 'checked' : ''}
           aria-label="このクイズを友達や他の人も使えるようにする">
-        <span><b>このクイズを友達や他の人も使えるようにする</b><br>
-        <small>${escapeHtml(generalConsentCopy(currentLocale))}<br>${QUESTION_PUBLICATION_NOTICE}<br>${QUESTION_REVIEW_CRITERIA}</small></span>
+        <span><b>${jaPhraseHtml(currentLocale, 'このクイズを友達や他の人も使えるようにする')}</b><br>
+        <small>${generalConsentHtml(currentLocale)}<br>${jaPhraseHtml(currentLocale, QUESTION_PUBLICATION_NOTICE)}<br>${jaPhraseHtml(currentLocale, QUESTION_REVIEW_CRITERIA)}</small></span>
       </label>
       ${personalConsentView(card)}
       <button class="challenge-primary" data-action="save-question-edit">この内容で問題に戻る <span>▶</span></button>
