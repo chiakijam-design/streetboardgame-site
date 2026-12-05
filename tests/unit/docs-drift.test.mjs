@@ -2,7 +2,9 @@
 // - 文書の中の `ファイルの場所` が、リポジトリにあるか（リポジトリの一番上、または文書と同じフォルダから見て）
 // - 文書の中の NAME=値（例：LAST_MINUTE_DAYS=4）が、コードの中に同じ値で書かれているか
 // 見る文書は DOCS（当時の記録の docs/history/ は見ない）。ずれていたら、コードに合わせて文書を直す（決まりを変えたなら本人に確かめる）。
-// 文書を足したら DOCS にも足す。
+// 文書を足したら DOCS にも足す（足し忘れは下の「文書が全部 DOCS に入っている」で落ちる）。
+// 2026-12-05（F2）：文書どうしのリンク（[…](./x.md)）が切れていないか、今の作りの1枚 docs/ARCHITECTURE.md に
+// src/ のフォルダと、作り直しで分けたフォルダ（src/worker/・src/db/・src/challenge-game/）のファイルが全部書いてあるかも確かめる。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DOCS = ['AGENTS.md', 'README.md', 'CODEX_PROJECT.md', 'DEPLOY_CLOUDFLARE.md', 'RESTORE_GUIDE.md', 'docs/README.md', 'docs/ADVERTISING_PLACEMENT_POLICY.md', 'docs/PRIVACY_OPERATIONS.md', 'docs/PRIVACY_INCIDENT_RESPONSE.md', 'docs/REGIONAL_PV_POLICY.md', 'docs/GLOBAL_PV_MEASUREMENT.md', 'docs/player-measurement.md', 'docs/play-daily-counts.md', 'docs/play-daily-actions.md', 'docs/RELEASE.md', 'docs/refactor/test-map.md', 'docs/refactor/wata-split.md'];
+const DOCS = ['AGENTS.md', 'README.md', 'CODEX_PROJECT.md', 'DEPLOY_CLOUDFLARE.md', 'RESTORE_GUIDE.md', 'docs/README.md', 'docs/ADVERTISING_PLACEMENT_POLICY.md', 'docs/PRIVACY_OPERATIONS.md', 'docs/PRIVACY_INCIDENT_RESPONSE.md', 'docs/REGIONAL_PV_POLICY.md', 'docs/GLOBAL_PV_MEASUREMENT.md', 'docs/player-measurement.md', 'docs/play-daily-counts.md', 'docs/play-daily-actions.md', 'docs/RELEASE.md', 'docs/refactor/test-map.md', 'docs/refactor/wata-split.md', 'docs/ARCHITECTURE.md', 'docs/records/question-quality-20261115.md'];
 const CODE_EXT = /\.(js|mjs|cjs|py|json|jsonc|toml|ya?ml)$/i;
 const SKIP_DIR = /^(dist|locale-pages|locale-assets|node_modules|docs\/history)\//;
 
@@ -54,3 +56,31 @@ for (const doc of DOCS) {
     assert.deepEqual(wrong, [], `${doc} の値がコードと違う（コードが正しければ文書を直す）`);
   });
 }
+
+test('文書が全部 DOCS に入っている（当時の記録の docs/history/ は除く）', () => {
+  const docs = tracked.filter((f) => /\.md$/i.test(f) && (!f.includes('/') || f.startsWith('docs/')) && !SKIP_DIR.test(f) && exists(f));
+  assert.deepEqual(docs.filter((f) => !DOCS.includes(f)), [], 'DOCS に足していない文書（DOCS に足して、書いた場所が今のコードにあるかを確かめる）');
+});
+
+for (const doc of DOCS) {
+  test(`文書 ${doc} のリンクが切れていない`, () => {
+    const text = fs.readFileSync(path.join(ROOT, doc), 'utf8');
+    const dir = path.posix.dirname(doc);
+    const broken = [...text.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1])
+      .filter((href) => !/^(https?:|mailto:|#)/.test(href))
+      .map((href) => href.split('#')[0])
+      .filter((href) => href && !exists(path.posix.normalize(path.posix.join(dir, href))));
+    assert.deepEqual(broken, [], `${doc} のリンクの行き先がない（文書を動かしたらリンクも直す）`);
+  });
+}
+
+test('今の作りの1枚（docs/ARCHITECTURE.md）に src/ のフォルダと分けたファイルが全部書いてある', () => {
+  const text = fs.readFileSync(path.join(ROOT, 'docs/ARCHITECTURE.md'), 'utf8');
+  const names = new Set([...text.matchAll(/`([^`\n]+)`/g)].map((m) => m[1].trim().replace(/\/$/, '')));
+  const srcDirs = [...new Set(tracked.filter((f) => /^src\/[^/]+\//.test(f) && exists(f)).map((f) => f.split('/').slice(0, 2).join('/')))];
+  const missingDirs = srcDirs.filter((d) => !names.has(d));
+  const splitFiles = tracked.filter((f) => /^src\/(worker|db|challenge-game)\//.test(f) && exists(f));
+  const missingFiles = splitFiles.filter((f) => !names.has(f) && !names.has(path.posix.basename(f)) && !names.has(f.split('/').slice(2).join('/')));
+  assert.deepEqual(missingDirs, [], 'docs/ARCHITECTURE.md に書いていない src/ のフォルダ（役目を1行足す）');
+  assert.deepEqual(missingFiles, [], 'docs/ARCHITECTURE.md に書いていないファイル（役目を書き足す）');
+});

@@ -1,16 +1,20 @@
 # 作り直し W2・W3・W4 の分け方と順番（わたちゃん・2026-12-04）
 
-どれも「中身を変えない移動」だけ。動きを変える直しは混ぜない（PLAN.md の決まり5）。
+> **完了の記録（2026-12-05）**：W3（#95）・W2（#97〜#99）・W4（#100）は 2026-12-04 に終わった（W1 の進みは [test-map.md](./test-map.md)）。この文書は当時の記録として残す。
+> 今の作り（どのフォルダ・ファイルが何をするか）は [../ARCHITECTURE.md](../ARCHITECTURE.md)。今も使うのは、束を比べる道具 `scripts/compare-bundle/compare.mjs` の使い方（W2 の「守ること」の3と、W4 の確かめ方）。
+> 下の行数・件数（約340行など）は当時のもの。作り直しのあとの見直し（Astra・F1）で、分けたファイルにも直しが入っている。
+
+どれも「中身を変えない移動」だけ。動きを変える直しは混ぜない（作り直しの計画〈リポジトリの外の PLAN.md〉の決まり5。今は `docs/RELEASE.md` の出し方の6）。
 どの PR でも、golden 3本（`tests/unit/worker-routes-golden.test.mjs`・`tests/unit/challenge-api-golden.test.mjs`・`tests/unit/questions-api-golden.test.mjs`）が1つも変わらないこと・単体テストと e2e が全部通ることを確かめる。
 テストの地図は `docs/refactor/test-map.md`。
 
-## 順番
+## 順番（全部完了）
 
 1. W3（DB の読み書きを表ごとのファイルに）を先にする（#95 で完了）。サーバーの中だけの移動で、ブラウザに出す束（dist）が変わらないので、golden 3本でそのまま確かめられる。
    - W3-1：`src/challenge/api.js` の D1 の文 17
    - W3-2：`src/questions/api.js` の D1 の文 32 と、表の準備（作る文 10・列を見る文 1・足す列の文 3）
-2. W2（クイズの画面 `challenge_game.js` を画面ごと・状態・描画・文言の読み出しに分ける）。その前に golden のキーの印を伏せる（下の「golden のキーの印」）
-3. W4（文言の整理）
+2. W2（クイズの画面 `challenge_game.js` を画面ごと・状態・描画・文言の読み出しに分ける）。その前に golden のキーの印を伏せる（下の「golden のキーの印」）（#96・#97〜#99 で完了）
+3. W4（文言の整理）（#100 で完了）
 
 ## W3：D1 の文を表ごとのファイルに
 
