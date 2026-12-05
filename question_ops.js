@@ -595,7 +595,9 @@ async function review(id, decision) {
   if (!row) return;
   if (decision === 'rejected' && !confirm('この掲載候補を却下しますか？')) return;
   try {
-    const body = decision === 'approved' ? readQuestionRow(row) : {
+    // 2026-12-05（F1 Gemini 6・Codex 10）：採用するお題の分類は投稿した画面の言語で決める（日本語は「みんなのお題」）
+    const submission = (overview.submissions || []).find((item) => String(item.id) === String(id));
+    const body = decision === 'approved' ? { ...readQuestionRow(row), category: (submission?.language || 'ja') === 'ja' ? 'みんなのお題' : 'Community questions' } : {
       decision,
       reviewNote: row.querySelector('[data-field="reviewNote"]').value.trim(),
     };
