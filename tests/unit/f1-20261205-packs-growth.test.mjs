@@ -44,7 +44,7 @@ test('Gemini 4・Codex 18: 英語の読みもの3本も日本の計測の対象�
 
 test('Codex 19: 初対面の記事の末尾で、3問で完成できることを画面の言葉どおりに知らせる', () => {
   const html = read('guide/first-meeting-questions.html');
-  assert.match(html, /3問答えたところで「この3問でクイズを完成」を押せば/);
+  assert.match(html, /3問答えたところで<span style="white-space:nowrap">「この3問でクイズを完成」<\/span>を押せば、<span style="white-space:nowrap">そのまま送れます。<\/span>/);
 });
 
 test('Gemini 12・13・14: パックのフッターと英・西・葡の作成ページに読みもの、カップル・職場の記事はテーマのパックへ', () => {
