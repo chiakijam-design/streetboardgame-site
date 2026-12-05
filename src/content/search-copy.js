@@ -140,6 +140,9 @@ export function renderChallengeCopy(locale) {
   return `<section class="challenge-panel wata-guide wata-guide--challenge" data-native-copy data-wata-guide="challenge" lang="${locale}">${style}`
     + copy.challenge.map((part) => section(part, locale)).join('')
     + (locale === 'ja' ? `<div data-guide-links>${guideLinksJa()}</div>` : '')
+    // 2026-12-05（F1 Gemini 13）：英語・スペイン語・ポルトガル語のクイズ作成ページにも、その言語の読みものへのリンクを出す
+    // （作り始めると .wata-guide--challenge ごと隠れる）
+    + (locale !== 'ja' && INTL_GUIDES[locale] ? `<div data-guide-links>${intlGuideLinks(locale)}</div>` : '')
     + '</section>';
 }
 
@@ -231,7 +234,8 @@ function packSendLinks(title, url, slug, locale) {
 
 const PACK_OG_LOCALE = Object.freeze({ ja: 'ja_JP', en: 'en_US', es: 'es_ES', pt: 'pt_BR' });
 
-export function renderPackPage(slug, locale) {
+// 2026-12-05（F1 Codex 09）：questions を渡すと、その並び（作成の画面と同じ公開中のお題）で10問を出す
+export function renderPackPage(slug, locale, questions = null) {
   const copy = SEARCH_COPY[locale];
   const pack = copy.packs[slug];
   const ui = copy.ui;
@@ -281,7 +285,7 @@ export function renderPackPage(slug, locale) {
     + `<section class="pack-hero"><p class="eyebrow">${escapeHtml(ui.packEyebrow)}</p><h1>${escapeHtml(pack.title)}</h1><p>${inline(pack.lead)}</p>`
     + `<a class="pack-create" href="${createPath}">${escapeHtml(ui.create)} ▶</a></section>`
     + card(ui.about, pack.body.map((text) => `<p>${inline(text)}</p>`).join(''))
-    + card(ui.questions, `<p>${inline(ui.questionsLead)}</p>${questionList(PACK_QUESTIONS[slug][locale], copy, locale)}`)
+    + card(ui.questions, `<p>${inline(ui.questionsLead)}</p>${questionList(questions || PACK_QUESTIONS[slug][locale], copy, locale)}`)
     + card(ui.scenes, list(pack.scenes))
     + card(ui.tips, list(pack.tips))
     + card(ui.talk, `<p>${inline(ui.talkLead)}</p>${list(pack.talk)}`)

@@ -111,6 +111,8 @@ function bindEvents() {
     refreshBoard().catch(error => setState({ error: error.message }));
   });
   document.querySelector('[data-action="retry-challenge"]')?.addEventListener('click', retryChallenge);
+  // 2026-12-05（F1 Codex 18）：結果から読みものへ進んだ回数を数える（日本の計測の条件を満たす訪問だけ・名前や部屋の番号は送らない）
+  app.querySelector('[data-testid="answer-check-guide"] a')?.addEventListener('click', () => trackAnalyticsEvent('guide_link_open'));
   document.querySelector('[data-action="swap-roles"]')?.addEventListener('click', startRoleSwap);
   bindResultShare(app, {
     translate: translateText,

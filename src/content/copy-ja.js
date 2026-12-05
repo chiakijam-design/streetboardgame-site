@@ -27,7 +27,7 @@ export default {
     choiceSeparator: '／',
     packListTitle: '10問パック',
     packListLead: 'テーマごとに10問をまとめたパックです。',
-    footer: [['/', 'トップ'], ['/challenge-guide', '遊び方'], ['/terms', '利用規約'], ['/privacy', 'プライバシー'], ['/legal', '運営者情報'], ['/minor-policy', '未成年者規定']],
+    footer: [['/', 'トップ'], ['/challenge-guide', '遊び方'], ['/guide/', '読みもの'], ['/terms', '利用規約'], ['/privacy', 'プライバシー'], ['/legal', '運営者情報'], ['/minor-policy', '未成年者規定']],
     footnote: 'クイズの作成と回答は無料です。',
   },
   home: [

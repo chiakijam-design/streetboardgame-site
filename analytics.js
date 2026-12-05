@@ -202,6 +202,10 @@
     // 2026-12-03 (Astra prev #2-4): the Japanese reading pages are counted too (a fixed list of public articles only),
     // so reports can tell which article people read before they chose a pack or started a quiz.
     var guideRoutes = ['/guide', '/guide/self-quiz-questions', '/guide/first-meeting-questions', '/guide/couple-quiz-questions', '/guide/team-icebreaker-quiz', '/guide/kind-questions-and-answer-check'];
+    // 2026-12-05（F1 Gemini 4・Codex 18）：英語の読みもの3本も数える（/en/ を外した道で照らす）。前は一覧だけが対象で、
+    // 記事では GA4・Clarity が始まらず、記事から作成へ進んだときの参照元の記事の道も落ちていた。
+    var englishGuideRoutes = ['/guide/how-well-do-you-know-me-questions', '/guide/quiz-ideas-for-friends-couples-coworkers', '/guide/after-the-reveal-conversation-ideas'];
+    if (/^\/en(?:\/|$)/.test(u.pathname)) guideRoutes = guideRoutes.concat(englishGuideRoutes);
     var guideRoute = guideRoutes.indexOf(route) !== -1;
     var safeQuery = true, clarityQuery = true;
     u.searchParams.forEach(function (value, key) {
@@ -249,6 +253,9 @@
         // 2026-12-03 (Astra prev #2-4): coming from one of our own listed articles, keep that article's path (no query or hash).
         var refRoute = ref.pathname.replace(/\/$/, '') || '/';
         if (ref.origin === u.origin && guideRoutes.indexOf(refRoute) !== -1) referrer = ref.origin + refRoute;
+        // 2026-12-05（F1 Codex 18）：英語の記事（/en/guide/…）から来たときも、その記事の道を残す（クエリ・ハッシュは残さない）
+        var refEnglish = refRoute.replace(/^\/en(?=\/)/, '');
+        if (ref.origin === u.origin && refRoute !== refEnglish && englishGuideRoutes.concat(['/guide']).indexOf(refEnglish) !== -1) referrer = ref.origin + refRoute;
       }
     } catch (_) {}
     // Fixed screen names (never names or answers) so reports can tell screens
@@ -303,7 +310,8 @@
       documentObject.head.appendChild(tag);
     }
     windowObject.trackEvent = function (name, params) {
-      if (stopped || ['game_start', 'game_play', 'game_result', 'share', 'result_share_action'].indexOf(name) === -1) return;
+      // 2026-12-05（F1 Codex 18）：答え合わせレポートの一言リンクから読みものへ進んだ回数（guide_link_open・名前や答えは入らない）
+      if (stopped || ['game_start', 'game_play', 'game_result', 'share', 'result_share_action', 'guide_link_open'].indexOf(name) === -1) return;
       if (!jpBasicPreferenceReady()) { stop(); return; }
       var clean = {};
       Object.keys(values).forEach(function (key) { if (values[key].indexOf(params && params[key]) !== -1) clean[key] = params[key]; });
