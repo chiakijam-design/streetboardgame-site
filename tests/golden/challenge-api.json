@@ -1741,6 +1741,7 @@
               "score": 3,
               "rankingParticipating": true,
               "completedAt": 1796396433000,
+              "firstCompletedAt": 1796396433000,
               "answers": [
                 {
                   "cardId": "Q045",
@@ -1770,6 +1771,7 @@
               "score": 0,
               "rankingParticipating": true,
               "completedAt": 1796396460000,
+              "firstCompletedAt": 1796396430000,
               "answers": [
                 {
                   "cardId": "Q045",
@@ -1799,6 +1801,7 @@
               "score": null,
               "rankingParticipating": false,
               "completedAt": null,
+              "firstCompletedAt": 1796396439000,
               "answers": []
             }
           ],
@@ -1963,7 +1966,8 @@
           "board_auto": 1,
           "board_best_score": 2,
           "board_first_at": 1796396430000,
-          "board_best_at": 1796396430000
+          "board_best_at": 1796396430000,
+          "first_completed_at": 1796396430000
         },
         {
           "room_code": "<room#1>",
@@ -1979,7 +1983,8 @@
           "board_auto": 1,
           "board_best_score": 3,
           "board_first_at": 1796396433000,
-          "board_best_at": 1796396433000
+          "board_best_at": 1796396433000,
+          "first_completed_at": 1796396433000
         },
         {
           "room_code": "<room#1>",
@@ -1995,7 +2000,8 @@
           "board_auto": 1,
           "board_best_score": null,
           "board_first_at": null,
-          "board_best_at": null
+          "board_best_at": null,
+          "first_completed_at": 1796396439000
         },
         {
           "note": "満員の部屋の参加者 50 人は省略"
@@ -3831,6 +3837,7 @@
               "score": 3,
               "rankingParticipating": true,
               "completedAt": 1796396432000,
+              "firstCompletedAt": 1796396432000,
               "answers": [
                 {
                   "cardId": "Q045",
@@ -3860,6 +3867,7 @@
               "score": 0,
               "rankingParticipating": true,
               "completedAt": 1796396459000,
+              "firstCompletedAt": 1796396429000,
               "answers": [
                 {
                   "cardId": "Q045",
@@ -3889,6 +3897,7 @@
               "score": null,
               "rankingParticipating": false,
               "completedAt": null,
+              "firstCompletedAt": 1796396438000,
               "answers": []
             }
           ],
@@ -4087,7 +4096,8 @@
             "boardBestScore": 2,
             "boardFirstAt": 1796396429000,
             "boardBestAt": 1796396429000,
-            "boardComment": null
+            "boardComment": null,
+            "firstCompletedAt": 1796396429000
           },
           {
             "id": "<pid#1>",
@@ -4106,7 +4116,8 @@
             "boardBestScore": 3,
             "boardFirstAt": 1796396432000,
             "boardBestAt": 1796396432000,
-            "boardComment": null
+            "boardComment": null,
+            "firstCompletedAt": 1796396432000
           },
           {
             "id": "<pid#3>",
@@ -4121,7 +4132,8 @@
             "boardBestScore": null,
             "boardFirstAt": null,
             "boardBestAt": null,
-            "boardComment": null
+            "boardComment": null,
+            "firstCompletedAt": 1796396438000
           }
         ]
       },

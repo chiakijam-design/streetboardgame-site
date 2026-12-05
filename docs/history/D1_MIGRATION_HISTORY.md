@@ -63,3 +63,7 @@ ledger now represents which current files have been realized.
 4. Compare the production schema and key row counts before marking a historic
    migration as applied.
 5. Capture a Time Travel bookmark before any manual reconciliation.
+
+## 2026-12-05
+
+- `migrations/0036_challenge_first_completed.sql`：`challenge_participants` に `first_completed_at`（初めて答え終えた時刻・再挑戦しても上書きしない）を足した。足すだけで、既存の行は空のまま（F1 見直し Gemini 1）。本番には書き出しで控えを取ってから `wrangler d1 migrations apply --remote` で当てた。

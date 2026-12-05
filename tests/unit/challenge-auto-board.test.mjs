@@ -39,7 +39,7 @@ test('localized challenge structured descriptions use the translated page descri
 function fixture(engine){
   if(engine==='KV'){const values=new Map();return {env:{CHALLENGE_KV:{async get(k,o){const v=values.get(k);return v?(o?.type==='json'?JSON.parse(v):v):null;},async put(k,v){values.set(k,v);}}},close(){}};}
   const db=new DatabaseSync(':memory:');
-  for(const name of ['0010_challenge_rooms.sql','0011_challenge_ranking_library.sql','0018_challenge_board_comments.sql','0029_challenge_auto_board.sql'])db.exec(readFileSync(new URL('../../migrations/'+name,import.meta.url),'utf8'));
+  for(const name of ['0010_challenge_rooms.sql','0011_challenge_ranking_library.sql','0018_challenge_board_comments.sql','0029_challenge_auto_board.sql','0036_challenge_first_completed.sql'])db.exec(readFileSync(new URL('../../migrations/'+name,import.meta.url),'utf8'));
   return {db,env:{REMOTE_DB:{prepare(sql){const stmt=db.prepare(sql);return {bind(...args){return {async run(){return {meta:{changes:Number(stmt.run(...args).changes)}};},async first(){return stmt.get(...args)||null;},async all(){return {results:stmt.all(...args)};}};}};} }},close(){db.close();}};
 }
 async function setup(engine,count){const f=fixture(engine);const api=async(path,body,token,method)=>{const options={method:method||(body===undefined?'GET':'POST'),headers:{'content-type':'application/json',...(token?{'x-challenge-participant-token':token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})};const r=await handleChallengeApi(new Request('https://example.com'+path,options),f.env,path);return {status:r.status,body:await r.json()};};
