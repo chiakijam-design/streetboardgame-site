@@ -47,7 +47,7 @@ test('Codex 05: 通報の知らせはサーバーの結果（quarantined）ど�
 test('Codex 15: 全体の掲載の印の説明は、実際の扱い（自作・編集は問題ごとの印）と同じ。全部の言語にある', () => {
   const create = read('src/challenge-game/views/create.js');
   assert.doesNotMatch(create, /ONのままなら、自作・編集した問題を掲載候補として運営へ送ります/);
-  assert.equal((create.match(/generalConsentCopy\(currentLocale\)/g) || []).length, 2);
+  assert.equal((create.match(/generalConsentHtml\(currentLocale\)/g) || []).length, 2);
   assert.deepEqual([...GENERAL_CONSENT_COPY_LOCALES].sort(), [...TARGET_LOCALES].sort());
   for (const locale of TARGET_LOCALES) assert.match(generalConsentCopy(locale), /\S/);
   assert.match(generalConsentCopy('ja'), /^初期状態はONです。/);

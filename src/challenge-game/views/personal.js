@@ -6,6 +6,7 @@ import { personalHistoryCopy, personalCompactCopy } from '../../i18n/personal-qu
 import { personalBatchCopy } from '../../i18n/personal-question-batch-copy.js';
 import { personalAutosaveCopy } from '../../i18n/personal-question-autosave-copy.js';
 import { QUESTION_PUBLICATION_NOTICE, QUESTION_REVIEW_CRITERIA } from '../../questions/safety.js';
+import { jaPhraseHtml } from '../../i18n/question-consent-copy.js';
 import { currentLocale, translateText } from '../../i18n/runtime.js';
 import { app, state, setState } from '../../../challenge_game.js';
 import { saveCreatorDraft } from '../storage.js';
@@ -32,7 +33,7 @@ function personalConsentView(card) {
   if (!card.personalQuestion) return '';
   return `<div class="challenge-personal-consent">
     <label class="challenge-consent"><input id="personal-submit-consent" type="checkbox" ${card.personalSubmissionConsent === true ? 'checked' : ''}><span>${escapeHtml(personalQuestionCopy(currentLocale, 'submit'))}</span></label>
-    <p class="challenge-note" data-personal-publication-notice>${QUESTION_PUBLICATION_NOTICE}<br>${QUESTION_REVIEW_CRITERIA}</p>
+    <p class="challenge-note" data-personal-publication-notice>${jaPhraseHtml(currentLocale, QUESTION_PUBLICATION_NOTICE)}<br>${jaPhraseHtml(currentLocale, QUESTION_REVIEW_CRITERIA)}</p>
     <p class="challenge-note">${escapeHtml(personalQuestionCopy(currentLocale, 'server'))}</p>
   </div>`;
 }

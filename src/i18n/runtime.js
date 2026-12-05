@@ -1,4 +1,5 @@
 import { localizeLinkedDom } from './linked-paragraphs.js';
+import { localizeFooterGuideDom } from './footer-guide-link.js';
 import { spaceTextNextToLinks } from './inline-spacing.js';
 import { localeFromPath, LOCALE_DETAILS, switchLocalePath } from './locales.js';
 import { translateBoardPolicyCopy } from './challenge-board-copy.js';
@@ -81,6 +82,7 @@ export function localizeDom(root = document) {
   document.documentElement.lang = currentLocale;
   document.documentElement.dir = LOCALE_DETAILS[currentLocale].direction;
   localizeLinkedDom(root, currentLocale);
+  localizeFooterGuideDom(root, currentLocale); // 2026-12-05：フッターの読みものは記事のある言語だけ
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);

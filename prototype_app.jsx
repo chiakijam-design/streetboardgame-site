@@ -1403,6 +1403,8 @@ function SiteFooter() {
     ['遊び方', '/challenge-guide'],
     ['About', '/about'],
     ['お題ライブラリ', '/challenge/library'],
+    // 2026-12-05（本人 OK）：読みもの。記事のない言語では隠す（src/i18n/footer-guide-link.js）
+    ['読みもの', '/guide/', true],
     ['製品版', '/product'],
     ['利用規約', '/terms'],
     ['プライバシー', '/privacy'],
@@ -1410,7 +1412,7 @@ function SiteFooter() {
   ];
   return (
     <footer style={{ padding: '24px 20px 32px', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px 18px', position: 'relative', zIndex: 1 }}>
-      {links.map(([label, href]) => <a key={href} href={href} style={{ color: theme.white, fontSize: 12, fontWeight: 800 }}>{label}</a>)}
+      {links.map(([label, href, guide]) => <a key={href} href={href} data-footer-guide={guide ? '' : undefined} data-native-copy={guide ? '' : undefined} style={{ color: theme.white, fontSize: 12, fontWeight: 800 }}>{label}</a>)}
     </footer>
   );
 }
