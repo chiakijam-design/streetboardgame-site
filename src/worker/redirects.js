@@ -33,6 +33,8 @@ export function htmlAliasRedirect(url, rawPath) {
     '/en/privacy.html': '/en/privacy',
     '/challenge.html': '/challenge',
     '/question_ops.html': '/question-ops',
+    '/question_ops': '/question-ops',
+    '/question_ops/': '/question-ops',
   };
   // /en (no slash) used to render the full runtime catalog inline (~640KB).
   // The English top page lives at /en/ like every other locale (2026-11-15).
