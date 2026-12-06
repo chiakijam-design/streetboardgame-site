@@ -10,8 +10,25 @@ export const CHALLENGE_PLAY_LIMITS = Object.freeze({ join: 120, answer: 1200, su
 
 // Production uses a single atomic D1 increment. Never persist raw IPs/tokens.
 // Expired window buckets are removed by the existing Cron.
+// 2026-12-07（Fable 5.2 の見直し 高2）：前は1回ごとに D1 へ書き込み（断るときも書いた）、大量に送られると D1 の無料の書き込み枠（1日10万行）がなくなり、
+// だれも遊べなくなるおそれがあった。Cloudflare の回数制限の仕組み（Workers の ratelimits・無料・D1 を使わない）があれば、そちらで数える。
+// 上限の数ごとに1つずつ（wrangler.jsonc の RL_30・RL_120・RL_1200）。運営のログイン（admin-auth）は正確に数えたいので、今までどおり D1。
+const RL_BINDINGS = Object.freeze({ 30: 'RL_30', 120: 'RL_120', 1200: 'RL_1200' });
 export async function enforceChallengeRateLimit(env, identity, scope = 'create', limit = CHALLENGE_CREATE_LIMIT, now = Date.now()) {
-  if (!identity || !env.REMOTE_DB) return;
+  if (!identity) return;
+  const rl = scope !== 'admin-auth' ? env[RL_BINDINGS[limit]] : null;
+  if (rl && typeof rl.limit === 'function') {
+    const key = `challenge:${scope}:${await senderDigest(env, String(identity))}`;
+    const { success } = await rl.limit({ key });
+    if (!success) {
+      const error = new Error('rate-limit-exceeded');
+      error.status = 429;
+      error.retryAfter = Math.max(1, Math.ceil((Math.floor(now / CHALLENGE_RATE_WINDOW_MS) * CHALLENGE_RATE_WINDOW_MS + CHALLENGE_RATE_WINDOW_MS - now) / 1000));
+      throw error;
+    }
+    return;
+  }
+  if (!env.REMOTE_DB) return;
   const db = env.REMOTE_DB;
   if (!ready.has(db)) {
     // Only cache completed setup, never another request's in-flight D1 IO.
