@@ -311,12 +311,16 @@
     }
     windowObject.trackEvent = function (name, params) {
       // 2026-12-05（F1 Codex 18）：答え合わせレポートの一言リンクから読みものへ進んだ回数（guide_link_open・名前や答えは入らない）
-      if (stopped || ['game_start', 'game_play', 'game_result', 'share', 'result_share_action', 'guide_link_open'].indexOf(name) === -1) return;
+      // 2026-12-07（Fable 5.2 の見直し 中4）：クイズを発行した（quiz_created）も数える。どの入口から発行につながったかを見るため
+      if (stopped || ['game_start', 'game_play', 'game_result', 'quiz_created', 'share', 'result_share_action', 'guide_link_open'].indexOf(name) === -1) return;
       if (!jpBasicPreferenceReady()) { stop(); return; }
       var clean = {};
       Object.keys(values).forEach(function (key) { if (values[key].indexOf(params && params[key]) !== -1) clean[key] = params[key]; });
       // 2026-11-22（Gemini 見直し2）：結果のシェアの押し方（ボタンの種類と結果だけ。名前や答えは入らない）
       if (name === 'result_share_action') ['action', 'outcome'].forEach(function (key) { var v = params && params[key]; if (typeof v === 'string' && /^[a-z-]{1,24}$/.test(v)) clean[key] = v; });
+      // 2026-12-07（Fable 5.2 の見直し 中4）：名前や答えを含まない数字だけ通す（問題の数 1〜10・点数 0〜10・再挑戦か）。前は送っても全部落ちていた
+      ['question_count', 'score'].forEach(function (key) { var v = params && params[key]; if (typeof v === 'number' && v === Math.floor(v) && v >= (key === 'score' ? 0 : 1) && v <= 10) clean[key] = v; });
+      if (params && typeof params.replay === 'boolean') clean.replay = params.replay;
       queue('event', name, Object.assign({ send_to: measurementId }, pageContext, clean)); load();
     };
     windowObject.addEventListener('storage', function (event) {
