@@ -54,6 +54,8 @@
       "/product", "/product/",
       "/pricing", "/pricing/",
       "/question-ops", "/question-ops/",
+      // 2026-12-07（Fable 5.2 の見直し 中3）：下線の住所（/question_ops）は静的ファイルとして Worker も Access も通らずに出ていた → Worker を通して /question-ops へ転送する
+      "/question_ops", "/question_ops/", "/question_ops.html",
       "/terms", "/terms/",
       "/privacy", "/privacy/",
       "/legal", "/legal/",
