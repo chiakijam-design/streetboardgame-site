@@ -38,11 +38,22 @@ export async function handleQuestionApi(request, env, path) {
     await ensureQuestionSchema(env.REMOTE_DB);
 
     if (path === '/api/questions/catalog' && request.method === 'GET') {
+      // 2026-12-07（Fable 5.2 の見直し 高1）：前は開くたびに D1 のお題を丸ごと読んでいた（約1,650行）。
+      // 人が多い日は D1 の無料の読み取り枠を使い切って全部止まるので、Cloudflare の入れ物（Cache API・無料）に5分だけ置く。
+      // 非公開にしたお題が消えるのは最大5分遅れる（部屋を作るときはサーバーが今の状態で確かめるので、遊べないお題では作れない）
+      const cache = typeof caches !== 'undefined' ? caches.default : null;
+      const cacheKey = new Request(new URL('/api/questions/catalog?v=1', request.url).toString());
+      if (cache) {
+        const hit = await cache.match(cacheKey).catch(() => null);
+        if (hit) return new Response(hit.body, { status: 200, headers: { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'no-store' } });
+      }
       const [{ questions, hiddenIds }, selectionStats] = await Promise.all([
         publicCatalog(env),
         publicSelectionStats(env),
       ]);
-      return json({ questions, hiddenIds, selectionStats });
+      const body = JSON.stringify({ questions, hiddenIds, selectionStats });
+      if (cache) await cache.put(cacheKey, new Response(body, { headers: { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'public, max-age=300' } })).catch(() => {});
+      return new Response(body, { status: 200, headers: { 'content-type': 'application/json; charset=UTF-8', 'cache-control': 'no-store' } });
     }
 
     if (path === '/api/questions/trends' && request.method === 'GET') {

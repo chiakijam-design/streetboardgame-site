@@ -65,6 +65,12 @@
       "/legal-history/*"
     ]
   },
+  // 2026-12-07（Fable 5.2 の見直し 高2）：回数制限は D1 に書かず、Cloudflare の回数制限の仕組み（無料）で数える（src/challenge/rate-limit.js）
+  "ratelimits": [
+    { "name": "RL_30", "namespace_id": "202612071", "simple": { "limit": 30, "period": 60 } },
+    { "name": "RL_120", "namespace_id": "202612072", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_1200", "namespace_id": "202612073", "simple": { "limit": 1200, "period": 60 } }
+  ],
   "triggers": {
     // 期限切れのD1データ（部屋・回数制限・管理ログイン・お問い合わせ）を毎時削除する。
     "crons": ["17 * * * *"]
