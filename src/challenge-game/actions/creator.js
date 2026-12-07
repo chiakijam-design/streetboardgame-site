@@ -9,7 +9,6 @@ import { editedQuestionValue } from '../../i18n/display-copy.js';
 import { submissionSourceMode } from '../../questions/question-language.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
-import { trackAnalyticsEvent } from '../../analytics/events.js';
 import { QUESTION_COUNT, CREATOR_DRAFT_KEY, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState } from '../../../challenge_game.js';
 import { saveCurrentProgress, saveCreatorDraft, creatorDraft, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
 import { trackDailyResultAction } from '../analytics.js';
@@ -268,8 +267,6 @@ async function createChallengeRoom(answers) {
     if (!response.ok) throw new Error(data.error || 'create-failed');
     saveManageRoom(data.code, data.manageToken, data.room.creatorName);
     sendShareFunnel('created', currentLocale, data.code);
-    // 2026-12-07（Fable 5.2 の見直し 中4）：GA4 にも「クイズを発行した」を送る（名前・お題・答えは送らない）
-    trackAnalyticsEvent('quiz_created', { game_type: 'challenge', play_mode: 'async', player_role: 'creator', question_count: cards.length });
     removeStorage(CREATOR_DRAFT_KEY);
     replaceManageUrl(data.code, data.manageToken);
     setState({
