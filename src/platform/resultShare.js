@@ -69,8 +69,7 @@ const SHARE_ICONS = {
   whatsapp: '<path d="M27 15a12 12 0 0 1-18 10l-6 2 2-6A12 12 0 1 1 27 15Z"/><path d="m10 9 3 4-2 2c2 3 3 4 6 5l2-3 4 2c0 5-4 5-8 3-5-2-9-8-5-13Z"/>',
   instagram: '<rect x="4" y="4" width="24" height="24" rx="7"/><circle cx="16" cy="16" r="6"/><circle cx="23" cy="9" r="1"/>',
 };
-// 2026-11-30（本人の OK）：2週間（11/13〜26）の押された回数の上位3つを大きく並べ、残りは「ほかの方法」に折りたたむ。
-// どのボタンも DOM に残し、data-result-share の値・data-action・押したときの動き・計測は変えない。
+// 2026-11-30 に上位3つ＋「ほかの方法」にしたが、2026-12-09 本人の指示で元の並びに戻した（RESULT_SHARE_PRIMARY は呼ぶ側のために残す・使わない）。
 export const RESULT_SHARE_ACTIONS = ['native', 'line', 'copy', 'save', 'x', 'whatsapp', 'instagram-link', 'instagram'];
 export const RESULT_SHARE_PRIMARY = Object.freeze({
   result: Object.freeze(['native', 'line', 'save']),
@@ -98,22 +97,22 @@ export function resultShareMarkup({ translate, escape, locale = 'ja', ready = tr
   // 区切りの「 ·」は前の語に付け、行の先頭に来ないようにする。文字は今までと同じ。
   const summaryParts = [translate('参加URL'), ...String(translate(copy.imageSummary)).split(' · ')];
   const fallbackSummary = summaryParts.map((part, index) => `<span class="share-summary-part">${escape(part)}${index < summaryParts.length - 1 ? ' ·' : ''}</span>`).join(' ');
-  // 2026-12-03 (Astra #2-7): on a device without the share sheet, the result screen shows "copy link" in the native share
-  // button's place (that button would only answer "unavailable"; it moves under "more ways"). The invite screen already
-  // shows "copy link" at the top and keeps its native button with the hint, so it is unchanged.
-  const canNativeShare = typeof globalThis.window === 'undefined' || typeof globalThis.navigator?.share === 'function';
-  const swapNative = !canNativeShare && primary.includes('native') && !primary.includes('copy');
-  const top = primary.map((action) => (swapNative && action === 'native' ? 'copy' : action)).filter((action) => cards[action]).slice(0, 3);
-  const rest = RESULT_SHARE_ACTIONS.filter((action) => !top.includes(action));
+  // 2026-12-09（本人「共有画面を元に戻して。共有が減ってるのはこれじゃないの」）：11/30 の「上位3つを大きく・残りを『ほかの方法』に折りたたむ」（#80）をやめ、
+  // その前の並び（端末の共有を大きく → コピー・保存 → X・LINE・WhatsApp・Instagram → ストーリー用）に戻す。結果の画面・主催者の画面の両方。
+  // primary（上に出す3つ）は受け取るが使わない（呼ぶ側はそのまま）。data-result-share の値・data-action・押したときの動き・計測は変えない。
   return `<div data-result-share-controls data-result-share-locale="${escape(locale)}"${showNativeHint ? ' data-native-hint-visible' : ''}>
-    <div data-result-share-primary>
-      ${top.map((action) => cards[action](true)).join('')}
+    ${cards.native(true)}
+    <div class="challenge-result-share-buttons" data-result-share-row>
+      ${cards.copy(false)}
+      ${cards.save(false)}
     </div>
-    <details data-result-share-more><summary>${t('ほかの方法')}</summary>
-      <div class="challenge-result-share-buttons" data-result-share-row>
-        ${rest.map((action) => cards[action](false)).join('')}
-      </div>
-    </details>
+    <div class="challenge-result-share-buttons" data-result-share-row data-result-share-social>
+      ${cards.x(false)}
+      ${cards.line(false)}
+      ${cards.whatsapp(false)}
+      ${cards['instagram-link'](false)}
+    </div>
+    ${cards.instagram(true)}
     <details data-result-share-fallback><summary>${fallbackSummary}</summary>
       <input type="text" readonly dir="ltr" aria-label="${t('参加URL')}" data-result-share-url>
       <p>${t('共有先によって画像やリンクが届かない場合は、リンクをコピーするか画像を保存してください。')}</p>

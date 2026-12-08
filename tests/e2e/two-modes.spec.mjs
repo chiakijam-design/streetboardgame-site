@@ -59,8 +59,7 @@ async function createChallenge(page, creatorName = 'ちあき') {
   await expect(controls.getByRole('button', { name: '友達にクイズを出す', exact: true })).toBeVisible();
   await expect(controls.getByRole('button', { name: 'リンクをコピー', exact: true })).toBeVisible();
   await expect(controls.getByRole('button', { name: 'LINE', exact: true })).toBeVisible();
-  // 2026-11-30: host top three are LINE, copy link and device share; the rest is under "ほかの方法".
-  await expect(controls.locator('[data-result-share-more] > summary')).toHaveText('ほかの方法');
+  // 2026-12-09: no "ほかの方法" panel; every share button is shown.
   await openMoreShare(controls);
   await expect(controls.getByRole('button', { name: '招待画像を保存', exact: true })).toBeEnabled();
   for (const name of ['X', 'WhatsApp']) await expect(controls.getByRole('button', { name, exact: true })).toBeVisible();
@@ -565,8 +564,7 @@ test('出題者10問→共有URL→挑戦者10問→答え合わせ・点数入�
     await expect(resultShare.locator('[data-result-share=native]')).toBeEnabled();
     await expect(resultShare.getByRole('button', { name: '結果画像を保存', exact: true })).toBeEnabled();
     await expect(resultShare.getByRole('button', { name: 'LINE', exact: true })).toBeVisible();
-    // 2026-11-30: result top three are device share, LINE and save image; copy link, X and WhatsApp are under "ほかの方法".
-    await expect(resultShare.locator('[data-result-share-more]')).not.toHaveAttribute('open', '');
+    // 2026-12-09: no "ほかの方法" panel; copy link, X and WhatsApp are shown directly.
     await openMoreShare(resultShare);
     for (const label of ['リンクをコピー', 'X', 'WhatsApp']) await expect(resultShare.getByRole('button', { name: label, exact: true })).toBeVisible();
     await expect(participant.getByRole('button', { name: '文章だけコピーする' })).toHaveCount(0);

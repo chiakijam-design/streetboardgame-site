@@ -56,7 +56,7 @@ async function fixture(page, scene, locale = 'ja', count = 2) {
 }
 
 for (const scene of ['host', 'result']) for (const [locale, width] of [['ja', 390], ['ja', 1280], ['en', 390], ['ar', 390]]) {
-  test(`${scene}/${locale}/${width}: top three stay visible, the rest folds under more ways and stays keyboard accessible`, async ({ page }, testInfo) => {
+  test(`${scene}/${locale}/${width}: every share button is shown in the original order and fits on screen`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 667 });
     const { url, rankingCalls } = await fixture(page, scene, locale, width === 390 ? 1 : 10);
     const controls = page.locator('[data-result-share-controls]');
@@ -70,10 +70,8 @@ for (const scene of ['host', 'result']) for (const [locale, width] of [['ja', 39
       await expect(controls).not.toHaveAttribute('data-native-hint-visible', '');
     }
     await expect(page.locator('[data-action=copy-url]')).toHaveCount(0);
-    // 2026-11-30: the top three stay large and visible; the rest is folded under a closed "more ways" panel.
-    // 2026-12-03 (Astra #2-7): this fixture has no share sheet, so the result screen shows "copy link" in the native button's place
-    const primary = scene === 'host' ? ['line', 'copy', 'native'] : ['copy', 'line', 'save'];
-    const rest = [scene === 'host' ? 'save' : 'native', 'x', 'whatsapp', 'instagram-link', 'instagram'];
+    // 2026-12-09: every share button is shown again in the original order (no "more ways" panel), all large enough and on screen.
+    const order = ['native', 'copy', 'save', 'x', 'line', 'whatsapp', 'instagram-link', 'instagram'];
     const checkBox = async (action) => {
       const button = controls.locator(`[data-result-share="${action}"]`);
       await expect(button).toBeVisible();
@@ -81,27 +79,9 @@ for (const scene of ['host', 'result']) for (const [locale, width] of [['ja', 39
       expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
     };
-    expect(await controls.locator('[data-result-share-primary] button').evaluateAll(buttons => buttons.map(b => b.dataset.resultShare))).toEqual(primary);
-    for (const action of primary) {
-      await checkBox(action);
-      expect(await controls.locator(`[data-result-share="${action}"]`).evaluate(el => Boolean(el.closest('details')))).toBe(false);
-    }
-    const more = controls.locator('[data-result-share-more]');
-    await expect(more).not.toHaveAttribute('open', '');
-    for (const action of rest) {
-      await expect(controls.locator(`[data-result-share="${action}"]`)).toBeHidden();
-      expect(await controls.locator(`[data-result-share="${action}"]`).evaluate(el => el.closest('details')?.hasAttribute('data-result-share-more'))).toBe(true);
-    }
-    await controls.locator(`[data-result-share="${primary[0]}"]`).focus();
-    for (const action of primary.slice(1)) {
-      await page.keyboard.press('Tab'); await expect(controls.locator(`[data-result-share="${action}"]`)).toBeFocused();
-    }
-    await page.keyboard.press('Tab'); await expect(more.locator(':scope > summary')).toBeFocused();
-    await page.keyboard.press('Enter'); await expect(more).toHaveAttribute('open', '');
-    for (const action of rest) {
-      await page.keyboard.press('Tab'); await expect(controls.locator(`[data-result-share="${action}"]`)).toBeFocused();
-      await checkBox(action);
-    }
+    expect(await controls.locator('[data-result-share]').evaluateAll(buttons => buttons.map(b => b.dataset.resultShare))).toEqual(order);
+    await expect(controls.locator('[data-result-share-more]')).toHaveCount(0);
+    for (const action of order) await checkBox(action);
     for (const action of ['x', 'line', 'whatsapp', 'instagram-link']) {
       const label = controls.locator(`[data-result-share="${action}"] strong`);
       expect(await label.evaluate(el => el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true);

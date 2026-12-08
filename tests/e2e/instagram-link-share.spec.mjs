@@ -34,7 +34,7 @@ for(const scene of ['host','result'])for(const locale of ['ja','en','ar'])for(co
   await page.setViewportSize({width,height:900});const publicUrl=await fixture(page,scene,locale);
   const controls=page.locator('[data-result-share-controls]');
   // Open "more ways" from the keyboard so the focus ring check below reflects keyboard use.
-  await controls.locator('[data-result-share-more] > summary').press('Enter');await expect(controls.locator('[data-result-share-more]')).toHaveAttribute('open','');const social=controls.locator('[data-result-share-more] [data-result-share-row]');const instagram=social.locator('[data-result-share=instagram-link]');
+  await expect(controls.locator('[data-result-share-more]')).toHaveCount(0);const social=controls.locator('[data-result-share-social]');const instagram=social.locator('[data-result-share=instagram-link]');
   await expect(social.locator('button')).toHaveCount(5);
   expect(await social.locator('button').evaluateAll(buttons=>buttons.map(b=>b.dataset.resultShare))).toEqual([scene==='host'?'save':(await page.evaluate(()=>typeof navigator.share==='function'))?'copy':'native','x','whatsapp','instagram-link','instagram']); // 2026-12-03 (Astra #2-7): without a share sheet, copy link is on top on the result screen
   // Two columns on wide panels, one column on phones; reading order stays left-to-right, top-to-bottom.

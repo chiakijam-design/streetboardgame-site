@@ -44,9 +44,8 @@ test.describe('host invitation panel in all locales', () => {
     expect(withoutUtm(payload.url)).toBe(publicUrl);
     expect(payload.filenames).toEqual(['watachan-challenge-invitation.png']);
     expect(JSON.stringify(payload)).not.toMatch(/PRIVATE_|synthetic-management|\/manage|score|participant/i);
-    // Host top three: LINE, copy link, device share. The rest is folded under "more ways".
-    expect(await controls.locator('[data-result-share-primary] button').evaluateAll(buttons => buttons.map(b => b.dataset.resultShare))).toEqual(['line', 'copy', 'native']);
-    await expect(controls.locator('[data-result-share-more]')).not.toHaveAttribute('open', '');
+    // 2026-12-09: all share buttons are shown in the original order (no "more ways" panel).
+    expect(await controls.locator('[data-result-share]').evaluateAll(buttons => buttons.map(b => b.dataset.resultShare))).toEqual(['native', 'copy', 'save', 'x', 'line', 'whatsapp', 'instagram-link', 'instagram']);
     await openMoreShare(controls);
     for (const action of ['x', 'line', 'whatsapp']) await controls.locator(`[data-result-share=${action}]`).click();
     const destinations = await page.evaluate(() => window.__SOCIAL_REQUESTS__);
