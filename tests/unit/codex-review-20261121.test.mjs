@@ -92,7 +92,7 @@ test('#3 #9 #13 #19 #20 #21 #22 #23 #24 checks', async () => {
   assert.match(publicHtml, /#\(\?:webpage\|breadcrumb\|faq\)\$/);
   const src = challengeGameSource();
   assert.match(src, /the same 1 questions/);
-  assert.match(src, /id="result-share-include-score"/);
+  assert.doesNotMatch(src, /id="result-share-include-score"/); // 2026-12-09：本人の指示でチェック欄をやめ、11/21 より前と同じに
   assert.match(src, /data-testid="jump-to-result-share"/);
   assert.match(src, /resultDetailsOpen: true \}\);/);
   const perfect = readFileSync(new URL('../../src/challenge/perfect.js', import.meta.url), 'utf8');

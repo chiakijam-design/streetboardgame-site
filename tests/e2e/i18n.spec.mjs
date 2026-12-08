@@ -132,9 +132,8 @@ test('英語参加者は10問へ回答し、英語結果カード・称号・総
   const resultShare = page.getByTestId('challenge-result-share');
   await expect(resultShare.getByRole('heading', { name: 'Share this result with friends' })).toBeVisible();
   await expect(page.getByTestId('understanding-board')).toBeVisible();
-  // 2026-11-21: the only checkbox is the optional score line (unchecked); there is no board opt-in.
-  await expect(resultShare.getByRole('checkbox')).toHaveCount(1);
-  await expect(resultShare.locator('#result-share-include-score')).not.toBeChecked();
+  // 2026-12-09: no checkbox in the share area (same as before 11/21; the score stays out of the share text).
+  await expect(resultShare.getByRole('checkbox')).toHaveCount(0);
   // 2026-12-03 (Astra #2-7): without a share sheet (e.g. Chrome on Linux) the result screen shows copy link first and folds the device share button under more ways, so check it by its attribute wherever it is
   await expect(resultShare.locator('[data-result-share=native]')).toHaveAttribute('aria-label', 'Share result');
   await expect(resultShare.locator('[data-result-share=native]')).toBeEnabled();
@@ -186,7 +185,7 @@ test('英語の作成完了画面も共有と保存の導線を英語で表示�
   await openMoreShare(controls);
   await expect(controls.getByRole('button', { name: 'Save invitation image', exact: true })).toBeEnabled();
   for (const name of ['X', 'WhatsApp']) await expect(controls.getByRole('button', { name, exact: true })).toBeVisible();
-  await expect(controls.locator('[data-result-share-row]')).toHaveCount(1);
+  await expect(controls.locator('[data-result-share-row]')).toHaveCount(2);
   await controls.locator('[data-result-share-fallback] > summary').click();
   await expect(controls.getByRole('button', { name: 'For Stories: save image + copy link', exact: true })).toBeVisible();
   expect(await controls.locator('button').allTextContents()).toHaveLength(8);

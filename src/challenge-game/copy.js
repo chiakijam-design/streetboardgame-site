@@ -66,10 +66,7 @@ function resultShareText({ includeUrl = true } = {}) {
         `称号は「${tier.title}」`,
         '#わたちゃん',
       ];
-  // 2026-11-21 (Codex review #22): the score goes into the share text only when the person ticks it.
-  if (document.getElementById('result-share-include-score')?.checked) {
-    lines.splice(1, 0, numberedCopy('{0}/10問 正解', state.result.answers.length).replace('{0}', String(state.result.score)));
-  }
+  // 2026-12-09（本人「11月21日より前と同じにして」）：共有の文に点数を入れるチェック欄（11/21 Codex #22）をやめ、点数は文に入れない（画像には今まで通り入る）。
   if (includeUrl) {
     lines.push(
       numberedCopy(isEnglish ? 'Try the same 10 questions here:' : '同じ10問に挑戦するURLはこちら👇', state.result.answers.length),
