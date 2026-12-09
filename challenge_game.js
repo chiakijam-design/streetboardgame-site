@@ -180,6 +180,9 @@ function render() {
     : null;
   // 2026-11-30：開いた「ほかの方法」は、同じ画面の描き直しでは開いたままにする。
   const shareMoreOpen = Boolean(sameView && app.querySelector('[data-result-share-more]')?.open);
+  // 2026-12-09（本人）：答え終わって結果画面に入ったときは、答えていたときの位置（下の方）のままにせず、
+  // いちばん上の結果カード（理解度・称号）から見せる。シェアの欄はそこから下へスクロールして見る。
+  const enteringResult = Boolean(viewKey) && !sameView && state.mode === 'result';
   if (sameView && state.mode === 'result') {
     state.resultShareIncludeScore = app.querySelector('#result-share-include-score')?.checked ?? state.resultShareIncludeScore;
     state.resultDetailsOpen = app.querySelector('.challenge-result-details')?.open ?? state.resultDetailsOpen;
@@ -249,6 +252,10 @@ function render() {
     });
   }
   lastQuestionViewportKey = questionViewportKey;
+  if (enteringResult) {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    requestAnimationFrame(() => window.scrollTo({ top: 0, left: 0, behavior: 'auto' }));
+  }
   updateAdHost(app, currentAdCandidate(), translateText('広告'));
 }
 
