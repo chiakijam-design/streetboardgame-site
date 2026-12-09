@@ -1,4 +1,4 @@
-import { expect, test, openMoreShare } from './test.mjs';
+import { expect, test } from './test.mjs';
 import { INVITE_SHARE_LABELS } from '../../src/platform/inviteShare.js';
 
 import { withoutUtm } from './utm.mjs';
@@ -56,7 +56,7 @@ async function fixture(page, scene, locale = 'ja', count = 2) {
 }
 
 for (const scene of ['host', 'result']) for (const [locale, width] of [['ja', 390], ['ja', 1280], ['en', 390], ['ar', 390]]) {
-  test(`${scene}/${locale}/${width}: every share button is shown in the original order and fits on screen`, async ({ page }, testInfo) => {
+  test(`${scene}/${locale}/${width}: compact controls keep every SNS visible and keyboard accessible`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 667 });
     const { url, rankingCalls } = await fixture(page, scene, locale, width === 390 ? 1 : 10);
     const controls = page.locator('[data-result-share-controls]');
@@ -70,21 +70,22 @@ for (const scene of ['host', 'result']) for (const [locale, width] of [['ja', 39
       await expect(controls).not.toHaveAttribute('data-native-hint-visible', '');
     }
     await expect(page.locator('[data-action=copy-url]')).toHaveCount(0);
-    // 2026-12-09: every share button is shown again in the original order (no "more ways" panel), all large enough and on screen.
-    const order = ['native', 'copy', 'save', 'x', 'line', 'whatsapp', 'instagram-link', 'instagram'];
-    const checkBox = async (action) => {
+    const actions = ['native', 'copy', 'save', 'x', 'line', 'whatsapp', 'instagram-link', 'instagram'];
+    for (const action of actions) {
       const button = controls.locator(`[data-result-share="${action}"]`);
       await expect(button).toBeVisible();
+      expect(await button.evaluate(el => Boolean(el.closest('details')))).toBe(false);
       const box = await button.boundingBox();
       expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width);
-    };
-    expect(await controls.locator('[data-result-share]').evaluateAll(buttons => buttons.map(b => b.dataset.resultShare))).toEqual(order);
-    await expect(controls.locator('[data-result-share-more]')).toHaveCount(0);
-    for (const action of order) await checkBox(action);
+    }
     for (const action of ['x', 'line', 'whatsapp', 'instagram-link']) {
       const label = controls.locator(`[data-result-share="${action}"] strong`);
       expect(await label.evaluate(el => el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1)).toBe(true);
+    }
+    await controls.locator('[data-result-share=native]').focus();
+    for (const action of actions.slice(1)) {
+      await page.keyboard.press('Tab'); await expect(controls.locator(`[data-result-share="${action}"]`)).toBeFocused();
     }
     const help = controls.locator('[data-result-share-fallback]');
     await expect(help).not.toHaveAttribute('open', '');
@@ -111,7 +112,6 @@ for (const scene of ['host', 'result']) test(`${scene}: unsupported, failed, can
   const native = controls.locator('[data-result-share=native]');
   const status = controls.locator('[data-result-share-status]');
   const help = controls.locator('[data-result-share-fallback]');
-  await openMoreShare(controls);
   await native.click();
   await expect(status).toContainText('リンクをコピー');
   await expect(controls.locator('[data-result-share-url]')).toBeVisible();
