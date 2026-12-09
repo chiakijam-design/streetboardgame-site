@@ -121,7 +121,6 @@ async function loadResult(token = state.participantToken) {
     loading: false,
     answerPending: false,
     result: data,
-    resultShareIncludeScore: false,
     resultDetailsOpen: true,
     ranking: data.board || [],
     resultImageUrl: '',

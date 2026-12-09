@@ -59,8 +59,7 @@ async function createChallenge(page, creatorName = 'ちあき') {
   await expect(controls.getByRole('button', { name: '友達にクイズを出す', exact: true })).toBeVisible();
   await expect(controls.getByRole('button', { name: 'リンクをコピー', exact: true })).toBeVisible();
   await expect(controls.getByRole('button', { name: 'LINE', exact: true })).toBeVisible();
-  // 2026-11-30: host top three are LINE, copy link and device share; the rest is under "ほかの方法".
-  await expect(controls.locator('[data-result-share-more] > summary')).toHaveText('ほかの方法');
+  // 2026-12-09: no "ほかの方法" panel; every share button is shown.
   await openMoreShare(controls);
   await expect(controls.getByRole('button', { name: '招待画像を保存', exact: true })).toBeEnabled();
   for (const name of ['X', 'WhatsApp']) await expect(controls.getByRole('button', { name, exact: true })).toBeVisible();
@@ -95,9 +94,9 @@ test('作成完了後は共通共有パネルの8操作と2つの管理導線を
     element.getAttribute('data-result-share') || element.getAttribute('data-action') || 'ranking'
   )));
   expect(orderedActions).toEqual([
-    'line', 'copy', 'native', 'save', 'x', 'whatsapp', 'instagram-link', 'instagram', 'ranking', 'save-recent-challenge',
+    'native', 'copy', 'save', 'x', 'line', 'whatsapp', 'instagram-link', 'instagram', 'ranking', 'save-recent-challenge',
   ]);
-  await expect(controls.locator('[data-result-share-row]')).toHaveCount(1);
+  await expect(controls.locator('[data-result-share-row]')).toHaveCount(2);
   await expect(controls.locator('button')).toHaveCount(8);
   await openMoreShare(controls);
   await expect(controls.getByRole('button', { name: 'ストーリー用：画像を保存＋リンクをコピー' })).toBeVisible();
@@ -557,16 +556,14 @@ test('出題者10問→共有URL→挑戦者10問→答え合わせ・点数入�
     await expect(resultShare).toHaveCSS('background-color', 'rgb(255, 227, 111)');
     await expect(resultShare.getByRole('heading', { name: 'この結果、友達に伝えよう' })).toBeVisible();
     await expect(participant.getByTestId('understanding-board')).toBeVisible();
-    // 2026-11-21: the only checkbox is the optional score line (unchecked); there is no board opt-in.
-    await expect(resultShare.getByRole('checkbox')).toHaveCount(1);
-    await expect(resultShare.locator('#result-share-include-score')).not.toBeChecked();
+    // 2026-12-09: no checkbox in the share area (same as before 11/21; the score stays out of the share text).
+    await expect(resultShare.getByRole('checkbox')).toHaveCount(0);
     // 2026-12-03 (Astra #2-7): without a share sheet (e.g. Chrome on Linux) the result screen shows copy link first and folds the device share button under more ways, so check it by its attribute wherever it is
     await expect(resultShare.locator('[data-result-share=native]')).toHaveAttribute('aria-label', '結果を共有');
     await expect(resultShare.locator('[data-result-share=native]')).toBeEnabled();
     await expect(resultShare.getByRole('button', { name: '結果画像を保存', exact: true })).toBeEnabled();
     await expect(resultShare.getByRole('button', { name: 'LINE', exact: true })).toBeVisible();
-    // 2026-11-30: result top three are device share, LINE and save image; copy link, X and WhatsApp are under "ほかの方法".
-    await expect(resultShare.locator('[data-result-share-more]')).not.toHaveAttribute('open', '');
+    // 2026-12-09: no "ほかの方法" panel; copy link, X and WhatsApp are shown directly.
     await openMoreShare(resultShare);
     for (const label of ['リンクをコピー', 'X', 'WhatsApp']) await expect(resultShare.getByRole('button', { name: label, exact: true })).toBeVisible();
     await expect(participant.getByRole('button', { name: '文章だけコピーする' })).toHaveCount(0);

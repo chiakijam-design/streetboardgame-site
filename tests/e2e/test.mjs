@@ -12,9 +12,7 @@ export const test = base.extend({
 });
 export { expect };
 
-// 2026-11-30: share buttons outside the top three live in the "more ways" panel. Open it when closed.
+// 2026-12-09: the "more ways" panel was removed (all share buttons are shown again). Kept as a no-op so callers stay the same.
 export async function openMoreShare(scope) {
-  const more = scope.locator('[data-result-share-more]');
-  if (!(await more.evaluate((detail) => detail.open))) await more.locator(':scope > summary').click();
-  await expect(more).toHaveAttribute('open', '');
+  await expect(scope.locator('[data-result-share-more]')).toHaveCount(0);
 }

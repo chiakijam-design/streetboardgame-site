@@ -70,7 +70,7 @@ test('#1-11 a pack page shows the first ten public questions, and says so when f
  assert.ok(worker.includes('trimPackQuestions(stripHiddenQuestions(renderPackPage('));
 });
 test('#1-2 #1-3 #1-5 #1-6 #1-7 #1-10 smaller fixes stay in place',()=>{
- assert.ok(game.includes('<span>共有文にも点数を入れる（画像には点数が入ります）</span>'),'1-2 the checkbox says the image always has the score');
+ assert.ok(!game.includes('id="result-share-include-score"'),'1-2 the score checkbox was removed on 2026-12-09 (same as before 11/21)');
  assert.ok(fnSrc('answerParticipantQuestion').includes('if (await syncParticipantProgress(questionIndex).catch(() => false)) return;'),'1-3');
  assert.ok(fnSrc('syncParticipantProgress').includes('if (answerCount <= failedIndex) return false;'),'1-3 an unsaved answer still shows the error');
  assert.ok(fnSrc('render').includes("heading.focus({ preventScroll: true })"),'1-5');

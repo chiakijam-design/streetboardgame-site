@@ -1,4 +1,4 @@
-import { expect, test, openMoreShare } from './test.mjs';
+import { expect, test } from './test.mjs';
 import { shareCardCopy } from '../../src/platform/shareCardCopy.js';
 
 import { withoutUtm } from './utm.mjs';
@@ -32,14 +32,11 @@ async function fixture(page,scene,locale){
 for(const scene of ['host','result'])for(const locale of ['ja','en','ar'])for(const width of [320,360,390,1365]){
  test(`${scene}/${locale}/${width}: Instagram copies the public link, preserves image flow and card accessibility`,async({page},testInfo)=>{
   await page.setViewportSize({width,height:900});const publicUrl=await fixture(page,scene,locale);
-  const controls=page.locator('[data-result-share-controls]');
-  // Open "more ways" from the keyboard so the focus ring check below reflects keyboard use.
-  await controls.locator('[data-result-share-more] > summary').press('Enter');await expect(controls.locator('[data-result-share-more]')).toHaveAttribute('open','');const social=controls.locator('[data-result-share-more] [data-result-share-row]');const instagram=social.locator('[data-result-share=instagram-link]');
-  await expect(social.locator('button')).toHaveCount(5);
-  expect(await social.locator('button').evaluateAll(buttons=>buttons.map(b=>b.dataset.resultShare))).toEqual([scene==='host'?'save':(await page.evaluate(()=>typeof navigator.share==='function'))?'copy':'native','x','whatsapp','instagram-link','instagram']); // 2026-12-03 (Astra #2-7): without a share sheet, copy link is on top on the result screen
-  // Two columns on wide panels, one column on phones; reading order stays left-to-right, top-to-bottom.
+  const controls=page.locator('[data-result-share-controls]');const social=controls.locator('[data-result-share-social]');const instagram=social.locator('[data-result-share=instagram-link]');
+  await expect(social.locator('button')).toHaveCount(4);
+  expect(await social.locator('button').evaluateAll(buttons=>buttons.map(b=>b.dataset.resultShare))).toEqual(['x','line','whatsapp','instagram-link']);
   const positions=await social.locator('button').evaluateAll(buttons=>buttons.map(b=>b.getBoundingClientRect().toJSON()));
-  expect(positions[3].x).toBeGreaterThanOrEqual(positions[2].x);expect(positions[3].y).toBeGreaterThan(positions[1].y);expect(positions[4].y).toBeGreaterThan(positions[3].y);
+  expect(positions[3].x).toBeGreaterThan(positions[2].x);expect(positions[3].y).toBeGreaterThan(positions[1].y);
   const instruction=instagram.locator('.share-card-copy small');
   await expect(instruction).toHaveCSS('clip-path','none');
   await expect(instruction).toHaveCSS('position','static');
@@ -50,9 +47,9 @@ for(const scene of ['host','result'])for(const locale of ['ja','en','ar'])for(co
   expect(await page.evaluate(()=>window.__COPY_CALLS__)).toBe(1);expect(await page.evaluate(()=>window.__OPEN_CALLS__)).toBe(0);
   await expect(controls.locator('[data-result-share-status]')).toHaveText(shareCardCopy(locale).instagramInstruction);
   expect(publicUrl).not.toMatch(/manage|PRIVATE_|synthetic-|#/);
-  await expect(controls.locator('[data-result-share-fallback] > summary')).toContainText(shareCardCopy(locale).imageSummary);
+  await expect(controls.locator('summary')).toContainText(shareCardCopy(locale).imageSummary);
   await expect(controls.locator('[data-result-share=instagram]')).toBeVisible();
-  await controls.locator('[data-result-share-fallback] > summary').click();await expect(controls.locator('[data-result-share=instagram]')).toBeVisible();
+  await controls.locator('summary').click();await expect(controls.locator('[data-result-share=instagram]')).toBeVisible();
   const geometry=await controls.locator('button').evaluateAll(buttons=>buttons.filter(b=>b.getClientRects().length).map(b=>{const r=b.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,client:b.clientWidth,scroll:b.scrollWidth,described:!!document.getElementById(b.getAttribute('aria-describedby')),icons:[...b.querySelectorAll('svg')].every(i=>i.closest('[aria-hidden="true"]'))};}));
   for(const g of geometry){expect(g.height).toBeGreaterThanOrEqual(44);expect(g.width).toBeGreaterThanOrEqual(44);expect(g.left).toBeGreaterThanOrEqual(0);expect(g.right).toBeLessThanOrEqual(width);expect(g.scroll).toBeLessThanOrEqual(g.client+1);expect(g.described).toBe(true);expect(g.icons).toBe(true);}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)).toBe(false);
@@ -64,7 +61,7 @@ for(const scene of ['host','result'])for(const locale of ['ja','en','ar'])for(co
  });
 }
 for(const scene of ['host','result'])test(`${scene}: clipboard denial, fallback, rapid clicks and returning do not post or leak`,async({page})=>{
- const publicUrl=await fixture(page,scene,'ja');const controls=page.locator('[data-result-share-controls]');await openMoreShare(controls);const button=controls.locator('[data-result-share=instagram-link]');
+ const publicUrl=await fixture(page,scene,'ja');const controls=page.locator('[data-result-share-controls]');const button=controls.locator('[data-result-share=instagram-link]');
  await page.evaluate(()=>{
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__COPY_CALLS__++;window.__COPIED__=text;return new Promise(resolve=>{window.__COPY_RESOLVE__=resolve;});}}});
  });

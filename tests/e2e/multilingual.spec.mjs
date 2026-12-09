@@ -110,8 +110,8 @@ test.describe('completed multilingual release', () => {
       await controls.locator('[data-result-share="native"]').click();
       await expect.poll(() => page.evaluate(() => window.__WATACHAN_TEST_SHARED_FILES__.length)).toBe(1);
       expect(withoutUtm(await page.evaluate(() => window.__WATACHAN_TEST_SHARED_URLS__[0]))).toBe(new URL(page.url()).origin + prefixForLocale(locale) + '/challenge?room=' + code);
-      // Result top three: device share, LINE, save image. Copy and WhatsApp are under "more ways".
-      expect(await controls.locator('[data-result-share-primary] button').evaluateAll((buttons) => buttons.map((button) => button.dataset.resultShare))).toEqual(['native', 'line', 'save']);
+      // 2026-12-09: all share buttons are shown in the original order (no "more ways" panel).
+      expect(await controls.locator('[data-result-share]').evaluateAll((buttons) => buttons.map((button) => button.dataset.resultShare))).toEqual(['native', 'copy', 'save', 'x', 'line', 'whatsapp', 'instagram-link', 'instagram']);
       await openMoreShare(controls);
       await controls.locator('[data-result-share="copy"]').click();
       expect(withoutUtm(await page.evaluate(() => window.__WATACHAN_TEST_COPIED__))).toBe(new URL(page.url()).origin + prefixForLocale(locale) + '/challenge?room=' + code);

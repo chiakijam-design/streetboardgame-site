@@ -88,46 +88,19 @@ test('all locales distinguish Instagram link copy from image preparation without
  }
 });
 
-// 2026-11-30：上位3つを大きく並べ、残りは閉じた「ほかの方法」に入れる（どのボタンも DOM に残す）。
+// 2026-12-09（本人「共有画面を元に戻して」）：11/30 の上位3つ＋「ほかの方法」をやめ、その前の並びに戻した（結果・主催者の両方）。
 const actionsIn = (html) => [...html.matchAll(/data-result-share="([a-z-]+)"/g)].map((match) => match[1]);
-const between = (html, start, end) => html.slice(html.indexOf(start), html.indexOf(end, html.indexOf(start)));
-test('the top three share buttons come first and the rest stay in a closed "more ways" panel', () => {
-  assert.deepEqual(RESULT_SHARE_PRIMARY.result, ['native', 'line', 'save']);
-  assert.deepEqual(RESULT_SHARE_PRIMARY.invite, ['line', 'copy', 'native']);
-  const all = ['native', 'copy', 'save', 'x', 'line', 'whatsapp', 'instagram-link', 'instagram'];
-  for (const [screen, primary, rest] of [
-    ['default', undefined, ['copy', 'x', 'whatsapp', 'instagram-link', 'instagram']],
-    ['result', RESULT_SHARE_PRIMARY.result, ['copy', 'x', 'whatsapp', 'instagram-link', 'instagram']],
-    ['invite', RESULT_SHARE_PRIMARY.invite, ['save', 'x', 'whatsapp', 'instagram-link', 'instagram']],
-  ]) {
+test('share buttons are back in the original order with nothing folded away (both screens)', () => {
+  const original = ['native', 'copy', 'save', 'x', 'line', 'whatsapp', 'instagram-link', 'instagram'];
+  for (const primary of [undefined, RESULT_SHARE_PRIMARY.result, RESULT_SHARE_PRIMARY.invite]) {
     const html = resultShareMarkup({ translate: (value) => value, escape: (value) => value, ...(primary ? { primary } : {}) });
-    assert.deepEqual([...actionsIn(html)].sort(), [...all].sort(), screen);
-    assert.deepEqual(actionsIn(between(html, '<div data-result-share-primary>', '<details data-result-share-more>')), primary || RESULT_SHARE_PRIMARY.result, screen);
-    const more = between(html, '<details data-result-share-more>', '</details>');
-    assert.match(more, /^<details data-result-share-more><summary>ほかの方法<\/summary>/, screen);
-    assert.deepEqual(actionsIn(more), rest, screen);
-    assert.doesNotMatch(more, /\sopen/, screen);
-    // The click behaviour and measurement hooks stay on the same buttons.
+    assert.deepEqual(actionsIn(html), original);
+    assert.doesNotMatch(html, /data-result-share-more|data-result-share-primary|ほかの方法/);
     for (const [action, dataAction] of [['save', 'save-result-image'], ['x', 'share-result-x'], ['line', 'share-result-line'], ['instagram', 'share-result-instagram']]) {
-      assert.match(html, new RegExp(`data-result-share="${action}"[^>]*data-action="${dataAction}"`), screen);
+      assert.match(html, new RegExp(`data-result-share="${action}"[^>]*data-action="${dataAction}"`));
     }
-    assert.equal((html.match(/<details data-result-share-fallback>/g) || []).length, 1, screen);
+    assert.equal((html.match(/<details data-result-share-fallback>/g) || []).length, 1);
   }
-});
-test('the "more ways" heading is translated in every locale', async () => {
-  const root = new URL('../../', import.meta.url);
-  const corpus = JSON.parse(await readFile(new URL('data/translation-corpus.json', root)));
-  const supplement = JSON.parse(await readFile(new URL('data/translation-supplement-public-html.json', root)));
-  const seen = new Set();
-  for (const locale of TARGET_LOCALES.filter((value) => value !== 'ja')) {
-    const { translate } = createCatalogTranslator([...corpus.entries, ...supplement.entries], JSON.parse(await readFile(new URL(`src/i18n/catalogs/${locale}.json`, root))).messages, { aliases: corpus.aliases });
-    const heading = translate('ほかの方法');
-    assert.ok(heading.trim() && heading !== 'ほかの方法', locale);
-    assert.doesNotMatch(heading, /[ぁ-んァ-ン]/, locale);
-    assert.ok(resultShareMarkup({ locale, translate, escape: (value) => value }).includes(`<summary>${heading}</summary>`), locale);
-    seen.add(locale);
-  }
-  assert.equal(seen.size, TARGET_LOCALES.length - 1);
 });
 
 // 2026-11-30：参加URLの見出しは「 · 」の区切りでだけ改行できる部品に分ける（文字は今までと同じ）。
