@@ -38,9 +38,11 @@ export const SOURCES = {
     [`${ORIGIN}/${locale}/challenge`, [{ file: `src/content/copy-${locale}.js` }, { file: 'src/content/intl-guides.js' }]],
   ])),
   // 2026-12-18：About・製品版・運営者情報に足した書き下ろしの説明（4言語）も追う
-  ...Object.fromEntries(['ja', 'en', 'es', 'pt'].flatMap((locale) => ['about', 'product', 'legal'].map((page) => [
-    `${ORIGIN}${locale === 'ja' ? '' : '/' + locale}/${page}`, [{ file: 'src/content/info-copy.js' }],
-  ]))),
+  // 英西葡の運営者情報はサイトマップに載せない（2026-12-18 本人 OK）ので、日本語の legal だけ追う
+  ...Object.fromEntries(['ja', 'en', 'es', 'pt'].flatMap((locale) => ['about', 'product', 'legal']
+    .filter((page) => locale === 'ja' || page !== 'legal').map((page) => [
+      `${ORIGIN}${locale === 'ja' ? '' : '/' + locale}/${page}`, [{ file: 'src/content/info-copy.js' }],
+    ]))),
   ...Object.fromEntries(['ja', 'en', 'es', 'pt'].flatMap((locale) => questionPacks(false).map((pack) => [
     `${ORIGIN}${locale === 'ja' ? '' : '/' + locale}/challenge/library/${pack.slug}`,
     [{ file: `src/content/copy-${locale}.js` }, { file: 'src/generated/pack-questions.js' }, { file: 'src/challenge/packs.js' }],

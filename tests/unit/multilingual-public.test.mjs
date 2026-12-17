@@ -70,7 +70,10 @@ test('すべての公開言語ページに代替リンクがあり、検索対�
     descriptions.add(`${locale}:${description}`);
     assert.equal((html.match(/name="google-adsense-account"/g) || []).length, 1, route);
     const indexed = ['ja', 'en', 'es', 'pt'].includes(locale);
-    assert.equal(sitemap.includes(`<loc>https://www.streetboardgame.com${route}</loc>`), indexed, route);
+    // 2026-12-18（本人 OK・AdSense の直し）：英西葡の規約など5ページは検索に出すがサイトマップには載せない。
+    const policyPage = ['/terms', '/privacy', '/legal', '/content-guidelines', '/minor-policy'].includes(path);
+    const inSitemap = indexed && (locale === 'ja' || !policyPage);
+    assert.equal(sitemap.includes(`<loc>https://www.streetboardgame.com${route}</loc>`), inSitemap, route);
     if (indexed) assert.doesNotMatch(response.headers.get('x-robots-tag') || '', /noindex/, route);
     else assert.equal(response.headers.get('x-robots-tag'), 'noindex, follow', route);
   }
@@ -79,7 +82,8 @@ test('すべての公開言語ページに代替リンクがあり、検索対�
   // 2026-11-27 (Codex review 11/26 #2-1): + the en/es/pt guides (3 lists and 6 articles).
   // 2026-12-05 (Astra review 12/04 #30): + the English-only article on talking after the reveal.
   // 2026-12-18 (AdSense fix): + ten more Japanese articles.
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 106);
+  // 2026-12-18（本人 OK）：英西葡の規約など15ページをサイトマップから外した。
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 91);
   for (const [, location] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     assert.doesNotMatch(location, /[?#]|\/manage|\/ranking|\/remote/);
   }

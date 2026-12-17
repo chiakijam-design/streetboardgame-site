@@ -90,7 +90,9 @@ test('英語ルート・hreflang・専用OGP・初回言語案内を静的構成
   const sitemap = text('sitemap.xml');
   for (const route of ['/en/', '/en/challenge', '/en/terms', '/en/privacy']) {
     assert.ok(PUBLIC_LOCALE_PAGES[route.replace(/\/$/, '')], route);
-    assert.ok(sitemap.includes(`<loc>https://www.streetboardgame.com${route}</loc>`), route);
+    // 2026-12-18（本人 OK）：英語の規約などはサイトマップに載せない。
+    const inSitemap = !/\/(terms|privacy)$/.test(route);
+    assert.equal(sitemap.includes(`<loc>https://www.streetboardgame.com${route}</loc>`), inSitemap, route);
   }
   for (const page of [PUBLIC_LOCALE_PAGES['/en'].slice(1), PUBLIC_LOCALE_PAGES['/en/terms'].slice(1), PUBLIC_LOCALE_PAGES['/en/privacy'].slice(1)]) {
     const html = text(page);
