@@ -59,6 +59,7 @@
     .challenge-app-loading-status{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
     .challenge-page{width:min(100%,640px);min-height:100dvh;margin:auto;padding:18px 14px 48px}
     .challenge-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:#fff}
+    .challenge-menu{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:0;margin:-4px 0 14px;padding:2px 0;background:#fff;border:2px solid #191919;border-radius:14px;box-shadow:2px 3px 0 #191919}.challenge-menu a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#191919;font-size:14px;font-weight:900;text-decoration:none;white-space:nowrap}.challenge-menu a[hidden]{display:none}html[data-challenge-mode]:not([data-challenge-mode="create"]):not([data-challenge-mode="library"]) .challenge-menu{display:none}
     .challenge-top b{font-size:13px}.challenge-top a{background:#fff;color:#191919;border:2px solid #191919;border-radius:999px;padding:9px 16px;box-shadow:2px 3px 0 #191919;text-decoration:none}
     .challenge-hero{background:#191919;color:#fff;border-radius:24px;padding:28px 20px;text-align:center;box-shadow:7px 8px 0 rgba(109,24,58,.55)}
     .challenge-pill{display:inline-block;background:var(--yellow);color:#191919;border-radius:999px;padding:6px 13px;font-size:11px;letter-spacing:.08em}
@@ -230,6 +231,7 @@
 <body>
   <main class="challenge-page">
     <header class="challenge-top"><b>わたし理解度診断｜私のこと、ちゃんと分かってるよね？</b><a href="/">トップへ</a></header>
+    <nav class="challenge-menu" data-testid="site-menu" aria-label="メニュー"><a href="/challenge-guide">遊び方</a><a href="/challenge/library">お題ライブラリ</a><a href="/guide/" data-footer-guide data-native-copy>読みもの</a><a href="/about">About</a></nav>
     <div id="challenge-app" class="is-booting" aria-busy="true">
       <div class="challenge-app-placeholder">
         <div class="challenge-app-placeholder__hero"><h1>みんなに挑戦してもらうクイズを作る</h1></div>

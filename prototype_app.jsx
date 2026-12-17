@@ -50,6 +50,7 @@ export function TopPage() {
   return (
     <main aria-labelledby="site-title" style={pageStyle()}>
       <Decor />
+      <SiteMenu />
       <h1 id="site-title" style={srOnly()}>
         わたし理解度診断｜私のこと、ちゃんと分かってるよね？
       </h1>
@@ -399,6 +400,7 @@ export function ChallengeGuide() {
   return (
     <main data-testid="challenge-guide-page" style={pageStyle()}>
       <Decor />
+      <SiteMenu />
       <header data-testid="challenge-guide-hero" style={{
         minHeight: 240,
         padding: '76px 22px 31px', // 2026-11-22（Gemini 見直し17）：左上の「← トップへ」と重ならない高さ
@@ -712,6 +714,7 @@ export function AboutPage() {
   return (
     <main data-testid="about-page" style={pageStyle()}>
       <Decor />
+      <SiteMenu />
       <header data-testid="about-hero" style={{
         minHeight: 228,
         padding: '76px 22px 28px', // 2026-11-22（Gemini 見直し17）
@@ -1145,6 +1148,7 @@ export function ProductPage() {
   return (
     <main data-testid="product-page" style={pageStyle()}>
       <Decor />
+      <SiteMenu />
       <Header title="製品版もあります" label="BOARD GAME EDITION" />
       <div style={contentWrap()}>
         <section data-testid="product-showcase" aria-labelledby="product-title" style={{
@@ -1395,6 +1399,23 @@ function Panel({ children, dark = false }) {
 
 function HomeLink() {
   return <a href="/" style={{ ...primaryButton(), display: 'flex', textDecoration: 'none' }}>トップページへ戻る</a>;
+}
+
+// 2026-12-18（本人 OK・AdSense の直し）：どの画面にも上にメニューを置く（読みもののページと同じ考え方）。
+// 言葉は訳のあるものだけ。「読みもの」は記事のある4言語だけに出す（フッターと同じ仕組み・src/i18n/footer-guide-link.js）。
+// トップへの戻りは、各画面の「← トップへ」とトップ自身があるので入れない（幅320でも1行に収める）。
+function SiteMenu() {
+  const links = [
+    ['遊び方', '/challenge-guide'],
+    ['お題ライブラリ', '/challenge/library'],
+    ['読みもの', '/guide/', true],
+    ['About', '/about'],
+  ];
+  return (
+    <nav data-testid="site-menu" aria-label="メニュー" style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 0, padding: '4px 4px', position: 'relative', zIndex: 2, background: theme.white, borderBottom: `3px solid ${theme.black}` }}>
+      {links.map(([label, href, guide]) => <a key={href} href={href} data-footer-guide={guide ? '' : undefined} data-native-copy={guide ? '' : undefined} style={{ padding: '0 6px', color: theme.black, fontSize: 14, fontWeight: 900, lineHeight: '44px', textDecoration: 'none', whiteSpace: 'nowrap' }}>{label}</a>)}
+    </nav>
+  );
 }
 
 function SiteFooter() {

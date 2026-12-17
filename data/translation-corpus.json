@@ -25108,6 +25108,15 @@
         "legacy-ui-en",
         "challenge_game.js"
       ]
+    },
+    {
+      "id": "m6f3443ca32a164",
+      "source": "メニュー",
+      "contexts": [
+        "prototype_app.jsx",
+        "legal.html:body",
+        "challenge.html:body"
+      ]
     }
   ]
 }

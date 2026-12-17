@@ -17,6 +17,7 @@ import EN from './copy-en.js';
 import ES from './copy-es.js';
 import PT from './copy-pt.js';
 import { INTL_GUIDES, INTL_GUIDE_LOCALES, intlGuideKeys } from './intl-guides.js';
+import { INFO_COPY, INFO_COPY_PAGES } from './info-copy.js';
 
 const ORIGIN = 'https://www.streetboardgame.com';
 export const SEARCH_COPY = Object.freeze({ ja: JA, en: EN, es: ES, pt: PT });
@@ -74,22 +75,37 @@ function packLinks(locale, slugs = PACK_SLUGS) {
   return `<ul class="wata-guide__packs">${slugs.map((slug) => `<li><a href="${packPagePath(slug, locale)}">${escapeHtml(packTitle(slug, locale))}</a><span>${escapeHtml(copy.packs[slug].summary)}</span></li>`).join('')}</ul>`;
 }
 
+// 2026-12-18：日本語の文は、スマホで最後の行が1〜2文字にならないよう、最後の4文字を折らない。
+// 文の終わりがリンクと句点だけのとき（…[読みもの](/guide/)。）は、短いリンクごと折らないようにする。
+const NOWRAP = (html) => `<span style="white-space:nowrap">${html}</span>`;
+export function keepJaTail(html, locale) {
+  if (locale !== 'ja' || !html) return html;
+  const plain = /[^<>]*$/.exec(html)[0];
+  if ([...plain].length >= 5 && !plain.includes('&')) {
+    const chars = [...plain];
+    return html.slice(0, html.length - plain.length) + chars.slice(0, -4).join('') + NOWRAP(chars.slice(-4).join(''));
+  }
+  const link = /<a\b[^>]*>([^<]{1,10})<\/a>[^<>&]{0,3}$/.exec(html);
+  return link ? html.slice(0, link.index) + NOWRAP(link[0]) : html;
+}
+
 function section(part, locale) {
   const copy = SEARCH_COPY[locale];
+  const text = (value) => keepJaTail(inline(value), locale);
   let html = `<h2>${escapeHtml(part.h)}</h2>`;
-  for (const text of part.p || []) html += `<p>${inline(text)}</p>`;
-  if (part.ul) html += `<ul>${part.ul.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`;
-  if (part.ol) html += `<ol class="wata-guide__steps">${part.ol.map((item) => `<li>${inline(item)}</li>`).join('')}</ol>`;
+  for (const item of part.p || []) html += `<p>${text(item)}</p>`;
+  if (part.ul) html += `<ul>${part.ul.map((item) => `<li>${text(item)}</li>`).join('')}</ul>`;
+  if (part.ol) html += `<ol class="wata-guide__steps">${part.ol.map((item) => `<li>${text(item)}</li>`).join('')}</ol>`;
   if (part.examples) html += questionList(part.examples.map(([slug, index]) => PACK_QUESTIONS[slug][locale][index]), copy, locale);
   if (part.packs) html += packLinks(locale);
-  if (part.faq) html += `<dl class="wata-guide__faq">${part.faq.map(([question, answer]) => `<dt>${inline(question)}</dt><dd>${inline(answer)}</dd>`).join('')}</dl>`;
-  for (const text of part.after || []) html += `<p>${inline(text)}</p>`;
+  if (part.faq) html += `<dl class="wata-guide__faq">${part.faq.map(([question, answer]) => `<dt>${text(question)}</dt><dd>${text(answer)}</dd>`).join('')}</dl>`;
+  for (const item of part.after || []) html += `<p>${text(item)}</p>`;
   if (part.cta) html += `<p class="wata-guide__cta"><a href="${escapeHtml(part.cta[1])}">${escapeHtml(part.cta[0])}</a></p>`;
   return html;
 }
 
 const SHARED_STYLE = '.wata-guide{text-align:start;font-family:inherit;font-weight:500;line-height:1.8;color:#1A1A1A}'
-  + '.wata-guide h2{margin:0 0 10px;font-size:19px;line-height:1.45;font-weight:900}'
+  + '.wata-guide h2{margin:0 0 10px;font-size:19px;line-height:1.45;font-weight:900;text-wrap:balance}'
   + '.wata-guide p{margin:0 0 10px;font-size:14px}.wata-guide ul,.wata-guide ol{margin:0 0 10px;padding-inline-start:1.3em;font-size:14px}.wata-guide li{margin:5px 0}'
   + '.wata-guide a{color:#B81745;font-weight:800;text-underline-offset:3px}'
   + '.wata-guide__questions li b{display:block}.wata-guide__questions li span{display:block;font-size:13px;color:#5b4b52}'
@@ -111,7 +127,7 @@ export const GUIDE_LINKS_JA = Object.freeze([
   ['/guide/conversation-starter-questions', '会話のきっかけになる質問60'],
 ]);
 export function guideLinksJa(heading = '<h2>読みもの</h2>') {
-  return heading + '<p>問題の選び方や、場面ごとの遊び方をまとめています。</p><ul class="wata-guide__reading">'
+  return heading + '<p>問題の選び方や、場面ごとの遊び方をまとめて<span style="white-space:nowrap">います。</span></p><ul class="wata-guide__reading">'
     // 2026-12-18：スマホで最後の行が1〜2文字にならないよう、題の最後の4文字は折らない
     + GUIDE_LINKS_JA.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label.slice(0, -4))}<span style="white-space:nowrap">${escapeHtml(label.slice(-4))}</span></a></li>`).join('')
     + '<li><a href="/guide/">読みもの一覧</a></li></ul>';
@@ -158,7 +174,7 @@ export function renderLibraryPackLinks(locale) {
   const examples = [...new Map(PACK_SLUGS.flatMap((slug) => PACK_QUESTIONS[slug][locale].slice(0, 4))
     .map((question) => [question.id, question])).values()];
   return `<section class="challenge-panel wata-guide" data-native-copy data-wata-guide="library" lang="${locale}"><style>${SHARED_STYLE}</style>`
-    + `<h2>${escapeHtml(copy.ui.packListTitle)}</h2><p>${inline(copy.ui.packListLead)}</p>${packLinks(locale)}`
+    + `<h2>${escapeHtml(copy.ui.packListTitle)}</h2><p>${keepJaTail(inline(copy.ui.packListLead), locale)}</p>${packLinks(locale)}`
     + (locale === 'ja' ? '' : `<details data-library-examples><summary>${escapeHtml(copy.ui.questions)}</summary>${questionList(examples, copy, locale)}</details>`)
     + '</section>';
 }
@@ -190,8 +206,45 @@ export function injectLibraryPackLinks(html, locale) {
   if (!html || !SEARCH_COPY[locale] || html.includes('data-wata-guide="library"')) return setLibraryHeading(html, locale);
   return setLibraryHeading(beforeMainEnd(html, renderLibraryPackLinks(locale)), locale);
 }
+// 2026-12-18（本人 OK・AdSense の直し）：About・製品版・運営者情報のページに、書き下ろしの説明を足す（文は src/content/info-copy.js）。
+// About・製品版は、画面（React が描き直す #root）の外・すぐ下に、トップと同じカードの形で置く。
+// 運営者情報は、ほかの欄と同じ形（legal-card）で本文の最後に置く。
+// 前後の印（<!-- info-copy --> … <!-- /info-copy -->）は、言語のページを作るときに日本語の分を外すために使う（removeInfoCopy）。
+const INFO_OPEN = '<!-- info-copy -->';
+const INFO_CLOSE = '<!-- /info-copy -->';
+export function renderInfoCopy(locale, page) {
+  const key = INFO_COPY_PAGES[page];
+  const parts = key && INFO_COPY[locale]?.[key];
+  if (!parts) return '';
+  if (key === 'legal') {
+    return INFO_OPEN + parts.map((part) => `<section class="legal-card" data-native-copy data-wata-guide="legal" lang="${locale}">${section(part, locale)}</section>`).join('') + INFO_CLOSE;
+  }
+  const style = '<style>' + SHARED_STYLE
+    + '.wata-guide--info{box-sizing:border-box;display:grid;gap:14px;width:100%;max-width:600px;margin:0 auto;padding:8px 20px 32px;background:#EC4F88;font-family:"Noto Sans JP",sans-serif}html[lang]:not([lang="ja"]) .wata-guide--info{font-family:system-ui,sans-serif}'
+    + '.wata-guide--info .wata-guide__card{padding:16px 16px 8px;background:#FFFFFF;border:3px solid #1A1A1A;border-radius:14px;box-shadow:4px 4px 0 #1A1A1A}'
+    + '</style>';
+  return INFO_OPEN + `<div class="wata-guide wata-guide--info" data-native-copy data-wata-guide="${key}" lang="${locale}">${style}`
+    + parts.map((part) => `<section class="wata-guide__card">${section(part, locale)}</section>`).join('')
+    + '</div>' + INFO_CLOSE;
+}
+export function injectInfoCopy(html, locale, page) {
+  if (!html || html.includes(INFO_OPEN)) return html;
+  const addition = renderInfoCopy(locale, page);
+  if (!addition) return html;
+  if (INFO_COPY_PAGES[page] === 'legal') return beforeMainEnd(html, addition);
+  const mark = '<!-- /home-prerender -->';
+  const at = html.indexOf(mark);
+  return at < 0 ? html : html.slice(0, at + mark.length) + addition + html.slice(at + mark.length);
+}
+export function removeInfoCopy(html) {
+  if (!html) return html;
+  const start = html.indexOf(INFO_OPEN);
+  const end = start < 0 ? -1 : html.indexOf(INFO_CLOSE, start);
+  return end < 0 ? html : html.slice(0, start) + html.slice(end + INFO_CLOSE.length);
+}
 // Localized pages (en/es/pt) after translation: page is the path without the locale.
 export function injectSearchCopy(html, locale, page) {
+  if (INFO_COPY_PAGES[page]) return injectInfoCopy(html, locale, page);
   if (page === '/') return injectHomeCopy(html, locale);
   if (page === '/challenge') return injectChallengeCopy(html, locale);
   if (page === '/challenge/library') return injectLibraryPackLinks(html, locale);
@@ -207,7 +260,20 @@ const PAGE_STYLE = `*{box-sizing:border-box}body{margin:0;background:#EC4F88;col
   + '.pack-card{margin-top:14px;padding:16px 16px 8px;background:#fff;border:3px solid #1A1A1A;border-radius:18px}'
   + '.pack-langs{margin:14px 0 0;color:#1A1A1A;font-size:13px}.pack-page .pack-langs a{color:#1A1A1A;font-weight:800;margin-inline-end:12px;display:inline-flex;min-height:32px;align-items:center}'
   + '.pack-send{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 10px}.pack-page .pack-send a,.pack-send button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:88px;padding:8px 16px;border:2.5px solid #1A1A1A;border-radius:999px;background:#fff;color:#1A1A1A;font:inherit;font-size:15px;font-weight:900;text-decoration:none;cursor:pointer}.pack-send button[hidden]{display:none}'
+  + '.pack-menu{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:0;margin:0 0 6px;padding:2px 0;background:#fff;border:2.5px solid #1A1A1A;border-radius:14px}.pack-page .pack-menu a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:#1A1A1A;font-size:14px;font-weight:900;text-decoration:none;white-space:nowrap}'
   + '.pack-footer{margin-top:22px;color:#1A1A1A;font-size:12px;line-height:1.8}.pack-page .pack-footer a{color:#1A1A1A;margin-inline-end:12px;display:inline-flex;min-height:32px;align-items:center}';
+
+// 2026-12-18（本人 OK・AdSense の直し）：10問パックのページと英西葡の読みものにも、上にメニューを置く。
+const SITE_MENU = Object.freeze({
+  ja: ['メニュー', [['/challenge-guide', '遊び方'], ['/challenge/library', 'お題一覧'], ['/guide/', '読みもの'], ['/about', 'About']]],
+  en: ['Menu', [['/en/challenge-guide', 'How to play'], ['/en/challenge/library', 'Questions'], ['/en/guide/', 'Guides'], ['/en/about', 'About']]],
+  es: ['Menú', [['/es/challenge-guide', 'Cómo jugar'], ['/es/challenge/library', 'Preguntas'], ['/es/guide/', 'Guías'], ['/es/about', 'Acerca de']]],
+  pt: ['Menu', [['/pt/challenge-guide', 'Como jogar'], ['/pt/challenge/library', 'Perguntas'], ['/pt/guide/', 'Guias'], ['/pt/about', 'Sobre']]],
+});
+function siteMenu(locale, current = '') {
+  const [label, links] = SITE_MENU[locale] || SITE_MENU.en;
+  return `<nav class="pack-menu" data-site-menu aria-label="${escapeHtml(label)}">${links.map(([href, text]) => `<a href="${href}"${href === current ? ' aria-current="page"' : ''}>${escapeHtml(text)}</a>`).join('')}</nav>`;
+}
 
 // 2026-11-21 (Codex review #23): a pack page can be sent to a friend without making a quiz first.
 const PACK_SEND_COPY = Object.freeze({
@@ -267,7 +333,8 @@ export function renderPackPage(slug, locale, questions = null) {
     ],
   }).replace(/[<>&\u2028\u2029]/g, (char) => '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
   const card = (heading, body) => `<section class="pack-card"><h2>${escapeHtml(heading)}</h2>${body}</section>`;
-  const list = (items) => `<ul>${items.map((item) => `<li>${inline(item)}</li>`).join('')}</ul>`;
+  const text = (value) => keepJaTail(inline(value), locale); // 2026-12-18：日本語は最後の4文字を折らない
+  const list = (items) => `<ul>${items.map((item) => `<li>${text(item)}</li>`).join('')}</ul>`;
   const languages = SEARCH_COPY_LOCALES.filter((language) => language !== locale)
     .map((language) => `<a href="${packPagePath(slug, language)}" hreflang="${language}" lang="${language}">${escapeHtml(SEARCH_COPY[language].ui.languageName)}</a>`).join('');
   return '<!doctype html>\n'
@@ -286,15 +353,16 @@ export function renderPackPage(slug, locale, questions = null) {
     + '<script defer src="/analytics.js"></script>'
     + `<style>${PAGE_STYLE}${SHARED_STYLE}.pack-card h2{font-size:18px}</style></head>`
     + `<body><main class="pack-page wata-guide" data-native-copy data-pack-page="${slug}">`
+    + siteMenu(locale)
     + `<nav class="pack-top" aria-label="${escapeHtml(ui.libraryName)}"><a href="${prefix(locale)}/">${escapeHtml(ui.siteName)}</a><span aria-hidden="true">›</span><a href="${libraryPath}">${escapeHtml(ui.libraryName)}</a><span aria-hidden="true">›</span><span aria-current="page">${escapeHtml(pack.title)}</span></nav>`
-    + `<section class="pack-hero"><p class="eyebrow">${escapeHtml(ui.packEyebrow)}</p><h1>${escapeHtml(pack.title)}</h1><p>${inline(pack.lead)}</p>`
+    + `<section class="pack-hero"><p class="eyebrow">${escapeHtml(ui.packEyebrow)}</p><h1>${escapeHtml(pack.title)}</h1><p>${text(pack.lead)}</p>`
     + `<a class="pack-create" href="${createPath}">${escapeHtml(ui.create)} ▶</a></section>`
-    + card(ui.about, pack.body.map((text) => `<p>${inline(text)}</p>`).join(''))
-    + card(ui.questions, `<p>${inline(ui.questionsLead)}</p>${questionList(questions || PACK_QUESTIONS[slug][locale], copy, locale)}`)
+    + card(ui.about, pack.body.map((item) => `<p>${text(item)}</p>`).join(''))
+    + card(ui.questions, `<p>${text(ui.questionsLead)}</p>${questionList(questions || PACK_QUESTIONS[slug][locale], copy, locale)}`)
     + card(ui.scenes, list(pack.scenes))
     + card(ui.tips, list(pack.tips))
-    + card(ui.talk, `<p>${inline(ui.talkLead)}</p>${list(pack.talk)}`)
-    + card(ui.steps, `<ol class="wata-guide__steps">${ui.stepsList.map((item) => `<li>${inline(item)}</li>`).join('')}</ol><p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(ui.create)} ▶</a></p>`)
+    + card(ui.talk, `<p>${text(ui.talkLead)}</p>${list(pack.talk)}`)
+    + card(ui.steps, `<ol class="wata-guide__steps">${ui.stepsList.map((item) => `<li>${text(item)}</li>`).join('')}</ol><p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(ui.create)} ▶</a></p>`)
     + card(PACK_SEND_COPY[locale] || PACK_SEND_COPY.en, packSendLinks(pack.title, url, slug, locale))
     + card(ui.related, packLinks(locale, RELATED_PACKS[slug]) + `<p><a href="${libraryPath}">${escapeHtml(ui.allPacks)}</a></p>`)
     + (locale === 'ja' ? card('読みもの', guideLinksJa('')) : '')
@@ -375,6 +443,7 @@ export function renderIntlGuide(locale, key) {
     + '<script defer src="/analytics.js"></script>'
     + `<style>${PAGE_STYLE}${SHARED_STYLE}.pack-card h2{font-size:18px}</style></head>`
     + `<body><main class="pack-page wata-guide" data-native-copy data-intl-guide="${key || 'index'}">`
+    + siteMenu(locale, key ? '' : `/${locale}/guide/`)
     + `<nav class="pack-top" aria-label="${escapeHtml(guide.label)}"><a href="${prefix(locale)}/">${escapeHtml(ui.siteName)}</a><span aria-hidden="true">›</span>`
     + (article ? `<a href="${intlGuidePath(locale)}">${escapeHtml(guide.label)}</a><span aria-hidden="true">›</span><span aria-current="page">${escapeHtml(article.title)}</span>` : `<span aria-current="page">${escapeHtml(guide.label)}</span>`)
     + '</nav>'

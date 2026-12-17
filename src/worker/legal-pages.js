@@ -1,6 +1,7 @@
 // 2026-12-04（作り直し W1）：_worker.js の handleRequest から移した、規約などのページと改定前の規約の段。
 // 中身は変えていない。自分の住所なら応答を返し、違えば何も返さない。
 import { LEGAL_STYLE_PATH } from '../generated/build-styles.js';
+import { injectInfoCopy } from '../content/search-copy.js';
 
 const LEGAL_PAGE_FILES = Object.freeze({
   '/terms': '/terms.html',
@@ -58,7 +59,8 @@ export async function legalPageResponse(request, env, url, rawPath, path) {
     }));
     const headers = new Headers(response.headers);
     headers.set('content-type', 'text/html; charset=UTF-8');
-    return new Response(request.method === 'HEAD' ? null : await response.text(), {
+    // 2026-12-18（本人 OK）：運営者情報には、書き下ろしの説明（サービスの内容・連絡の方法・保存期間・編集方針）を足す
+    return new Response(request.method === 'HEAD' ? null : (response.status === 200 ? injectInfoCopy(await response.text(), 'ja', path) : await response.text()), {
       status: response.status,
       headers,
     });
