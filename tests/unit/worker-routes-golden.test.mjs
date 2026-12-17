@@ -105,6 +105,9 @@ const EXTRA = [
   ['GET', '/', { country: 'JP' }], ['GET', '/', { country: 'FR' }], ['GET', '/', { country: 'US' }],
   ['GET', '/challenge', { country: 'JP' }], ['GET', '/challenge', { country: 'DE' }], ['GET', '/en/challenge', { country: 'GB' }],
   ['GET', '/challenge/library', { country: 'JP' }],
+  // サイトマップから外した英西葡の規約など（2026-12-18 本人 OK）。ページは開けるので応答は今までどおり比べる
+  ...['en', 'es', 'pt'].flatMap((locale) => ['terms', 'privacy', 'legal', 'content-guidelines', 'minor-policy']
+    .map((page) => ['GET', `/${locale}/${page}`])),
   // GET・HEAD 以外
   ['POST', '/'], ['POST', '/challenge'], ['OPTIONS', '/api/challenge/rooms'],
 ];

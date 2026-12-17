@@ -54,9 +54,10 @@ test('sitemapは正規URL・正確な更新日だけを掲載する', async () =
     const html = await readFile(`${policy}.html`, 'utf8');
     const revision = html.match(/<p class="meta">(\d{4}-\d{2}-\d{2})<\/p>/)?.[1];
     assert.ok(revision, policy);
-    for (const prefix of ['', '/en', '/es', '/pt']) {
-      const url = `https://www.streetboardgame.com${prefix}/${policy}`;
-      assert.equal(lastModifiedByUrl.get(url), revision, url);
+    assert.equal(lastModifiedByUrl.get(`https://www.streetboardgame.com/${policy}`), revision, policy);
+    // 2026-12-18（本人 OK・AdSense の直し）：英語・スペイン語・ポルトガル語の規約などはサイトマップに載せない（ページは開ける・検索除外にはしない）。
+    for (const prefix of ['/en', '/es', '/pt']) {
+      assert.equal(locationSet.has(`https://www.streetboardgame.com${prefix}/${policy}`), false, `${prefix}/${policy}`);
     }
   }
   // 各ページに実際に行った内容の更新日を記録する。

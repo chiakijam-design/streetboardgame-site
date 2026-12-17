@@ -281,62 +281,6 @@
         "h1": "Create a quiz for everyone to try"
       }
     },
-    "GET /en/terms": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 16503,
-        "sha256": "a36725f83efc24ba10de747d8e274e65fa16b9ecbb006f15a9aa8c6c2c446754",
-        "lang": "en",
-        "title": "Terms of Use: quiz rules and prohibitions | Know Me Quiz",
-        "canonical": "https://www.streetboardgame.com/en/terms",
-        "robots": "index, follow",
-        "h1": "Terms"
-      }
-    },
-    "GET /en/privacy": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 23501,
-        "sha256": "32ef652c44bdc8f73319e80625e347f809cf728bf228a5fd94589ceb6beff093",
-        "lang": "en",
-        "title": "Privacy Policy | Know Me Quiz",
-        "canonical": "https://www.streetboardgame.com/en/privacy",
-        "robots": "index, follow",
-        "h1": "Privacy Policy"
-      }
-    },
     "GET /legal": {
       "status": 200,
       "headers": {
@@ -533,90 +477,6 @@
         "h1": "A physical edition is also available"
       }
     },
-    "GET /en/legal": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 9920,
-        "sha256": "e5fe515ca4f09a74da63e692e93a8eefb6f2867e10000aa530d1ad2c840f3eba",
-        "lang": "en",
-        "title": "Operator, contact and product information | Know Me Quiz",
-        "canonical": "https://www.streetboardgame.com/en/legal",
-        "robots": "index, follow",
-        "h1": "Operator information"
-      }
-    },
-    "GET /en/content-guidelines": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 12147,
-        "sha256": "b3ef856120e4ad7a011cb8ef6124e5ff9ab338f6d4c7f345788dd3d2a2294bbe",
-        "lang": "en",
-        "title": "Content and Likeness Guidelines | Know Me Quiz",
-        "canonical": "https://www.streetboardgame.com/en/content-guidelines",
-        "robots": "index, follow",
-        "h1": "Content and Likeness Guidelines"
-      }
-    },
-    "GET /en/minor-policy": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 9450,
-        "sha256": "a35d442943413d0d12be783830f34716e9db9497254a5314ad814c67aab9cf26",
-        "lang": "en",
-        "title": "Minor use policy | Know Me Quiz",
-        "canonical": "https://www.streetboardgame.com/en/minor-policy",
-        "robots": "index, follow",
-        "h1": "Minor use policy"
-      }
-    },
     "GET /es/": {
       "status": 200,
       "headers": {
@@ -785,146 +645,6 @@
         "h1": "También hay una edición comercial"
       }
     },
-    "GET /es/terms": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 17435,
-        "sha256": "f1900c2df2edcc7eb47ecd2d11a2be89a693792b81de3dfe6505bde261b4f331",
-        "lang": "es",
-        "title": "Condiciones de uso: reglas y prohibiciones | ¿Cuánto me conoces?",
-        "canonical": "https://www.streetboardgame.com/es/terms",
-        "robots": "index, follow",
-        "h1": "Condiciones"
-      }
-    },
-    "GET /es/privacy": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 25276,
-        "sha256": "0f0da0c7dd7747aa323756c4ea4ddc5776aacd796407d85e5fd5e55edf4f63c4",
-        "lang": "es",
-        "title": "Política de privacidad | ¿Cuánto me conoces?",
-        "canonical": "https://www.streetboardgame.com/es/privacy",
-        "robots": "index, follow",
-        "h1": "Política de privacidad"
-      }
-    },
-    "GET /es/legal": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 10301,
-        "sha256": "daa7faa69dec84bcc97b4b13f7f49b95ca1e0c0244990c922a3f3c8c95357a70",
-        "lang": "es",
-        "title": "Operador, contacto y producto | ¿Cuánto me conoces?",
-        "canonical": "https://www.streetboardgame.com/es/legal",
-        "robots": "index, follow",
-        "h1": "Información del operador"
-      }
-    },
-    "GET /es/content-guidelines": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 12966,
-        "sha256": "104f419efd0126b053e66367a25596b189c2dce459ef9a67efb9b14c9f50cf5b",
-        "lang": "es",
-        "title": "Directrices sobre contenido y derechos de imagen | ¿Cuánto me conoces?",
-        "canonical": "https://www.streetboardgame.com/es/content-guidelines",
-        "robots": "index, follow",
-        "h1": "Directrices sobre contenido y derechos de imagen"
-      }
-    },
-    "GET /es/minor-policy": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 9883,
-        "sha256": "648750221b0f9770e63609941401607949eb0cf1d2b44837b082d535cd64b161",
-        "lang": "es",
-        "title": "Normas de uso para menores | ¿Cuánto me conoces?",
-        "canonical": "https://www.streetboardgame.com/es/minor-policy",
-        "robots": "index, follow",
-        "h1": "Normas de uso para menores"
-      }
-    },
     "GET /pt/": {
       "status": 200,
       "headers": {
@@ -1091,146 +811,6 @@
         "canonical": "https://www.streetboardgame.com/pt/product",
         "robots": "index, follow, max-image-preview:large",
         "h1": "Também existe edição comercial"
-      }
-    },
-    "GET /pt/terms": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 15133,
-        "sha256": "564b93f6b87be5f5ddc0380aaad0932d7300b0401524de632b6d7658a9b84034",
-        "lang": "pt",
-        "title": "Termos de Serviço: regras e proibições | Quanto você me conhece?",
-        "canonical": "https://www.streetboardgame.com/pt/terms",
-        "robots": "index, follow",
-        "h1": "Termos"
-      }
-    },
-    "GET /pt/privacy": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 22844,
-        "sha256": "d0d00fc3921710c60827ff8af365a41fae1563ee191123dbdff0720738d36897",
-        "lang": "pt",
-        "title": "Política de Privacidade | Quanto você me conhece?",
-        "canonical": "https://www.streetboardgame.com/pt/privacy",
-        "robots": "index, follow",
-        "h1": "Política de Privacidade"
-      }
-    },
-    "GET /pt/legal": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 10160,
-        "sha256": "d48b0e9eed36dfabc8ff04a345a1e32cd8edd3a103e84c091a84b18170b17b8f",
-        "lang": "pt",
-        "title": "Operador, contato e produto | Quanto você me conhece?",
-        "canonical": "https://www.streetboardgame.com/pt/legal",
-        "robots": "index, follow",
-        "h1": "Informações do operador"
-      }
-    },
-    "GET /pt/content-guidelines": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 11698,
-        "sha256": "8c32868aea45185e15e92b6db634df25c8114e33774d78dc376aaa57015dec11",
-        "lang": "pt",
-        "title": "Diretrizes de conteúdo e direito de imagem | Quanto você me conhece?",
-        "canonical": "https://www.streetboardgame.com/pt/content-guidelines",
-        "robots": "index, follow",
-        "h1": "Diretrizes de conteúdo e direitos de imagem"
-      }
-    },
-    "GET /pt/minor-policy": {
-      "status": 200,
-      "headers": {
-        "cache-control": "private, no-store",
-        "cdn-cache-control": "no-store",
-        "cloudflare-cdn-cache-control": "no-store",
-        "content-security-policy": "<csp:aa214129509f>",
-        "content-type": "text/html; charset=UTF-8",
-        "cross-origin-opener-policy": "same-origin",
-        "cross-origin-resource-policy": "same-origin",
-        "origin-agent-cluster": "?1",
-        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
-        "referrer-policy": "strict-origin-when-cross-origin",
-        "strict-transport-security": "max-age=31536000; includeSubDomains",
-        "x-content-type-options": "nosniff",
-        "x-frame-options": "DENY",
-        "x-permitted-cross-domain-policies": "none"
-      },
-      "body": {
-        "length": 9526,
-        "sha256": "557dc193efdbf96bb8b199d3a105a28fd7787f7b2a0f95999048e1b5f8cc0f3e",
-        "lang": "pt",
-        "title": "Regras de uso para menores | Quanto você me conhece?",
-        "canonical": "https://www.streetboardgame.com/pt/minor-policy",
-        "robots": "index, follow",
-        "h1": "Regras de uso para menores"
       }
     },
     "GET /challenge/library/easy-first-meeting": {
@@ -5702,8 +5282,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 13154,
-        "sha256": "2a67ce536b2ef50a97ff3171b2df28db6cc18c91b29220c6f5a2605243132bd9"
+        "length": 11483,
+        "sha256": "fc7501d9da85aeca0043c0945dc4c0a49bf66790121ed1154abe96223f6dc12b"
       }
     },
     "GET /ads.txt": {
@@ -6333,6 +5913,426 @@
         "canonical": "https://www.streetboardgame.com/challenge/library",
         "robots": "index, follow, max-image-preview:large",
         "h1": "10問パック"
+      }
+    },
+    "GET /en/terms": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 16503,
+        "sha256": "a36725f83efc24ba10de747d8e274e65fa16b9ecbb006f15a9aa8c6c2c446754",
+        "lang": "en",
+        "title": "Terms of Use: quiz rules and prohibitions | Know Me Quiz",
+        "canonical": "https://www.streetboardgame.com/en/terms",
+        "robots": "index, follow",
+        "h1": "Terms"
+      }
+    },
+    "GET /en/privacy": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 23501,
+        "sha256": "32ef652c44bdc8f73319e80625e347f809cf728bf228a5fd94589ceb6beff093",
+        "lang": "en",
+        "title": "Privacy Policy | Know Me Quiz",
+        "canonical": "https://www.streetboardgame.com/en/privacy",
+        "robots": "index, follow",
+        "h1": "Privacy Policy"
+      }
+    },
+    "GET /en/legal": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 9920,
+        "sha256": "e5fe515ca4f09a74da63e692e93a8eefb6f2867e10000aa530d1ad2c840f3eba",
+        "lang": "en",
+        "title": "Operator, contact and product information | Know Me Quiz",
+        "canonical": "https://www.streetboardgame.com/en/legal",
+        "robots": "index, follow",
+        "h1": "Operator information"
+      }
+    },
+    "GET /en/content-guidelines": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 12147,
+        "sha256": "b3ef856120e4ad7a011cb8ef6124e5ff9ab338f6d4c7f345788dd3d2a2294bbe",
+        "lang": "en",
+        "title": "Content and Likeness Guidelines | Know Me Quiz",
+        "canonical": "https://www.streetboardgame.com/en/content-guidelines",
+        "robots": "index, follow",
+        "h1": "Content and Likeness Guidelines"
+      }
+    },
+    "GET /en/minor-policy": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 9450,
+        "sha256": "a35d442943413d0d12be783830f34716e9db9497254a5314ad814c67aab9cf26",
+        "lang": "en",
+        "title": "Minor use policy | Know Me Quiz",
+        "canonical": "https://www.streetboardgame.com/en/minor-policy",
+        "robots": "index, follow",
+        "h1": "Minor use policy"
+      }
+    },
+    "GET /es/terms": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 17435,
+        "sha256": "f1900c2df2edcc7eb47ecd2d11a2be89a693792b81de3dfe6505bde261b4f331",
+        "lang": "es",
+        "title": "Condiciones de uso: reglas y prohibiciones | ¿Cuánto me conoces?",
+        "canonical": "https://www.streetboardgame.com/es/terms",
+        "robots": "index, follow",
+        "h1": "Condiciones"
+      }
+    },
+    "GET /es/privacy": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 25276,
+        "sha256": "0f0da0c7dd7747aa323756c4ea4ddc5776aacd796407d85e5fd5e55edf4f63c4",
+        "lang": "es",
+        "title": "Política de privacidad | ¿Cuánto me conoces?",
+        "canonical": "https://www.streetboardgame.com/es/privacy",
+        "robots": "index, follow",
+        "h1": "Política de privacidad"
+      }
+    },
+    "GET /es/legal": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 10301,
+        "sha256": "daa7faa69dec84bcc97b4b13f7f49b95ca1e0c0244990c922a3f3c8c95357a70",
+        "lang": "es",
+        "title": "Operador, contacto y producto | ¿Cuánto me conoces?",
+        "canonical": "https://www.streetboardgame.com/es/legal",
+        "robots": "index, follow",
+        "h1": "Información del operador"
+      }
+    },
+    "GET /es/content-guidelines": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 12966,
+        "sha256": "104f419efd0126b053e66367a25596b189c2dce459ef9a67efb9b14c9f50cf5b",
+        "lang": "es",
+        "title": "Directrices sobre contenido y derechos de imagen | ¿Cuánto me conoces?",
+        "canonical": "https://www.streetboardgame.com/es/content-guidelines",
+        "robots": "index, follow",
+        "h1": "Directrices sobre contenido y derechos de imagen"
+      }
+    },
+    "GET /es/minor-policy": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 9883,
+        "sha256": "648750221b0f9770e63609941401607949eb0cf1d2b44837b082d535cd64b161",
+        "lang": "es",
+        "title": "Normas de uso para menores | ¿Cuánto me conoces?",
+        "canonical": "https://www.streetboardgame.com/es/minor-policy",
+        "robots": "index, follow",
+        "h1": "Normas de uso para menores"
+      }
+    },
+    "GET /pt/terms": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 15133,
+        "sha256": "564b93f6b87be5f5ddc0380aaad0932d7300b0401524de632b6d7658a9b84034",
+        "lang": "pt",
+        "title": "Termos de Serviço: regras e proibições | Quanto você me conhece?",
+        "canonical": "https://www.streetboardgame.com/pt/terms",
+        "robots": "index, follow",
+        "h1": "Termos"
+      }
+    },
+    "GET /pt/privacy": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 22844,
+        "sha256": "d0d00fc3921710c60827ff8af365a41fae1563ee191123dbdff0720738d36897",
+        "lang": "pt",
+        "title": "Política de Privacidade | Quanto você me conhece?",
+        "canonical": "https://www.streetboardgame.com/pt/privacy",
+        "robots": "index, follow",
+        "h1": "Política de Privacidade"
+      }
+    },
+    "GET /pt/legal": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 10160,
+        "sha256": "d48b0e9eed36dfabc8ff04a345a1e32cd8edd3a103e84c091a84b18170b17b8f",
+        "lang": "pt",
+        "title": "Operador, contato e produto | Quanto você me conhece?",
+        "canonical": "https://www.streetboardgame.com/pt/legal",
+        "robots": "index, follow",
+        "h1": "Informações do operador"
+      }
+    },
+    "GET /pt/content-guidelines": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 11698,
+        "sha256": "8c32868aea45185e15e92b6db634df25c8114e33774d78dc376aaa57015dec11",
+        "lang": "pt",
+        "title": "Diretrizes de conteúdo e direito de imagem | Quanto você me conhece?",
+        "canonical": "https://www.streetboardgame.com/pt/content-guidelines",
+        "robots": "index, follow",
+        "h1": "Diretrizes de conteúdo e direitos de imagem"
+      }
+    },
+    "GET /pt/minor-policy": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "content-security-policy": "<csp:aa214129509f>",
+        "content-type": "text/html; charset=UTF-8",
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-resource-policy": "same-origin",
+        "origin-agent-cluster": "?1",
+        "permissions-policy": "accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), serial=(), usb=(), xr-spatial-tracking=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "strict-transport-security": "max-age=31536000; includeSubDomains",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "x-permitted-cross-domain-policies": "none"
+      },
+      "body": {
+        "length": 9526,
+        "sha256": "557dc193efdbf96bb8b199d3a105a28fd7787f7b2a0f95999048e1b5f8cc0f3e",
+        "lang": "pt",
+        "title": "Regras de uso para menores | Quanto você me conhece?",
+        "canonical": "https://www.streetboardgame.com/pt/minor-policy",
+        "robots": "index, follow",
+        "h1": "Regras de uso para menores"
       }
     },
     "POST /": {
