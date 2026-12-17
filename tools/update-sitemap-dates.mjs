@@ -19,6 +19,16 @@ export const SOURCES = {
   'https://www.streetboardgame.com/guide/couple-quiz-questions': [{ file: 'guide/couple-quiz-questions.html' }],
   'https://www.streetboardgame.com/guide/team-icebreaker-quiz': [{ file: 'guide/team-icebreaker-quiz.html' }],
   'https://www.streetboardgame.com/guide/kind-questions-and-answer-check': [{ file: 'guide/kind-questions-and-answer-check.html' }],
+  'https://www.streetboardgame.com/guide/friend-quiz-how-to': [{ file: 'guide/friend-quiz-how-to.html' }],
+  'https://www.streetboardgame.com/guide/how-well-do-you-know-me-quiz': [{ file: 'guide/how-well-do-you-know-me-quiz.html' }],
+  'https://www.streetboardgame.com/guide/quiz-score-meaning': [{ file: 'guide/quiz-score-meaning.html' }],
+  'https://www.streetboardgame.com/guide/choices-writing': [{ file: 'guide/choices-writing.html' }],
+  'https://www.streetboardgame.com/guide/question-order': [{ file: 'guide/question-order.html' }],
+  'https://www.streetboardgame.com/guide/family-quiz-questions': [{ file: 'guide/family-quiz-questions.html' }],
+  'https://www.streetboardgame.com/guide/online-long-distance': [{ file: 'guide/online-long-distance.html' }],
+  'https://www.streetboardgame.com/guide/birthday-farewell-party': [{ file: 'guide/birthday-farewell-party.html' }],
+  'https://www.streetboardgame.com/guide/conversation-starter-questions': [{ file: 'guide/conversation-starter-questions.html' }],
+  'https://www.streetboardgame.com/guide/no-answers-troubleshooting': [{ file: 'guide/no-answers-troubleshooting.html' }],
   // 2026-12-03 (Astra prev #2-14): the question library page (its catalogue text and links are built from these files)
   'https://www.streetboardgame.com/challenge/library': [{ file: 'src/challenge/library-catalog.js' }, { file: 'src/generated/library-catalog.js' }],
   // 2026-12-05（F1 Gemini 11）：英・西・葡の読みもの、4言語の10問パックのページ、英・西・葡のクイズ作成ページの本文も追う

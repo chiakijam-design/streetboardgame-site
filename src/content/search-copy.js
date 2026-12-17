@@ -100,15 +100,20 @@ const SHARED_STYLE = '.wata-guide{text-align:start;font-family:inherit;font-weig
 // 2026-11-25（AdSense「有用性の低いコンテンツ」の直し）：日本語のページから読みもの（/guide/）へつなぐ。
 // 読みものは日本語だけなので、ほかの言語のページには出さない。
 export const GUIDE_LINKS_JA = Object.freeze([
+  // 2026-12-18（AdSense 3回目の直し）：はじめての人向けの1本を先頭に
+  ['/guide/friend-quiz-how-to', '友達クイズの作り方'],
   ['/guide/self-quiz-questions', '自分クイズの問題例50'],
   ['/guide/first-meeting-questions', '初対面で盛り上がる質問の選び方'],
   ['/guide/couple-quiz-questions', 'カップル・夫婦で遊ぶ理解度クイズ'],
   ['/guide/team-icebreaker-quiz', '職場・チームのアイスブレイクに使う自分クイズ'],
   ['/guide/kind-questions-and-answer-check', 'みんなが楽しめる質問の選び方と、答え合わせのコツ'],
+  ['/guide/family-quiz-questions', '家族・親子で遊ぶ理解度クイズ'],
+  ['/guide/conversation-starter-questions', '会話のきっかけになる質問60'],
 ]);
 export function guideLinksJa(heading = '<h2>読みもの</h2>') {
   return heading + '<p>問題の選び方や、場面ごとの遊び方をまとめています。</p><ul class="wata-guide__reading">'
-    + GUIDE_LINKS_JA.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label)}</a></li>`).join('')
+    // 2026-12-18：スマホで最後の行が1〜2文字にならないよう、題の最後の4文字は折らない
+    + GUIDE_LINKS_JA.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label.slice(0, -4))}<span style="white-space:nowrap">${escapeHtml(label.slice(-4))}</span></a></li>`).join('')
     + '<li><a href="/guide/">読みもの一覧</a></li></ul>';
 }
 

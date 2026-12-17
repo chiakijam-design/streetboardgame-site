@@ -78,7 +78,8 @@ test('すべての公開言語ページに代替リンクがあり、検索対�
   // plus the Japanese guide pages (2026-11-25: /guide/ and its articles).
   // 2026-11-27 (Codex review 11/26 #2-1): + the en/es/pt guides (3 lists and 6 articles).
   // 2026-12-05 (Astra review 12/04 #30): + the English-only article on talking after the reveal.
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 96);
+  // 2026-12-18 (AdSense fix): + ten more Japanese articles.
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 106);
   for (const [, location] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     assert.doesNotMatch(location, /[?#]|\/manage|\/ranking|\/remote/);
   }
