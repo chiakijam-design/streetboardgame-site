@@ -107,6 +107,9 @@ a:focus-visible {
 .site-menu a:hover { background: #fff0f6; }
 
 .site-menu a[aria-current="page"] { background: var(--yellow); }
+/* 2026-12-18：記事のない言語では「読みもの」を隠す（hidden が display の指定に負けないように） */
+.site-menu a[hidden] { display: none; }
+.site-menu li:has(> a[hidden]) { display: none; }
 
 /* スマホで1〜2文字だけの行を作らない：見出しは言葉のまとまり（.nb）で折り、行の長さをそろえる */
 .nb { display: inline-block; }

@@ -155,6 +155,8 @@ export function applyRoomShareMeta(html, locale, info, shareUrl = '') {
 
 // Convenience: look the room up and personalize. Returns { html, personalized }.
 export async function personalizeRoomPage(html, env, url, locale) {
+  // 2026-12-18：招待のリンク（?room=）で開いた人には上のメニューを出さない（答える流れのじゃまをしない・読み込み中に一瞬見えるのも防ぐ）
+  if (html) html = html.replace(/\s*<nav class="challenge-menu"[\s\S]*?<\/nav>/, '');
   const code = roomCodeFromUrl(url);
   if (!html || !code) return { html, personalized: false };
   const info = await readRoomShareInfo(env, code);

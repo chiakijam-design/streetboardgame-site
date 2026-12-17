@@ -17,7 +17,7 @@
 |---|---|
 | `_worker.js` | Worker の入口。入口と段の順番だけを書く |
 | `challenge_game.js`・`challenge.html` | クイズの画面（`/challenge`）の入口。一番外側の定数・状態（`state`）・起動・描画の入口（`render`・`setState`）だけ。中身は `src/challenge-game/` |
-| `prototype_app.jsx`・`prototype_character.jsx`・`index.html` | トップ・遊び方・About・製品版の画面（React）。組み立て時に HTML を先に作る。新しい画面はこちらに作る |
+| `prototype_app.jsx`・`prototype_character.jsx`・`index.html` | トップ・遊び方・About・製品版の画面（React）。組み立て時に HTML を先に作る。新しい画面はこちらに作る。上のメニューは `SiteMenu`、下のリンクは `SiteFooter` |
 | `home_entry.js` | トップの「作る」から作成の画面へ進む入口（`src/home/start.js`） |
 | `question_ops.js`・`question_ops.html` | 運営の画面 `/question-ops`（お題の審査・編集） |
 | `prototype_common_data.js`・`prototype_english_common_data.js` | 既定のお題（日本語・英語）。D1 の `question_catalog` と合わせてお題ライブラリになる |
@@ -84,7 +84,7 @@
 | フォルダ | 役目 |
 |---|---|
 | `src/i18n/` | 34言語の表示。翻訳データ `catalogs/*.json`（`tools/build-translation-assets.mjs` で作る）・引き方 `runtime.js`・`shell.js`・言語の一覧と検索に出す4言語 `locales.js`・画面ごとの固定の文 `*-copy.js`・英語の昔の言いかえ（表 `legacy-ui-text.js`・決まり `legacy-patterns.js`・引き方 `legacy-copy.js`。作り直し W4）・フッターの読みもの `footer-guide-link.js` |
-| `src/content/` | 検索に出す4言語の書き下ろしの読みもの（トップ・`/challenge`・パックのページ・英西葡の読みもの）。翻訳データを通さない |
+| `src/content/` | 検索に出す4言語の書き下ろしの読みもの（トップ・`/challenge`・パックのページ・英西葡の読みもの）。翻訳データを通さない。About・製品版・運営者情報に足す説明は `src/content/info-copy.js`（差し込みは `src/content/search-copy.js` の `injectInfoCopy`。言語のページを作るときは日本語の分を `removeInfoCopy` で外してからその言語の文を入れる）。10問パックと英西葡の読みものの上のメニューは `src/content/search-copy.js` の `siteMenu` |
 | `src/generated/` | 組み立てで作るファイル。手で直さない |
 
 ## 組み立て・道具・データ・テスト

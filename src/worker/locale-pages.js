@@ -4,7 +4,7 @@
 import { hiddenQuestionIds, stripHiddenQuestions } from '../questions/hidden-public.js';
 import { personalizeRoomPage } from '../challenge/share-meta.js';
 import { removeLibraryCatalog } from '../challenge/library-catalog.js';
-import { injectSearchCopy, setLibraryHeading } from '../content/search-copy.js';
+import { injectSearchCopy, removeInfoCopy, setLibraryHeading } from '../content/search-copy.js';
 import { localeFromPath, stripLocalePrefix, SEARCH_INDEXED_LOCALES as SEARCH_LOCALE_LIST } from '../i18n/locales.js';
 import { localizePublicHtml, localizedAssetRoute } from '../i18n/public-html.js';
 import { PUBLIC_LOCALES } from '../generated/public-locales.js';
@@ -83,6 +83,8 @@ export async function localePageResponse(request, env, url, rawPath, path, handl
       let baseHtml = await response.text();
       // 2026-11-27（Codex 見直し 11/26 ①-6）：読みもののない言語でも、一覧の最初の見出しをクイズ作成の文ではなく「10問パック」の訳にする
       if (stripLocalePrefix(rawPath).replace(/\/+$/, '') === '/challenge/library') baseHtml = setLibraryHeading(removeLibraryCatalog(applyChallengeLibraryMeta(baseHtml)), 'ja');
+      // 2026-12-18：日本語のページに足した書き下ろしの説明は、訳す前に外す（4言語にはその言語の文をあとで入れる）
+      baseHtml = removeInfoCopy(baseHtml);
       rendered = localizePublicHtml(baseHtml, data, url, PUBLIC_LOCALES);
       // Original copy for the search languages goes in after translation.
       rendered = injectSearchCopy(rendered, locale, stripLocalePrefix(rawPath).replace(/\/+$/, '') || '/');
