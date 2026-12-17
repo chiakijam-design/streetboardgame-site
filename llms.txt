@@ -14,12 +14,22 @@ A free browser quiz about how well your friends know you. The creator picks 1–
 
 ## 読みもの / Articles (Japanese)
 
-- [読みもの一覧](https://www.streetboardgame.com/guide/): 自分クイズの問題例と、場面ごとの遊び方の記事の一覧。
+- [読みもの一覧](https://www.streetboardgame.com/guide/): はじめての人向けの説明、問題の作り方、相手ごとの遊び方、会話と答え合わせの記事15本の一覧。
 - [自分クイズの問題例50](https://www.streetboardgame.com/guide/self-quiz-questions): 何を出せばいいか迷う人向け。ジャンル別の問題例と、選択肢の作り方。
 - [初対面で盛り上がる質問の選び方](https://www.streetboardgame.com/guide/first-meeting-questions): クラス替え・新しい職場・サークルで自己紹介に使いたい人向け。
 - [カップル・夫婦で遊ぶ理解度クイズ](https://www.streetboardgame.com/guide/couple-quiz-questions): パートナーと遊ぶときの質問の選び方と、けんかにならないコツ。
 - [職場・チームのアイスブレイク](https://www.streetboardgame.com/guide/team-icebreaker-quiz): 新メンバー紹介や朝会で使いたい人向けの質問と進め方。
 - [みんなが楽しめる質問の選び方と答え合わせのコツ](https://www.streetboardgame.com/guide/kind-questions-and-answer-check): 誰も傷つけない問題選びと、点数が低かった人への声のかけ方。
+- [友達クイズの作り方](https://www.streetboardgame.com/guide/friend-quiz-how-to): はじめて友達クイズを作る人向けの手順。問題数・問題の混ぜ方・送り方・答え合わせ。
+- [「私のことどれだけ知ってる？」クイズとは](https://www.streetboardgame.com/guide/how-well-do-you-know-me-quiz): 理解度クイズ・自分クイズがどんな遊びかの説明。性格診断とのちがい、向き不向き、点数の受け止め方。
+- [理解度クイズは何点なら高い？](https://www.streetboardgame.com/guide/quiz-score-meaning): 5択クイズを当てずっぽうで答えたときの確率から見た、3問・5問・10問の点数の目安と低い点の受け止め方。
+- [5つの選択肢の作り方](https://www.streetboardgame.com/guide/choices-writing): 問題を自作するときの5つの選択肢の作り方。7つのコツと、よくある失敗の直し方の実例。
+- [3問・5問・10問の使い分けと、問題の並べ方](https://www.streetboardgame.com/guide/question-order): 自分クイズの問題数（3・5・10問）の使い分けと、問題を並べる順番の考え方。組み立ての例つき。
+- [家族・親子で遊ぶ理解度クイズ](https://www.streetboardgame.com/guide/family-quiz-questions): 家族・親子で遊ぶときの質問の選び方と進め方。帰省、家族LINE、離れて暮らす家族、避けたい質問。
+- [離れている友だちと遊ぶ理解度クイズ](https://www.streetboardgame.com/guide/online-long-distance): 会えない友だち・遠距離の相手と遊ぶ方法。時間をずらす進め方、通話しながらの進め方、オンライン飲み会での使い方。
+- [誕生日・送別会・歓迎会で使う「主役のクイズ」](https://www.streetboardgame.com/guide/birthday-farewell-party): 誕生日会・送別会・歓迎会の余興に主役のクイズを使う方法。準備の段取りと当日の進め方。
+- [会話のきっかけになる質問60](https://www.streetboardgame.com/guide/conversation-starter-questions): 場面別（初対面・友だち・職場・家族・恋人・久しぶり）の会話のきっかけになる質問60個と、話が続く返し方。
+- [答えてもらえない・盛り上がらないときの見直し方](https://www.streetboardgame.com/guide/no-answers-troubleshooting): 自分クイズが答えてもらえない・盛り上がらないときの、8つの困りごと別の原因と直し方。
 
 ## Guides / Guías / Guias
 

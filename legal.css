@@ -75,6 +75,85 @@ a:focus-visible {
   text-decoration: none;
 }
 
+/* 2026-12-18（AdSense「有用性の低いコンテンツ」3回目の直し）：読みもののページに、どのページからも主なページへ行けるメニューを置く */
+.site-menu {
+  border-bottom: 3px solid var(--ink);
+  background: #fff;
+}
+
+.site-menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  width: min(100% - 32px, 920px);
+  margin: 0 auto;
+  padding: 6px 0;
+  list-style: none;
+}
+
+.site-menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-menu a:hover { background: #fff0f6; }
+
+.site-menu a[aria-current="page"] { background: var(--yellow); }
+
+/* スマホで1〜2文字だけの行を作らない：見出しは言葉のまとまり（.nb）で折り、行の長さをそろえる */
+.nb { display: inline-block; }
+
+.h1-sub { display: inline-block; margin-top: 8px; font-size: .68em; line-height: 1.5; }
+
+.guide-page h1,
+.guide-page h2,
+.guide-page h3 { text-wrap: balance; }
+
+.guide-cta { margin-top: 18px; }
+
+.guide-cta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.guide-list { margin: 8px 0 0; padding: 0; list-style: none; }
+
+.guide-list li { padding: 12px 0; border-top: 2px dashed #d9c5cf; }
+
+.guide-list li:first-child { border-top: 0; }
+
+.guide-list li + li { margin-top: 0; }
+
+.guide-list a { font-size: 1rem; font-weight: 900; }
+
+.guide-list p { margin: 4px 0 0; }
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 16px;
+}
+
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+
 .page-shell { padding: 28px 0 56px; }
 
 .hero,
@@ -250,6 +329,8 @@ h1 {
   .legal-nav { padding: 13px; }
   .legal-nav ul { display: grid; grid-template-columns: 1fr 1fr; }
   .legal-nav a { width: 100%; line-height: 1.35; }
+  .site-menu ul { gap: 0; justify-content: space-between; width: min(100% - 22px, 920px); }
+  .site-menu a { padding-inline: 5px; }
   /* 2026-12-03 (Astra #1-4): keep the table (column names stay at the top of each column) and let it scroll sideways
      inside its own box on narrow screens, instead of stacking every cell without its column name. */
   .data-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }

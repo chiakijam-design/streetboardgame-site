@@ -93,6 +93,37 @@ const HTML_STYLE_MAP = {
   'guide/kind-questions-and-answer-check.html': [
     'legal',
   ],
+  // 2026-12-18（AdSense 3回目の直し）：読みもの10本を追加
+  'guide/friend-quiz-how-to.html': [
+    'legal',
+  ],
+  'guide/how-well-do-you-know-me-quiz.html': [
+    'legal',
+  ],
+  'guide/quiz-score-meaning.html': [
+    'legal',
+  ],
+  'guide/choices-writing.html': [
+    'legal',
+  ],
+  'guide/question-order.html': [
+    'legal',
+  ],
+  'guide/family-quiz-questions.html': [
+    'legal',
+  ],
+  'guide/online-long-distance.html': [
+    'legal',
+  ],
+  'guide/birthday-farewell-party.html': [
+    'legal',
+  ],
+  'guide/conversation-starter-questions.html': [
+    'legal',
+  ],
+  'guide/no-answers-troubleshooting.html': [
+    'legal',
+  ],
 };
 
 const HTML_LAZY_ENTRY_MAP = {};

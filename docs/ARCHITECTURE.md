@@ -23,7 +23,7 @@
 | `prototype_common_data.js`・`prototype_english_common_data.js` | 既定のお題（日本語・英語）。D1 の `question_catalog` と合わせてお題ライブラリになる |
 | `analytics.js`・`global-pv.js` | 日本からの接続だけの GA4・Clarity と、Cookie を使わない Cloudflare の集計 |
 | `viewport_recovery.js`・`pack-send.js` | 画面の拡大の戻し・10問パックのページの「送る」ボタン |
-| `guide/` | 日本語の読みもの（英語・スペイン語・ポルトガル語の読みものは `src/content/intl-guides.js`） |
+| `guide/` | 日本語の読みもの15本と一覧（英語・スペイン語・ポルトガル語の読みものは `src/content/intl-guides.js`）。1本足すときは、`guide/<名前>.html` のほかに `tools/build-js.mjs`（CSS の表）・`tools/update-sitemap-dates.mjs`・`sitemap.xml`・`llms.txt`・`src/analytics/pv-policy.js` の GUIDE_PATHS・`analytics.js` の guideRoutes（版の印もテストと一緒に上げる）・`guide/index.html` の一覧・サイトマップの数のテスト（単体と e2e）を同じ PR で直す |
 | `terms.html`・`privacy.html`・`legal.html`・`content-guidelines.html`・`minor-policy.html`・`legal-history/` | 法務のページと、改定前の規約の控え |
 
 ## src/ ― Worker（サーバー）で動くもの
