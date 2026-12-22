@@ -730,7 +730,7 @@ test('参加者が結果画面から役割交代し、同じ10問の出題者に
       const details = document.querySelector('[data-testid="challenge-result-details"]');
       const share = document.querySelector('[data-testid="challenge-result-share"]');
       const retry = document.querySelector('[data-action="retry-challenge"]');
-      const order = [share, board, details, swap, retry, fresh]; // 2026-12-22 本人の決定：作る入口は答え合わせの直後の1つ（11/02 より前の形）。シェアは上のまま（11/22）
+      const order = [board, details, swap, share, retry, fresh]; // 2026-12-22 本人の決定：10月（11/02 より前）の順番。答え合わせの直後に作る入口1つ → シェア
       return order.every(Boolean) && order.slice(1).every((element, i) => Boolean(order[i].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING));
     })).toBe(true);
     await expect(roleSwap).toHaveCSS('background-color', 'rgb(25, 25, 25)');

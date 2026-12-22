@@ -26,6 +26,9 @@ let resultFeedbackTimer = 0;
 let resultFeedbackQueue = [];
 let resultFeedbackBusy = false;
 
+// 2026-12-22（本人の決定）：順番は10月（11/02 より前）の形。答え合わせを読み終えた直後に、大きなボタン「私のことも当ててみて」1つ → シェア。
+// 2択に分けない・場所を動かさない（11/02 に動かしたら、押す率が 16〜26% から 3〜9% に落ちた）。答え合わせの欄（details）は閉じられるので、その外に置く。
+// 10月より後に足した欄（みんなの答え・答え合わせのコツ）はボタンの下。新しい欄も、ボタンより上に足さない。
 function resultView() {
   const result = state.result;
   if (!result) return errorView();
@@ -51,18 +54,6 @@ function resultView() {
       <a class="challenge-secondary" href="#challenge-result-share" data-testid="jump-to-result-share">この結果をシェアしよう</a>
     </section>
     ${state.error ? `<p class="challenge-error" role="alert">${escapeHtml(errorMessage(state.error))}</p>` : ''}
-    <!-- 2026-11-22（本人の決定・Gemini 見直し21）：シェアは結果のすぐ下に（結果を見て気持ちが上がったときに押せるように） -->
-    <section class="challenge-panel challenge-result-share-panel">
-      <div class="challenge-result-share-wrap">
-        <section class="challenge-result-share" id="challenge-result-share" data-testid="challenge-result-share"
-          aria-labelledby="challenge-result-share-title">
-          <span class="challenge-section-label">SHARE YOUR RESULT</span>
-          <h2 id="challenge-result-share-title"${jaPhraseLabel(currentLocale, 'この結果、友達に伝えよう')}>${jaPhraseHtml(currentLocale, 'この結果、友達に伝えよう')}</h2>
-          ${resultShareMarkup({ locale: currentLocale, translate: translateText, escape: escapeHtml, ready: Boolean(state.resultImageUrl), primary: RESULT_SHARE_PRIMARY.result })}
-
-        </section>
-      </div>
-    </section>
     ${understandingBoard(state.ranking, result.answers.length)}
     <details class="challenge-result-details" data-testid="challenge-result-details"${state.resultDetailsOpen ? ' open' : ''}>
       <summary><span class="challenge-result-details-show">${escapeHtml(challengeResultCopy(currentLocale, 'details'))}</span><span class="challenge-result-details-hide">${escapeHtml(challengeResultCopy(currentLocale, 'close'))}</span></summary>
@@ -76,11 +67,9 @@ function resultView() {
             <header><b>Q${index + 1} ${escapeHtml(translateText(answer.card.title))}</b><span>${answer.match ? '当たり' : 'ハズレ'}</span></header>
             <p>あなた：<i style="background:${COLORS[answer.selected]}"></i>${escapeHtml(answer.card.choices[answer.selected])}</p>
             <p>正解：<i style="background:${COLORS[answer.correct]}"></i>${escapeHtml(answer.card.choices[answer.correct])}</p>
-            ${answerCrowdView(result, index)}
           </article>
         `).join('')}
       </div>
-      ${answerCrowdWaitView(result)}
       <section class="challenge-ai-review" data-testid="challenge-ai-review" aria-labelledby="challenge-ai-review-title">
         <span class="challenge-section-label">REVIEW</span>
         <h2 id="challenge-ai-review-title">答え合わせレポート</h2>
@@ -89,13 +78,10 @@ function resultView() {
           ${reviewLines.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}
         </div>
         <small>回答内容をもとに用意された文章から総評を作成しています。</small>
-        ${answerCheckGuideLink()}
       </section>
     </section>
     </details>
     <section class="challenge-panel">
-      <!-- 2026-12-22（本人の決定）：答え合わせを読み終えた直後に、大きなボタン1つ。2択に分けない・場所を動かさない。
-        11/02 に答え合わせの前へ移して2択にしたら、押す率が 16〜26% から 3〜9% に落ちた。答え合わせの欄（details）は閉じられるので、その外に置く -->
       <section class="challenge-role-swap" data-testid="challenge-role-swap" aria-labelledby="challenge-next-title">
         <span class="challenge-section-label">おすすめ</span>
         <h2 id="challenge-next-title">次は、あなたが出題者</h2>
@@ -103,6 +89,18 @@ function resultView() {
         <p>${escapeHtml(numberedCopy('同じ10問で、今度は私が出題する', result.answers.length))}</p>
         <p>問題と選択肢だけ引き継ぎます。元の出題者の正解は引き継がれません。</p>
       </section>
+      <div class="challenge-result-share-wrap">
+        <section class="challenge-result-share" id="challenge-result-share" data-testid="challenge-result-share"
+          aria-labelledby="challenge-result-share-title">
+          <span class="challenge-section-label">SHARE YOUR RESULT</span>
+          <h2 id="challenge-result-share-title"${jaPhraseLabel(currentLocale, 'この結果、友達に伝えよう')}>${jaPhraseHtml(currentLocale, 'この結果、友達に伝えよう')}</h2>
+          ${resultShareMarkup({ locale: currentLocale, translate: translateText, escape: escapeHtml, ready: Boolean(state.resultImageUrl), primary: RESULT_SHARE_PRIMARY.result })}
+
+        </section>
+      </div>
+    </section>
+    ${answerCrowdSection(result)}
+    <section class="challenge-panel">
       <button class="challenge-secondary" data-action="retry-challenge">もう一度、答えを予想する</button>
       <p class="challenge-result-retry-note">${escapeHtml(result.participant?.rankingParticipating ? boardCopy(currentLocale, 'rule') : boardCopy(currentLocale, 'legacy'))}</p>
       <!-- 2026-11-27（Codex 見直し 11/26 ①-7）：再挑戦を始めると、前回の答えは出題者の回答管理から消える（途中でやめても）。先に知らせる -->
@@ -131,12 +129,19 @@ function answerCheckGuideLink() {
 
 // Respondents see aggregated choice shares only when the server returns them
 // (3 or more completed answers); individual answers are never sent.
+// 2026-12-22（本人の決定・10月の形）：前は1問ごとの答え合わせの中にあり、作る入口を下へ押していた。シェアの下の1つの欄にまとめる。
+function answerCrowdSection(result) {
+  const crowd = result.answers.map((_, index) => answerCrowdView(result, index)).join('');
+  const content = `${crowd ? `<h2>みんなの答え</h2><div class="challenge-crowd-list">${crowd}</div>` : answerCrowdWaitView(result)}${answerCheckGuideLink()}`;
+  return content ? `<section class="challenge-panel challenge-result-crowd-panel" data-testid="challenge-result-crowd-panel">${content}</section>` : '';
+}
+
 function answerCrowdView(result, index) {
   const question = result.answerStats?.questions?.[index];
   const answer = result.answers[index];
   if (!question || !question.total || !answer) return '';
   return `<div class="challenge-result-crowd" data-testid="challenge-result-crowd">
-    <span class="challenge-result-crowd-label">みんなの答え</span>
+    <b class="challenge-result-crowd-label">Q${index + 1} ${escapeHtml(translateText(answer.card.title))}</b>
     <ul>${question.counts.map((count, choice) => `<li class="${choice === answer.correct ? 'is-answer' : ''}">
       <i style="background:${COLORS[choice]}"></i><span>${escapeHtml(answer.card.choices[choice])}</span><b>${Math.round((count / question.total) * 100)}%</b>
     </li>`).join('')}</ul>
