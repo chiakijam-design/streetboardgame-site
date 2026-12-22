@@ -1,3 +1,4 @@
+import { CHALLENGE_GAME_FULL } from '../generated/build-scripts.js';
 import { localizeLinkedHtml } from './linked-paragraphs.js';
 import { localizeFooterGuideHtml } from './footer-guide-link.js';
 import { spaceAroundLinks } from './inline-spacing.js';
@@ -44,6 +45,9 @@ export function injectPublicLocaleShell(html, requestUrl, publicLocales) {
 // Input is the site's own static HTML, never submitted names or answer data.
 // Script/style blocks remain byte-for-byte untouched. Translation is escaped
 // as text, and query/hash capabilities are excluded from public metadata.
+// 2026-12-22（見直し ③26）：日本語の画面用の軽い部品（ほかの言語の表がない）を、全部入りの部品に差しかえる。
+export const useFullChallengeGame = (html) => html.replace(/\/dist\/challenge_game-ja-[A-Z0-9]+\.js/g, CHALLENGE_GAME_FULL);
+
 export function localizePublicHtml(html, data, requestUrl, publicLocales = TARGET_LOCALES, { errorPage = false } = {}) {
   const locale = data.catalog.locale;
   requireCompleteCatalog(data.entries, data.catalog, localeFromPath(requestUrl.pathname));
@@ -53,7 +57,7 @@ export function localizePublicHtml(html, data, requestUrl, publicLocales = TARGE
     const decoded = decode(value);
     return escape(translateBoardPolicyCopy(decoded, locale) ?? (isHome ? translateHomeEntryCopy(decoded, locale) : undefined) ?? translateCurrentSiteCopy(decoded, locale, translator.translate) ?? translator.translate(decoded));
   };
-  let output = localizeLinkedHtml(html, locale, escape).replace(/(<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>|<!--[\s\S]*?--!?>)|(<[^>]+>)|([^<]+)/gi, (whole, protectedBlock, tag, text) => {
+  let output = localizeLinkedHtml(useFullChallengeGame(html), locale, escape).replace(/(<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>|<!--[\s\S]*?--!?>)|(<[^>]+>)|([^<]+)/gi, (whole, protectedBlock, tag, text) => {
     if (protectedBlock) return protectedBlock;
     if (text) return copy(text);
     return tag.replace(/\b(src|srcset)=(['"])([\s\S]*?)\2/gi, (attribute, name, quote, value) => {
