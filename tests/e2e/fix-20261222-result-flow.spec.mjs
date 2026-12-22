@@ -64,6 +64,7 @@ test('③6：「回答状況を更新」で、見ている位置と開いた詳�
   await page.goto(`/challenge/manage?room=${code}#manage=${manageToken}`);
   await expect(page.locator('[data-participant-details]')).toHaveCount(3);
   await page.locator('.challenge-all-distributions').evaluate((detail) => { detail.open = true; });
+  await page.locator('[data-result-share-fallback]').first().evaluate((detail) => { detail.open = true; });
   await page.locator('[data-participant-details]').evaluateAll((list) => list.forEach((detail) => { detail.open = true; }));
   await request.post(`/api/challenge/rooms/${code}/join`, { data: { name: '四' } });
   const button = page.locator('[data-action="refresh-manage"]');
@@ -73,6 +74,7 @@ test('③6：「回答状況を更新」で、見ている位置と開いた詳�
   await expect(page.locator('[data-participant-details]')).toHaveCount(4);
   await expect(page.locator('[data-participant-details][open]')).toHaveCount(3);
   await expect(page.locator('.challenge-all-distributions')).toHaveAttribute('open', '');
+  await expect(page.locator('[data-result-share-fallback]').first()).toHaveAttribute('open', '');
   await expect.poll(async () => Math.abs(await button.evaluate((element) => element.getBoundingClientRect().top) - before)).toBeLessThanOrEqual(2);
   await expect(button).toBeEnabled();
 });

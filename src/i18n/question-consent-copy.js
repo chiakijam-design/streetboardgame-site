@@ -69,13 +69,26 @@ export const GENERAL_CONSENT_JA_PHRASES = JA_PHRASES;
 // 2026-12-05（本人 OK）：同じ欄の見出しと注意の文も、日本語は句ごとに区切る（375px で「する」だけの行や
 // 「審査対／象です」のような語の途中の改行が出ていた）。ほかの言語は今までどおりの1つの文（画面の訳で置き換わる）。
 const JA_PHRASE_TABLE = Object.freeze({
+  // 2026-12-22（見直し ③5）：文節で折れない iPhone でも、見出しが語の途中や1〜2文字で折れないように
+  'みんなに挑戦してもらうクイズを作る': ['みんなに', '挑戦してもらう', 'クイズを作る'],
+  'この結果、友達に伝えよう': ['この結果、', '友達に伝えよう'],
+  '理解度診断ができました': ['理解度診断が', 'できました'],
+  '参加受付は終了しました': ['参加受付は', '終了しました'],
+  'クイズを開けませんでした': ['クイズを', '開けませんでした'],
   'このクイズを友達や他の人も使えるようにする': ['このクイズを', '友達や他の人も', '使えるようにする'],
   '送信した内容は運営が編集し、他の利用者へ公開する可能性があります。': ['送信した内容は', '運営が編集し、', '他の利用者へ', '公開する可能性があります。'],
   '性的内容、いじめ、容姿攻撃、差別表現は審査対象です。': ['性的内容、', 'いじめ、', '容姿攻撃、', '差別表現は', '審査対象です。'],
 });
 
+// 句ごとに区切った見出しは、読み上げが間に空白を入れるので、見出しの名前は区切りなしの文にする。
+export function jaPhraseLabel(locale, text) {
+  const html = jaPhraseHtml(locale, text);
+  return html.startsWith('<span') ? ` aria-label="${escapeHtml(text)}"` : '';
+}
+
 export function jaPhraseHtml(locale, text) {
-  const phrases = JA_PHRASE_TABLE[text];
+  const invite = 'さんからの挑戦';
+  const phrases = JA_PHRASE_TABLE[text] || (String(text).endsWith(invite) && [text.slice(0, -invite.length), invite]);
   if (locale !== 'ja' || !phrases || phrases.join('') !== text) return escapeHtml(text);
   return phrases.map((phrase) => `<span style="display:inline-block">${escapeHtml(phrase)}</span>`).join('');
 }

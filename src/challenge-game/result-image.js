@@ -13,6 +13,9 @@ import { trackDailyResultAction } from './analytics.js';
 
 export { loadResultImage, prepareResultImage, resultSharePayload };
 
+// 結果画像（幅1080）の中の QR の大きさ。前は92で、スマホの画面では約6mmしかなかった。
+const RESULT_QR_SIZE = 180;
+
 function loadResultImage(src) {
   return new Promise((resolve) => {
     const image = new Image();
@@ -77,14 +80,16 @@ async function createChallengeResultCanvas(result) {
   // 2026-11-21 (Codex review #5): the QR on the result image opens this quiz's public join URL
   // (never the management URL), so people who see the image can try the same questions.
   // 2026-11-23（本人の指示）：結果の画像の QR から来た人も数えられるように印を付ける
-  const joinUrl = `${location.origin}${languagePrefix}/challenge?room=${encodeURIComponent(result.code || '')}&utm_source=share&utm_medium=qr&utm_campaign=result_image`;
+  // 2026-12-22（見直し ③24）：住所が長いと1マスが細かくなって読みにくいので、QR には短い住所（/q/部屋の番号）を入れる。
+  // その住所が、今までと同じ印（utm_source=share・utm_medium=qr・utm_campaign=result_image）を付けて参加のページへ送る（src/worker/redirects.js の resultQrRedirect）。
+  const joinUrl = `${location.origin}${languagePrefix}/q/${encodeURIComponent(result.code || '')}`;
   const roomQr = async () => {
     if (!result.code) return loadResultImage(RESULT_QR_IMAGE_SRC);
     // 2026-12-04（Astra 見直し15）：この部屋の QR を作れないときは、サイト共通の QR（同じクイズに戻れない）で代用しない。
     // 失敗として「結果画像を作成できませんでした。ページを再読み込みしてください。」を出す（参加リンクのコピー・共有はそのまま使える）。
     const qr = document.createElement('canvas');
     const QRCode = await loadQRCode();
-    await QRCode.toCanvas(qr, joinUrl, { width: 184, margin: 1, errorCorrectionLevel: 'M' });
+    await QRCode.toCanvas(qr, joinUrl, { width: RESULT_QR_SIZE * 2, margin: 1, errorCorrectionLevel: 'M' });
     return qr;
   };
   const [girlImage, qrImage] = await Promise.all([
@@ -214,42 +219,42 @@ async function createChallengeResultCanvas(result) {
     titleLines = wrapEnglishLines(context, tier.title, 760, 2);
   }
   context.font = `900 ${titleLines.length > 1 ? 46 : 54}px "Noto Sans JP", sans-serif`;
-  drawResultLines(context, titleLines, 540, 740, 58, !['ja', 'en'].includes(currentLocale) ? 760 : undefined);
+  drawResultLines(context, titleLines, 540, titleLines.length > 1 ? 726 : 740, 52, !['ja', 'en'].includes(currentLocale) ? 760 : undefined);
 
   context.fillStyle = '#ffffff';
-  resultRoundRect(context, 150, 816, 780, 248, 26);
+  resultRoundRect(context, 150, 806, 780, 226, 26);
   context.fill();
   context.strokeStyle = '#191919';
   context.lineWidth = 6;
-  resultRoundRect(context, 150, 816, 780, 248, 26);
+  resultRoundRect(context, 150, 806, 780, 226, 26);
   context.stroke();
   context.fillStyle = '#191919';
   context.font = '900 31px "Noto Sans JP", sans-serif';
   const messageLines = currentLocale === 'en' ? wrapEnglishLines(context, tier.message, 720, 4) : splitResultText(tier.message, 20, 4);
-  drawResultLines(context, messageLines, 540, 878, 47, !['ja', 'en'].includes(currentLocale) ? 730 : undefined);
+  drawResultLines(context, messageLines, 540, 860 + (4 - messageLines.length) * 23, 46, !['ja', 'en'].includes(currentLocale) ? 730 : undefined);
 
   context.fillStyle = '#ffe36f';
-  resultRoundRect(context, 156, 1094, 768, 132, 26);
+  resultRoundRect(context, 156, 1052, 768, 212, 26);
   context.fill();
   context.strokeStyle = '#191919';
   context.lineWidth = 5;
-  resultRoundRect(context, 156, 1094, 768, 132, 26);
+  resultRoundRect(context, 156, 1052, 768, 212, 26);
   context.stroke();
   context.fillStyle = '#191919';
   context.font = '900 28px "Noto Sans JP", sans-serif';
   // 2026-11-22（Gemini 見直し22）：結果の画像を見た友達に、QR から同じクイズに挑戦できると伝える
-  context.fillText(resultQrCta(currentLocale), 448, 1134, 300);
+  context.fillText(resultQrCta(currentLocale), 436, 1120, 510);
   context.fillStyle = '#d63a75';
-  context.font = '900 22px "Noto Sans JP", sans-serif';
-  context.fillText(isEnglish ? 'Which answers matched?' : 'どこが当たった？', 448, 1168);
+  context.font = '900 24px "Noto Sans JP", sans-serif';
+  context.fillText(isEnglish ? 'Which answers matched?' : 'どこが当たった？', 436, 1166, 510);
   context.fillStyle = '#191919';
   context.font = '700 22px "Noto Sans JP", sans-serif';
-  context.fillText(`streetboardgame.com  /  ${shareHashtag(currentLocale)}`, 448, 1202);
+  context.fillText(`streetboardgame.com  /  ${shareHashtag(currentLocale)}`, 436, 1212, 510);
   if (qrImage) {
     context.fillStyle = '#ffffff';
-    resultRoundRect(context, 776, 1106, 108, 108, 18);
+    resultRoundRect(context, 712, 1064, 188, 188, 18);
     context.fill();
-    context.drawImage(qrImage, 784, 1114, 92, 92);
+    context.drawImage(qrImage, 716, 1068, RESULT_QR_SIZE, RESULT_QR_SIZE);
   }
 
   return canvas;

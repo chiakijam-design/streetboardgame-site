@@ -1,6 +1,7 @@
 // クイズの画面：管理画面（招待・答え合わせレポート・参加した人の答え）。
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
 import { personalQuestionCopy } from '../../i18n/personal-question-copy.js';
+import { jaPhraseHtml, jaPhraseLabel } from '../../i18n/question-consent-copy.js';
 import { challengeCopy } from '../../i18n/challenge-copy.js';
 import { resultShareMarkup, RESULT_SHARE_PRIMARY } from '../../platform/resultShare.js';
 import { INVITE_SHARE_LABELS } from '../../platform/inviteShare.js';
@@ -30,7 +31,7 @@ function manageView() {
     `<section class="challenge-panel challenge-share-screen" data-testid="challenge-share-screen">
       ${state.cards.some(card => card.personalSaveError) ? `<p class="challenge-note" role="alert">${escapeHtml(personalQuestionCopy(currentLocale, 'failure'))}</p>` : ''}
       <div class="challenge-created-heading">
-        <h2>理解度診断ができました</h2>
+        <h2${jaPhraseLabel(currentLocale, '理解度診断ができました')}>${jaPhraseHtml(currentLocale, '理解度診断ができました')}</h2>
       </div>
       <p class="challenge-share-lead">${escapeHtml(shareLead)}</p>
       ${!room.participantCount ? `<p data-testid="first-friend-prompt">${escapeHtml(challengeCopy(currentLocale, 'first'))}</p>` : ''}

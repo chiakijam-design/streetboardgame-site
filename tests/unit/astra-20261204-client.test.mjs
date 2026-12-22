@@ -103,7 +103,7 @@ test('15：QR の台本が一度だけ失敗すると、結果画像は作らず
     document: { fonts: { ready: Promise.resolve() }, createElement: () => ({}) },
     loadQRCode: async () => { attempt += 1; if (attempt === 1) throw new Error('qr-unavailable'); return { toCanvas: async () => {} }; },
     loadResultImage: async (src) => { loaded.push(src); return {}; },
-    RESULT_QR_IMAGE_SRC: '/assets/qr-site.png', RESULT_GIRL_IMAGE_SRC: '/assets/girl.webp',
+    RESULT_QR_SIZE: 180, RESULT_QR_IMAGE_SRC: '/assets/qr-site.png', RESULT_GIRL_IMAGE_SRC: '/assets/girl.webp',
     localizedResultTier: () => { throw new Error('stop-after-images'); },
     Promise,
   };

@@ -4,7 +4,7 @@ import { GOOGLE_ANALYTICS_COUNTRIES } from './src/analytics/jp-ga4-policy.js';
 import { pvPublicPath } from './src/analytics/pv-policy.js';
 import { withSecurityHeaders, rewrittenPrivateHtmlPath } from './src/worker/security-headers.js';
 import { handleScheduled } from './src/worker/scheduled.js';
-import { retiredPageResponse, htmlAliasRedirect, retiredGameResponse, legacyRedirect } from './src/worker/redirects.js';
+import { retiredPageResponse, resultQrRedirect, htmlAliasRedirect, retiredGameResponse, legacyRedirect } from './src/worker/redirects.js';
 import { workersDevAdminResponse, apiResponse } from './src/worker/api-routes.js';
 import { packPageResponse, intlGuideResponse } from './src/worker/content-pages.js';
 import { legalHistoryResponse, legalPageResponse } from './src/worker/legal-pages.js';
@@ -77,6 +77,8 @@ async function handleRequest(request, env) {
     // ここから先の段（src/worker/）は、この順番で調べる。自分の住所なら応答を返し、違えば次の段へ。
     // 順番を入れかえると応答が変わる（例：言語のページはクイズの画面より先、静的なファイルは最後）。
     { const routed = await retiredPageResponse(request, url, path); if (routed) return routed; }
+
+    { const routed = await resultQrRedirect(request, url, path); if (routed) return routed; }
 
     { const routed = await packPageResponse(request, env, url, rawPath, path); if (routed) return routed; }
 

@@ -1,6 +1,7 @@
 // クイズの画面：結果の画面と演出（答え合わせの順の表示・満点のお祝い）。
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
 import { boardCopy } from '../../i18n/challenge-board-copy.js';
+import { jaPhraseHtml, jaPhraseLabel } from '../../i18n/question-consent-copy.js';
 import { challengeCopy } from '../../i18n/challenge-copy.js';
 import { challengeResultCopy } from '../../i18n/challenge-result-copy.js';
 import { resultShareMarkup, shareResult, tagSharePayload, RESULT_SHARE_PRIMARY } from '../../platform/resultShare.js';
@@ -46,7 +47,7 @@ function resultView() {
         : `<div class="challenge-result-image-loading" role="status">
             ${state.resultImageError ? escapeHtml(state.resultImageError) : '名前と称号入りの結果画像を準備しています…'}
           </div>`}
-      <p class="challenge-note">画像はこの端末内で作成します。入力した名前や回答画像をサーバーへ追加保存しません。</p>
+      <p class="challenge-note challenge-note-on-color">画像はこの端末内で作成します。入力した名前や回答画像をサーバーへ追加保存しません。</p>
       <a class="challenge-secondary" href="#challenge-result-share" data-testid="jump-to-result-share">この結果をシェアしよう</a>
     </section>
     ${state.error ? `<p class="challenge-error" role="alert">${escapeHtml(errorMessage(state.error))}</p>` : ''}
@@ -65,7 +66,7 @@ function resultView() {
         <section class="challenge-result-share" id="challenge-result-share" data-testid="challenge-result-share"
           aria-labelledby="challenge-result-share-title">
           <span class="challenge-section-label">SHARE YOUR RESULT</span>
-          <h2 id="challenge-result-share-title">この結果、友達に伝えよう</h2>
+          <h2 id="challenge-result-share-title"${jaPhraseLabel(currentLocale, 'この結果、友達に伝えよう')}>${jaPhraseHtml(currentLocale, 'この結果、友達に伝えよう')}</h2>
           ${resultShareMarkup({ locale: currentLocale, translate: translateText, escape: escapeHtml, ready: Boolean(state.resultImageUrl), primary: RESULT_SHARE_PRIMARY.result })}
 
         </section>

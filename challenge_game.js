@@ -182,7 +182,9 @@ function render() {
     : null;
   const openCounts = Boolean(openPeople && app.querySelector('.challenge-all-distributions')?.open);
   // 2026-11-30：開いた「ほかの方法」は、同じ画面の描き直しでは開いたままにする。
-  const shareMoreOpen = Boolean(sameView && app.querySelector('[data-result-share-more]')?.open);
+  // 2026-12-22（見直し ③6）：参加URL・投稿の文が入った「詳細」も同じ。
+  const shareDetails = '[data-result-share-more],[data-result-share-fallback]';
+  const shareOpen = sameView ? [...app.querySelectorAll(shareDetails)].map((detail) => detail.open) : [];
   // 2026-12-09（本人）：答え終わって結果画面に入ったときは、答えていたときの位置（下の方）のままにせず、
   // いちばん上の結果カード（理解度・称号）から見せる。シェアの欄はそこから下へスクロールして見る。
   const enteringResult = Boolean(viewKey) && !sameView && state.mode === 'result';
@@ -210,7 +212,7 @@ function render() {
                   : state.mode === 'library' ? libraryView()
                     : errorView();
   app.innerHTML = body;
-  if (shareMoreOpen) app.querySelectorAll('[data-result-share-more]').forEach((detail) => { detail.open = true; });
+  app.querySelectorAll(shareDetails).forEach((detail, index) => { if (shareOpen[index]) detail.open = true; });
   if (openPeople) app.querySelectorAll('[data-participant-details]').forEach((detail) => {
     detail.open = openPeople.has(detail.dataset.participantDetails);
   });
