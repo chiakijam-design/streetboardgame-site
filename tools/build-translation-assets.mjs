@@ -37,8 +37,14 @@ const policyDates = new Map(await Promise.all(publicPages.slice(-5).map(async (p
   if (!revision) throw new Error(`Missing policy revision date: ${page}`);
   return [page, revision];
 })));
+// 2026-11-21 の決まり（AGENTS.md）：英西葡の規約などの訳のページは検索に出さないので、サイトマップにも載せない。
+const listed = (locale, page) => locale === 'ja' || !policyDates.has(page);
+for (const location of existing.keys()) {
+  const locale = localeOf(location);
+  if (locale !== 'ja' && [...policyDates.keys()].some((page) => new URL(location).pathname === switchLocalePath(page, locale))) existing.delete(location);
+}
 const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
-for (const locale of SEARCH_INDEXED_LOCALES) for (const page of publicPages) {
+for (const locale of SEARCH_INDEXED_LOCALES) for (const page of publicPages.filter((path) => listed(locale, path))) {
   const location = 'https://www.streetboardgame.com' + switchLocalePath(page, locale);
   if (policyDates.has(page)) existing.set(location, policyDates.get(page));
   else if (!existing.has(location)) existing.set(location, date);

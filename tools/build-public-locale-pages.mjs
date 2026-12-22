@@ -72,7 +72,7 @@ for (const locale of PUBLIC_LOCALES.filter(value => value !== 'ja')) {
     const scripts = [...html.matchAll(/<script\b[^>]*\ssrc="\/([^"?#]+\.js)/g)].map((match) => match[1]);
     runtimeTexts.push(...await Promise.all(scripts.map(scriptText)));
   }
-  const entries = runtimeCatalogEntries(data.entries, [...new Set(runtimeTexts)].join('\n'));
+  const entries = runtimeCatalogEntries(data.entries, [...new Set(runtimeTexts)].join('\n'), data.aliases);
   const messages = Object.fromEntries(entries.map(({ id }) => [id, data.catalog.messages[id]]));
   const catalogScript = 'window.__WATACHAN_I18N__=' + safeScriptJson({ ...data, entries, catalog: { ...data.catalog, messages }, publicLocales: PUBLIC_LOCALES }) + ';\n';
   const catalogHash = createHash('sha256').update(catalogScript).digest('hex').slice(0, 12);

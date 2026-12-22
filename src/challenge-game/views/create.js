@@ -14,7 +14,7 @@ import { renderNotebookQuestionCard } from '../../challenge/question-card.js';
 import { localizedQuestionCard } from '../../i18n/display-copy.js';
 import { isEnglish, currentLocale, translateText } from '../../i18n/runtime.js';
 import { COLORS, COLOR_NAMES, QUESTION_COUNT, allCards, preferredCardId, preferredPackSlug, state, questionCatalogReady } from '../../../challenge_game.js';
-import { creatorDraft, manageHistory, manageUrl } from '../storage.js';
+import { creatorDraft, earlierDrafts, manageHistory, manageUrl } from '../storage.js';
 import { escapeHtml } from '../copy.js';
 import { nameErrorAttributes, nameFieldError, shell, errorView } from './common.js';
 import { personalStatusView, personalConsentView, personalLibraryView } from './personal.js';
@@ -189,6 +189,15 @@ function createStartView() {
         <button class="challenge-secondary" data-action="delete-draft">削除</button>
       </div>
     </section>` : ''}
+    ${earlierDrafts().map((item, index) => `<section class="challenge-panel challenge-resume" data-testid="creator-resume-earlier">
+      <span class="challenge-section-label">途中保存あり</span>
+      <h2>${escapeHtml(item.creatorName)}さんのクイズ</h2>
+      <p>Q${Math.min(Number(item.questionIndex) + 1, item.cards.length)}/${item.cards.length}から再開できます。この端末だけに保存されています。</p>
+      <div class="challenge-button-row">
+        <button class="challenge-secondary" data-action="resume-earlier" data-index="${index}">途中から再開</button>
+        <button class="challenge-secondary" data-action="delete-earlier" data-index="${index}">削除</button>
+      </div>
+    </section>`).join('')}
     <section class="challenge-panel">
       <h2>あなたのクイズを作る</h2>
       <ol class="challenge-steps">

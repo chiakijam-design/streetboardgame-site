@@ -29,7 +29,7 @@ function startWith(packAvailable) {
     QUESTION_COUNT: 10, validQuizLength, cleanPlayerName, allCards: all, preferredPackSlug: 'p', preferredCardId: '', isEnglish: false,
     document: { getElementById: () => ({ value: 'なまえ' }) },
     showNameRequired: () => { throw new Error('name'); },
-    state: {}, saveCreatorDraft() {}, setState: (value) => { next = value; },
+    state: {}, keepEarlierDraft() {}, saveCreatorDraft() {}, setState: (value) => { next = value; },
     questionPackBySlug: () => PACK,
     questionPackCards: (cards, slug, isEnglish, count) => PACK.questionIds.map((id) => cards.find((c) => c.id === id)).filter(Boolean).slice(0, count),
     packStartPlan: packs.packStartPlan,

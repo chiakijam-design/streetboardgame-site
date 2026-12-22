@@ -6,8 +6,9 @@ import { rememberShareArrival, sendShareFunnel } from '../../analytics/client-sh
 import { QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
 import { participantDraft, saveManageRoom, forgetManageRoom } from '../storage.js';
 import { stopResultFeedbackSequence } from '../views/result.js';
+import { refreshBoard } from '../views/board.js';
 
-export { loadRoom, loadManageRoom, loadRanking, loadResult };
+export { loadRoom, loadManageRoom, refreshManageRoom, loadRanking, loadResult };
 
 async function loadRoom() {
   setState({ loading: true, error: '' });
@@ -83,6 +84,27 @@ async function loadManageRoom() {
   } catch (error) {
     setState({ loading: false, mode: 'error', error: error.message });
   }
+}
+
+// 2026-12-22（見直し ③6）：「回答状況を更新」は画面を出したまま中身だけ取り直す（前は読み込み中の画面に替わり、
+// 見ていた位置が飛び、開いた詳細が全部閉じていた）。
+async function refreshManageRoom(button) {
+  // iPhone（Safari）は、描き直しで一瞬短くなった画面に合わせて位置を詰めたままにするので、ボタンの見えていた高さに戻す。
+  const top = button?.getBoundingClientRect().top;
+  if (button) button.disabled = true;
+  try {
+    await refreshBoard();
+  } catch (error) {
+    setState({ error: error.message });
+  }
+  const next = document.querySelector('[data-action="refresh-manage"]');
+  next?.focus({ preventScroll: true });
+  const keepPlace = () => {
+    const moved = next && top !== undefined ? next.getBoundingClientRect().top - top : 0;
+    if (Math.abs(moved) > 1) window.scrollBy({ top: moved, left: 0, behavior: 'instant' });
+  };
+  keepPlace();
+  requestAnimationFrame(keepPlace);
 }
 
 async function loadRanking() {

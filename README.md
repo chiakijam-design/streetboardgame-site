@@ -30,7 +30,7 @@ LIVE 版は 2026-10-23 に終了し、2026-11-15 にプログラムと本番 DB 
 
 ```powershell
 pnpm install
-node tools/build-translation-assets.mjs   # 翻訳データの作り直し（文言を変えたとき）
+node tools/build-translation-assets.mjs   # 翻訳データの作り直し（pnpm run build の中でも毎回動く）
 pnpm run build                            # 生成物（dist・locale-pages など）の作り直し
 pnpm test                                 # 単体テスト＋画面テスト
 ```

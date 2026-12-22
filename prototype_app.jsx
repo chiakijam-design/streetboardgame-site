@@ -2,6 +2,7 @@ import { BOARD_GAME_PRODUCT } from './src/product/config.js';
 import { renderNotebookQuestionCard } from './src/challenge/question-card.js';
 import { startCreatorGame } from './src/home/start.js';
 import { clipText } from './src/challenge/name.js';
+import { isEnglish, localizeDom } from './src/i18n/runtime.js';
 import { BOARD_COPY } from './src/i18n/challenge-board-copy.js';
 
 const { useEffect, useState } = React;
@@ -1517,7 +1518,12 @@ function srOnly() {
 
 if (typeof document !== 'undefined') {
   const root = document.getElementById('root');
-  if (root.dataset.prerendered === 'top' && (window.__INITIAL_SCREEN || 'top') === 'top') {
+  if (isEnglish) {
+    // 2026-12-22（見直し ③17）：日本語以外のページは、最初の HTML がもう訳されている。描き直しと訳を同じ処理の中で終え、
+    // いったん日本語に戻った中身が画面や検索の読み取りに出ないようにする。
+    ReactDOM.flushSync(() => ReactDOM.createRoot(root).render(<App />));
+    localizeDom(document);
+  } else if (root.dataset.prerendered === 'top' && (window.__INITIAL_SCREEN || 'top') === 'top') {
     ReactDOM.hydrateRoot(root, <App />);
   } else {
     root.removeAttribute('data-prerendered');

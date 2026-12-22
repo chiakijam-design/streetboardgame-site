@@ -37,10 +37,12 @@ export function createCatalogTranslator(sourceEntries, translations, { protected
   }
   const templates = sourceEntries.filter((entry) => placeholderIndexes(entry.source).length).map((entry) => {
     const captures = [];
+    // 2026-12-22：「{0}人」「{0}円」のような数の文は、数字だけに当てる（「出す人」という名前が「出す people」になっていた）
+    const value = /^\{\d+\}[人件円]$/.test(entry.source.trim()) ? '([\\d.,]+)' : '([\\s\\S]*?)';
     let pattern = '';
     let cursor = 0;
     for (const match of entry.source.matchAll(/\{(\d+)\}/g)) {
-      pattern += escapeRegex(entry.source.slice(cursor, match.index)) + '([\\s\\S]*?)';
+      pattern += escapeRegex(entry.source.slice(cursor, match.index)) + value;
       captures.push(Number(match[1]));
       cursor = match.index + match[0].length;
     }
@@ -70,7 +72,7 @@ export function createCatalogTranslator(sourceEntries, translations, { protected
     return raw.slice(0, offset) + translated + raw.slice(offset + text.length);
   }
 
-  return { translate, isProtected: (value) => protectedValues.has(String(value).trim()),
+  return { translate, has: (value) => bySource.has(String(value ?? '').trim()), isProtected: (value) => protectedValues.has(String(value).trim()),
     protect: (values) => values.forEach((value) => protectedValues.add(String(value).trim())) };
 }
 

@@ -11,10 +11,10 @@ import { trackChallengeShare, trackDailyResultAction, trackShareButtonPress } fr
 import { resultSharePayload } from './result-image.js';
 import { bindPersonalLibrary } from './views/personal.js';
 import { refreshBoard } from './views/board.js';
-import { startCreate, captureCreatorConsent, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, resumeCreate, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap } from './actions/creator.js';
-import { previousQuestion, answerQuestion, joinRoom, retryChallenge } from './actions/participant.js';
+import { startCreate, captureCreatorConsent, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap } from './actions/creator.js';
+import { previousQuestion, answerQuestion, joinRoom, retryChallenge, startNextPerson } from './actions/participant.js';
 import { invitationImage, invitationKey, copyValue, retryInvitationImage } from './actions/share.js';
-import { loadManageRoom } from './actions/load.js';
+import { refreshManageRoom } from './actions/load.js';
 
 export { bindEvents };
 
@@ -84,6 +84,8 @@ function bindEvents() {
   });
   document.querySelector('[data-action="resume-create"]')?.addEventListener('click', resumeCreate);
   document.querySelector('[data-action="delete-draft"]')?.addEventListener('click', deleteCreatorDraft);
+  document.querySelectorAll('[data-action="resume-earlier"]').forEach((button) => button.addEventListener('click', () => resumeEarlierDraft(Number(button.dataset.index))));
+  document.querySelectorAll('[data-action="delete-earlier"]').forEach((button) => button.addEventListener('click', () => deleteEarlierDraft(Number(button.dataset.index))));
   document.querySelector('[data-action="previous-question"]')?.addEventListener('click', previousQuestion);
   document.querySelectorAll('[data-action="jump-question"]').forEach((button) => {
     button.addEventListener('click', () => jumpQuestion(button.dataset.kind, Number(button.dataset.index)));
@@ -102,7 +104,7 @@ function bindEvents() {
   document.querySelector('[data-action="save-recent-challenge"]')?.addEventListener('click', saveRecentChallenge);
   document.querySelector('[data-action="save-board-later"]')?.addEventListener('click', (event) => saveBoardLater(event.currentTarget.dataset.room));
   document.querySelector('[data-action="forget-board-later"]')?.addEventListener('click', (event) => forgetBoardLater(event.currentTarget.dataset.room));
-  document.querySelector('[data-action="refresh-manage"]')?.addEventListener('click', loadManageRoom);
+  document.querySelector('[data-action="refresh-manage"]')?.addEventListener('click', (event) => refreshManageRoom(event.currentTarget));
   document.querySelector('[data-action="retry-invitation-image"]')?.addEventListener('click', retryInvitationImage);
   document.querySelector('[data-action="retry-question-submit"]')?.addEventListener('click', submitCreatorQuestionCandidates);
   document.querySelector('[data-action="report-question"]')?.addEventListener('click', (event) => reportQuestion(event.currentTarget));
@@ -111,6 +113,7 @@ function bindEvents() {
     refreshBoard().catch(error => setState({ error: error.message }));
   });
   document.querySelector('[data-action="retry-challenge"]')?.addEventListener('click', retryChallenge);
+  document.querySelector('[data-action="next-person"]')?.addEventListener('click', startNextPerson);
   // 2026-12-05（F1 Codex 18）：結果から読みものへ進んだ回数を数える（日本の計測の条件を満たす訪問だけ・名前や部屋の番号は送らない）
   app.querySelector('[data-testid="answer-check-guide"] a')?.addEventListener('click', () => trackAnalyticsEvent('guide_link_open'));
   document.querySelector('[data-action="swap-roles"]')?.addEventListener('click', startRoleSwap);

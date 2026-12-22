@@ -8,6 +8,7 @@ import { buildQuestionConversationInsights } from '../../challenge/insights.js';
 import { isEnglish, currentLocale, translateText } from '../../i18n/runtime.js';
 import { COLORS, state } from '../../../challenge_game.js';
 import { escapeHtml, numberedCopy } from '../copy.js';
+import { participantCountMarkup } from '../../i18n/participant-count-copy.js';
 import { shell, errorView } from './common.js';
 import { understandingBoard } from './board.js';
 import { invitationImage, invitationKey } from '../actions/share.js';
@@ -62,7 +63,7 @@ function manageView() {
       ${hasCompletedResponses ? conversationInsights : ''}
       <div class="challenge-manage-divider"><span>回答管理</span></div>
       <div class="challenge-count" data-testid="participant-count">
-        <b>${room.completedParticipants}</b>人回答済み ／ <b>${room.participantCount}</b>人参加 ／ 上限${room.maxParticipants}人
+        ${participantCountMarkup(currentLocale, { completed: room.completedParticipants, joined: room.participantCount, limit: room.maxParticipants })}
       </div>
       ${questionSubmissionNotice()}
       <button class="challenge-secondary" data-action="refresh-manage">回答状況を更新</button>

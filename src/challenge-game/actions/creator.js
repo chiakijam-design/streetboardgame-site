@@ -11,12 +11,12 @@ import { submissionSourceMode } from '../../questions/question-language.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { QUESTION_COUNT, CREATOR_DRAFT_KEY, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState } from '../../../challenge_game.js';
-import { saveCurrentProgress, saveCreatorDraft, creatorDraft, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
+import { saveCurrentProgress, saveCreatorDraft, creatorDraft, keepEarlierDraft, takeEarlierDraft, moveAddress, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
 import { trackDailyResultAction } from '../analytics.js';
 import { showNameRequired } from '../views/common.js';
 import { personalStorage } from '../views/personal.js';
 
-export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, toCreatorDraftCard, resumeCreate, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap };
+export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, toCreatorDraftCard, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap };
 
 function startCreate() {
   const name = cleanPlayerName(document.getElementById('creator-name')?.value);
@@ -59,6 +59,7 @@ function startCreate() {
     editingOriginalCard: null,
     createKey: '',
   };
+  keepEarlierDraft(); // 2026-12-22（見直し ③8）：途中まで答えた前の下書きを上書きで消さない
   saveCreatorDraft(next);
   setState(next);
 }
@@ -194,6 +195,17 @@ function resumeCreate() {
     editingQuestion: false,
     error: swap.replaced ? 'draft-question-replaced' : '',
   });
+}
+
+// 2026-12-22（見直し ③8）：前に途中でやめた下書きへ戻る・消す
+function resumeEarlierDraft(index) {
+  if (takeEarlierDraft(index, { restore: true })) resumeCreate();
+  else setState({ error: 'draft-not-found' });
+}
+
+function deleteEarlierDraft(index) {
+  takeEarlierDraft(index);
+  setState({ error: '' });
 }
 
 // 2026-11-27（Codex 見直し 11/26 ①-9）：途中保存のあとに通報などで非公開になった共通のお題は、
@@ -359,7 +371,7 @@ function startRoleSwap() {
   };
   if (creatorDraft()) {
     pendingRoleSwap = next;
-    history.replaceState(null, '', `${languagePrefix}/challenge`);
+    moveAddress(`${languagePrefix}/challenge`, { push: true });
     setState({ ...next, mode: 'create', cards: [] });
     return;
   }
@@ -368,7 +380,8 @@ function startRoleSwap() {
 
 function beginRoleSwap(next) {
   pendingRoleSwap = null;
-  history.replaceState(null, '', `${languagePrefix}/challenge?role=swap`);
+  // 結果から直に来たときだけ履歴を足す（下書きを消してから続けるときは、もう足してある）
+  moveAddress(`${languagePrefix}/challenge?role=swap`, { push: Boolean(state.result) });
   saveCreatorDraft(next);
   setState(next);
 }

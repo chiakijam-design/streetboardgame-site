@@ -1,6 +1,7 @@
 // クイズの画面：参加の画面。
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
 import { boardCopy } from '../../i18n/challenge-board-copy.js';
+import { participantCountMarkup } from '../../i18n/participant-count-copy.js';
 import { languagePrefix, currentLocale } from '../../i18n/runtime.js';
 import { state } from '../../../challenge_game.js';
 import { escapeHtml, numberedCopy } from '../copy.js';
@@ -25,7 +26,7 @@ function joinView() {
     numberedCopy('10問に答えて、出題者のことをどれだけ分かっているか確かめよう。', room.cards.length),
     `<section class="challenge-panel">
       <p class="challenge-brand-promise">相手を理解できるまで、何度でも挑戦できる</p>
-      <div class="challenge-count"><b>${room.completedParticipants}</b>人が回答済み ／ 上限${room.maxParticipants}人</div>
+      <div class="challenge-count">${participantCountMarkup(currentLocale, { completed: room.completedParticipants, limit: room.maxParticipants })}</div>
       <label class="challenge-label" for="participant-name">表示名（12文字まで）</label>
       <input id="participant-name" class="challenge-input" maxlength="12" autocomplete="nickname"
         placeholder="例：ゆう（本名は避けてください）" value="${escapeHtml(state.participantName)}"${nameErrorAttributes('participant-name')}>
