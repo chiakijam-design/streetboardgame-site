@@ -118,7 +118,7 @@ const ROUTES = [
 ];
 
 const HASHED_NAMES = [
-  [/(dist\/[a-z0-9_]+-)[A-Za-z0-9]{8}(\.js)/g, '$1<hash>$2'],
+  [/(dist\/[a-z0-9_]+(?:-ja)?-)[A-Za-z0-9]{8}(\.js)/g, '$1<hash>$2'],
   [/(dist\/[a-z0-9-]+-)[a-f0-9]{12}(\.css)/g, '$1<hash>$2'],
   [/(locale-assets\/[A-Za-z-]+-)[a-f0-9]{12}(\.js)/g, '$1<hash>$2'],
   [/(production\.min-)[a-f0-9]{12}(\.js)/g, '$1<hash>$2'],
