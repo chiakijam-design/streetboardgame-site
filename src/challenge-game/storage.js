@@ -280,7 +280,7 @@ function replaceManageUrl(code, token) {
   history.replaceState(nextState, '', manageUrl(code));
 }
 
-// 2026-12-22（見直し G1）：結果から「同じ問題で作る」へ進むときは履歴を1つ足し、「戻る」で結果に戻れるようにする。
+// 2026-12-22（見直し G1）：結果から「私のことも当ててみて」へ進むときは履歴を1つ足し、「戻る」で結果に戻れるようにする。
 // 画面はこのページの中で描きかえているので、戻る・進むで住所が変わったときは、その住所の画面を読み直して開く。
 // 見比べるのは道と部屋の番号だけ（計測の印などは、開いたあとに住所から外れることがある）。
 function pageOf(url) { return `${url.pathname}?room=${new URLSearchParams(url.search).get('room') || ''}`; }

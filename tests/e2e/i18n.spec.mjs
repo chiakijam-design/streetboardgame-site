@@ -124,10 +124,10 @@ test('英語参加者は10問へ回答し、英語結果カード・称号・総
   await expect(page.getByTestId('challenge-result-image')).toBeVisible();
   await expect(page.getByTestId('challenge-result-image')).toHaveAttribute('alt', /King of Mia/); // perfect score: gold "<creator>王" title (11/13)
   const roleSwap = page.getByTestId('challenge-role-swap');
-  await expect(roleSwap).toContainText('My turn to create a quiz');
+  await expect(roleSwap).toContainText('Your turn to create the quiz');
   await expect(roleSwap).toContainText('Use the same 10 questions — now I’ll be the creator');
   await expect(roleSwap.getByRole('button', {
-    name: 'Use the same questions',
+    name: 'Guess my answers too',
   })).toBeVisible();
   const resultShare = page.getByTestId('challenge-result-share');
   await expect(resultShare.getByRole('heading', { name: 'Share this result with friends' })).toBeVisible();
@@ -141,15 +141,15 @@ test('英語参加者は10問へ回答し、英語結果カード・称号・総
   await expect(resultShare.getByRole('button', { name: 'LINE', exact: true })).toBeVisible();
   // 2026-12-09: no "more ways" panel; copy link, X and WhatsApp are shown directly.
   await expect(resultShare.locator('[data-result-share-more]')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Use new questions' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Create with new questions' })).toBeVisible();
   expect(await page.evaluate(() => {
     const swap = document.querySelector('[data-action="swap-roles"]');
-    const fresh = document.querySelector('[data-testid="challenge-role-swap"] a');
+    const fresh = document.querySelector('#challenge-app a[href$="/challenge"]');
     const board = document.querySelector('[data-testid="understanding-board"]');
     const details = document.querySelector('[data-testid="challenge-result-details"]');
     const share = document.querySelector('[data-testid="challenge-result-share"]');
     const retry = document.querySelector('[data-action="retry-challenge"]');
-    const order = [swap, fresh, share, board, details, retry]; // 2026-11-22 本人の決定：シェアは「次は私が出題する」のすぐ下
+    const order = [share, board, details, swap, retry, fresh]; // 2026-12-22 本人の決定：作る入口は答え合わせの直後の1つ（11/02 より前の形）。シェアは上のまま（11/22）
     return order.every(Boolean) && order.slice(1).every((element, i) => Boolean(order[i].compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING));
   })).toBe(true);
   await expect(page.getByRole('button', { name: 'Copy text only' })).toHaveCount(0);
