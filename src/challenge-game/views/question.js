@@ -53,7 +53,7 @@ function questionView(isCreator) {
         <p>ドットの色は、お題カード左側の5色と対応しています</p>
       </div>
       ${isCreator && state.questionIndex > 0 ? '<button class="challenge-secondary" data-action="previous-question">前の問題へ戻る</button>' : ''}
-      <p class="challenge-note challenge-centered">ここまでの回答はこの端末へ自動保存されています。</p>
+      <p class="challenge-note challenge-note-on-color challenge-centered">ここまでの回答はこの端末へ自動保存されています。</p>
     </section>`,
   );
 }

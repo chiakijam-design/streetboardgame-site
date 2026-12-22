@@ -24,6 +24,18 @@ export function retiredPageResponse(request, url, path) {
   if (path.startsWith('/locale-pages/')) return new Response('Not Found', { status: 404 });
 }
 
+// 2026-12-22（見直し ③24）：結果画像の QR に入れる短い住所。/q/部屋の番号（言語つきは /en/q/部屋の番号）から参加のページへ。
+// 印（utm_*）は前の QR と同じものをここで付ける。一時的な転送（302）にして、覚えさせない。
+export function resultQrRedirect(request, url, path) {
+  const match = /^(?:\/([a-z]{2}(?:-[A-Za-z]{2,4})?))?\/q\/([A-Za-z0-9]{8})$/.exec(path);
+  if (!match || (match[1] && !PUBLIC_LOCALES.includes(match[1])) || !/^(?:GET|HEAD)$/.test(request.method)) return undefined;
+  const prefix = match[1] && match[1] !== 'ja' ? `/${match[1]}` : '';
+  const target = new URL(`${prefix}/challenge?room=${match[2].toUpperCase()}&utm_source=share&utm_medium=qr&utm_campaign=result_image`, url.origin);
+  return new Response(null, { status: 302, headers: {
+    location: keepAnalyticsExclusion(target, url).toString(), 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow, noarchive',
+  } });
+}
+
 // 「.html」で終わる住所と、言語のトップの「/」なしを正しい住所へ
 export function htmlAliasRedirect(url, rawPath) {
   const cleanHtmlPaths = {

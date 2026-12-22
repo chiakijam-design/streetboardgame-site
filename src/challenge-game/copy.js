@@ -1,7 +1,7 @@
 // クイズの画面：文言の読み出し（HTML の文字の置きかえ・問題の数の入った文・エラーの文・画面の題・称号と共有の文）。
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。
 import { shareHashtag } from '../i18n/qr-cta-copy.js';
-import { challengeCopy } from '../i18n/challenge-copy.js';
+import { shortQuizImageMessage } from '../i18n/short-quiz-image-copy.js';
 import { isPerfectResult, perfectTitle } from '../challenge/perfect.js';
 import { getChallengeResultTier, getChallengeResultTierEnglish } from '../challenge/result.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../i18n/runtime.js';
@@ -36,7 +36,7 @@ function localizedResultTier(result) {
   const tier = isEnglish ? getChallengeResultTierEnglish(result.score, total) : getChallengeResultTier(result.score, total);
   // ja/en show the 4-line comment; other locales keep the translated 2-line message.
   const message = ['ja', 'en'].includes(currentLocale) && tier.messageLong ? tier.messageLong : tier.message;
-  const base = total < QUESTION_COUNT ? { ...tier, message: challengeCopy(currentLocale, 'talk') } : { ...tier, message };
+  const base = total < QUESTION_COUNT ? { ...tier, message: shortQuizImageMessage(currentLocale) } : { ...tier, message };
   return isPerfectResult(result)
     ? { ...base, title: perfectTitle(result.creatorName, currentLocale), baseTitle: tier.title, perfect: true }
     : base;

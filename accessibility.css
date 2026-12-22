@@ -7,6 +7,32 @@ body {
   font-size: 14px;
 }
 
+/* 2026-12-22（見直し ③5）：1〜2文字だけの行と、語の途中の改行を出さない。
+   文節で折れるブラウザ（auto-phrase）では文節で、折れないブラウザ（iPhone の Safari など）では行の長さをそろえて、最後の行に1〜2文字だけ残らないようにする。 */
+:where(h1, h2, h3, h4, button, summary, label, .challenge-primary, .challenge-secondary) {
+  text-wrap: balance;
+}
+
+:where(p, li, dd, dt, td, th, small, figcaption) {
+  text-wrap: pretty;
+}
+
+/* 長い1語が多い言語は、狭い画面のボタンや見出しで語の途中にただ折れず、ハイフンを付けて折る */
+:where(html[lang="de"], html[lang="nl"], html[lang="fi"], html[lang="sv"], html[lang="da"], html[lang="no"], html[lang="hu"]) :where(h1, h2, h3, h4, button, summary, .challenge-primary, .challenge-secondary, .share-card-copy) {
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+}
+
+html[lang="ko"] body {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+html[lang="ja"] body {
+  word-break: auto-phrase;
+  overflow-wrap: break-word;
+}
+
 body :where(p, li, label, summary, td, th, dd, dt) {
   font-size: 14px !important;
 }

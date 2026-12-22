@@ -1,6 +1,7 @@
 // クイズの画面の部品：画面の外枠・読み込み中・エラー・名前の欄の注意。
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
-import { languagePrefix } from '../../i18n/runtime.js';
+import { currentLocale, languagePrefix } from '../../i18n/runtime.js';
+import { jaPhraseHtml, jaPhraseLabel } from '../../i18n/question-consent-copy.js';
 import { state, setState } from '../../../challenge_game.js';
 import { escapeHtml, errorMessage } from '../copy.js';
 
@@ -35,7 +36,7 @@ function shell(label, title, description, content) {
   return `
     <section class="challenge-hero">
       <span class="challenge-pill">${escapeHtml(label)}</span>
-      <h1>${escapeHtml(title)}</h1>
+      <h1${jaPhraseLabel(currentLocale, title)}>${jaPhraseHtml(currentLocale, title)}</h1>
       <p>${escapeHtml(description)}</p>
     </section>
     ${state.error ? `<p class="challenge-error" role="alert">${escapeHtml(errorMessage(state.error))}</p>` : ''}
