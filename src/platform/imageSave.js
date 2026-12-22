@@ -1,5 +1,7 @@
 import { shareFiles, shouldUseNativeShare } from './share.js';
 
+const IMAGE_KEEP_MS = 60_000;
+
 export function downloadBlob(blob, filename, { documentRef = globalThis.document, urlRef = globalThis.URL } = {}) {
   if (!documentRef?.createElement || !urlRef?.createObjectURL) return false;
   const url = urlRef.createObjectURL(blob);
@@ -9,7 +11,8 @@ export function downloadBlob(blob, filename, { documentRef = globalThis.document
   documentRef.body.appendChild(anchor);
   anchor.click();
   documentRef.body.removeChild(anchor);
-  urlRef.revokeObjectURL(url);
+  // 2026-12-22（見直し ③14）：押した直後に元のデータを消すと、保存を始める前に読めなくなるブラウザがある。1分あけて消す。
+  setTimeout(() => urlRef.revokeObjectURL(url), IMAGE_KEEP_MS);
   return true;
 }
 

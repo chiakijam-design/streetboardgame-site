@@ -4,11 +4,12 @@ import { currentLocale } from '../../i18n/runtime.js';
 import { trackAnalyticsEvent, trackGamePlay } from '../../analytics/events.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { AUTOMATIC_BOARD_POLICY, quizFeedbackSoundPlayer, state, setState } from '../../../challenge_game.js';
-import { saveCurrentProgress, saveCreatorDraft, saveParticipantDraft, participantDraftKey, participantToken, saveParticipantToken, removeStorage } from '../storage.js';
+import { saveCurrentProgress, saveCreatorDraft, saveParticipantDraft, participantDraftKey, participantToken, saveParticipantToken, removeStorage, pendingJoinKey, clearPendingJoin } from '../storage.js';
 import { showNameRequired } from '../views/common.js';
 import { captureCreatorConsent, createChallengeRoom } from './creator.js';
 import { loadResult } from './load.js';
 import { answeredQuestionCount } from '../../challenge/length.js';
+import { cleanPlayerName } from '../../challenge/name.js';
 
 export { dailyResultAttempt, previousQuestion, answerQuestion, joinRoom, retryChallenge };
 
@@ -131,7 +132,7 @@ async function syncParticipantProgress(failedIndex) {
 async function joinRoom() {
   if (state.loading) return;
   quizFeedbackSoundPlayer.prime();
-  const name = document.getElementById('participant-name')?.value.trim().slice(0, 12) || '';
+  const name = cleanPlayerName(document.getElementById('participant-name')?.value);
   if (!name) return showNameRequired('participant-name');
   setState({ loading: true, participantName: name, error: '' });
   try {
@@ -140,10 +141,12 @@ async function joinRoom() {
     const response = await fetch(`/api/challenge/rooms/${state.roomCode}/join`, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ name, boardPolicy: AUTOMATIC_BOARD_POLICY }),
+      // 2026-12-22（見直し ③11）：参加の返事だけが途切れても、押し直しで参加者が2人にならないよう同じ値を送る
+      body: JSON.stringify({ name, boardPolicy: AUTOMATIC_BOARD_POLICY, joinKey: pendingJoinKey(state.roomCode, name) }),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'join-failed');
+    clearPendingJoin(state.roomCode);
     saveParticipantToken(state.roomCode, data.participantToken);
     sendShareFunnel('joined', currentLocale, state.roomCode);
     if (data.participant.submitted) {

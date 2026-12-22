@@ -3,6 +3,7 @@
 // The page stays noindex and is served no-store when personalized.
 
 import { scanQuestionSafety } from '../questions/safety.js';
+import { cleanPlayerName } from './name.js';
 
 const ROOM_CODE = /^[A-Z2-9]{8}$/;
 
@@ -101,8 +102,8 @@ function escapeAttribute(value) {
 }
 
 function cleanName(value) {
-  // Display names are at most 12 characters; strip control characters.
-  return String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 12);
+  // Display names are at most 12 characters; the same rule as the quiz API (src/challenge/name.js).
+  return cleanPlayerName(value);
 }
 
 export async function readRoomShareInfo(env, code) {

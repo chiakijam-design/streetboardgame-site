@@ -201,6 +201,9 @@ export function bindResultShare(root, { getPayload, translate, beforeAction = ()
         // the browser/OS, without visibility timers or guessed app packages.
         window.open(resultSocialUrl(action, payload.text), '_blank', 'noopener,noreferrer');
         record('open-requested');
+        // 2026-12-22（見直し ③15）：アプリの中のブラウザでは開けないことがあり、開けたかどうかは画面から分からない（noopener の決まり）。
+        // 数は「開くよう頼んだ」のまま、開かなかったときの次の手（リンクのコピー・画像の保存）をいつも知らせる。
+        say('共有先によって画像やリンクが届かない場合は、リンクをコピーするか画像を保存してください。');
       }
     } catch (error) {
       record(error?.name === 'AbortError' ? 'cancelled' : 'failed');

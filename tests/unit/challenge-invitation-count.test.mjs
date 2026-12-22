@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {clipText} from '../../src/challenge/name.js';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {buildChallengeInviteText} from '../../src/platform/share.js';
 import { challengeGameSources } from '../helpers/challenge-game-source.mjs';
 const source=readFileSync(new URL('../../src/platform/inviteShare.js',import.meta.url),'utf8');
 const body=source.slice(source.indexOf('export function challengeInvitePayload'),source.indexOf('export async function createChallengeInviteCanvas')).replace('export ','');
-const context={URL,LOCALE_DETAILS,challengeCopy,buildChallengeInviteText};vm.createContext(context);vm.runInContext(body,context);
+const context={URL,clipText,LOCALE_DETAILS,challengeCopy,buildChallengeInviteText};vm.createContext(context);vm.runInContext(body,context);
 test('all locale invitation captions keep the actual count and preserve public URL/name without private data',()=>{
   for(const locale of TARGET_LOCALES)for(const count of [1,2,9,10]){
     const room={code:'ABCD10EF',creatorName:'Name10',cards:Array(count).fill({}),manageToken:'PRIVATE_MANAGE_TOKEN',answerKey:['PRIVATE_ANSWER']};

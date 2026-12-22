@@ -72,8 +72,9 @@ function translateShortQuizCount(raw) {
   if (base === raw) return undefined;
   const translated = translateText(base);
   if (translated === base) return undefined;
-  const tens = translated.match(/(?<!\d)10(?!\d)/g) || [];
-  return tens.length === 1 ? translated.replace(/(?<!\d)10(?!\d)/, total) : undefined;
+  // 2026-12-22：前を見る正規表現（(?<!…)）は iOS 16.3 以前の Safari で読み込みごと止まるので使わない
+  const tens = translated.match(/\d+/g)?.filter((digits) => digits === '10') || [];
+  return tens.length === 1 ? translated.replace(/\d+/g, (digits) => (digits === '10' ? total : digits)) : undefined;
 }
 
 

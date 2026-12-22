@@ -1,5 +1,6 @@
 // 2026-12-04（Astra 見直し10・13・15・16・18・26）クイズの画面とトップの直し。
 import test from 'node:test';
+import { cleanPlayerName } from '../../src/challenge/name.js';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
@@ -25,7 +26,7 @@ function startWith(packAvailable) {
   const all = [...Array.from({ length: packAvailable }, (_, i) => card(`P${i}`)), ...Array.from({ length: 30 }, (_, i) => card(`O${i}`))];
   let next = null;
   const ctx = {
-    QUESTION_COUNT: 10, validQuizLength, allCards: all, preferredPackSlug: 'p', preferredCardId: '', isEnglish: false,
+    QUESTION_COUNT: 10, validQuizLength, cleanPlayerName, allCards: all, preferredPackSlug: 'p', preferredCardId: '', isEnglish: false,
     document: { getElementById: () => ({ value: 'なまえ' }) },
     showNameRequired: () => { throw new Error('name'); },
     state: {}, saveCreatorDraft() {}, setState: (value) => { next = value; },
@@ -139,13 +140,14 @@ test('16：招待画像の失敗の表示に「もう一度読み込む」があ
 
 // ---- 26：一時保存が使えなくても作成の画面へ進む
 test('26：トップで一時保存が拒否されても、作成の画面へ進む（名前は住所に載せない）', () => {
-  const source = readFileSync(new URL('../../src/home/start.js', import.meta.url), 'utf8').replace(/^import .*$/m, '').replace('export function', 'function');
+  const source = readFileSync(new URL('../../src/home/start.js', import.meta.url), 'utf8').replace(/^import .*$/gm, '').replace('export function', 'function');
   const assigned = [];
   const ctx = {
     sessionStorage: { setItem() { throw new Error('SecurityError'); } },
     location: { assign: (url) => assigned.push(url) },
     localizedPath: (path) => path,
     translateText: (text) => text,
+    cleanPlayerName,
     JSON, Date, String,
   };
   vm.createContext(ctx);

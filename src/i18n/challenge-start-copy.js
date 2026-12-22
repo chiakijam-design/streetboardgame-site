@@ -12,6 +12,6 @@ export function challengeStartCopy(locale, translate) {
     step: 'Answer 1–10 questions',
   };
   // Keep each existing complete translated sentence; replace only its length.
-  const withRange = (source) => translate(source).replace(/(?<!\d)10(?!\d)/g, '1–10');
+  const withRange = (source) => translate(source).replace(/\d+/g, (digits) => (digits === '10' ? '1–10' : digits));
   return { intro: withRange(PREVIOUS_INTRO), step: withRange(PREVIOUS_STEP) };
 }

@@ -6,6 +6,7 @@ import { CHALLENGE_DAILY_ACTIONS, recordDailyAction } from '../analytics/daily-a
 import { validShareAction, recordShareAction } from '../analytics/share-actions.js';
 import { validShareFunnel, recordShareFunnel } from '../analytics/share-funnel.js';
 import { validQuizLength } from './length.js';
+import { cleanPlayerName, clipText } from './name.js';
 import { MAX_QUIZ_QUESTIONS, AUTOMATIC_BOARD_POLICY } from './contract.js';
 import { hiddenQuestionIds } from '../questions/hidden-public.js';
 import { ENGLISH_LIBRARY_CARDS, LIBRARY_CATALOG } from '../generated/library-catalog.js';
@@ -165,7 +166,7 @@ async function createRoom(request, env) {
     const existing = await readRoom(env, retry.code);
     if (existing && await tokenMatches(retry.manageToken, existing.manageTokenHash || existing.manageToken)
       && existing.creatorName === creatorName
-      && JSON.stringify(existing.cards) === JSON.stringify(cards)
+      && JSON.stringify(comparableCards(existing.cards)) === JSON.stringify(comparableCards(cards))
       && JSON.stringify(existing.answerKey) === JSON.stringify(answerKey)) {
       const counts = await participantCounts(env, retry.code, existing);
       return jsonResponse({ code: retry.code, manageToken: retry.manageToken, room: publicRoom(retry.code, existing, counts.total, counts.completed) }, 201);
@@ -184,6 +185,12 @@ async function createRoom(request, env) {
     }
   }
   throw apiError('room-code-exhausted', 503);
+}
+
+// 2026-12-22（見直し B3）：自作・編集したお題の番号（USR…）は押すたびに画面が作り直すので、押し直しが同じ内容かを見るときは
+// 番号を比べない（比べると、返事だけが途切れたあとの押し直しで部屋が2つでき、1つ目は管理できないまま残っていた）。
+function comparableCards(cards) {
+  return cards.map((card) => (/^USR/.test(card.id || '') ? { ...card, id: 'USR' } : card));
 }
 
 async function getPublicRoom(env, code) {
@@ -263,7 +270,14 @@ async function joinRoom(request, env, code) {
 
   const name = sanitizeName(body.name, '');
   if (!name) return jsonResponse({ error: 'name-required' }, 400);
-  const participantToken = createToken();
+  // 2026-12-22（見直し ③11）：参加の画面が部屋ごとに1回だけ作る値（joinKey）があれば、参加の鍵をその値から決める
+  // （Worker の秘密の値を混ぜた HMAC）。返事だけが途切れて押し直しても、2人目を作らず同じ参加者として続きへ進む。
+  const joinKey = /^[A-Za-z0-9_-]{32,80}$/.test(String(body.joinKey || '')) ? String(body.joinKey) : '';
+  const participantToken = joinKey ? (await senderDigest(env, `challenge-join:${code}:${joinKey}`)).slice(0, 48) : createToken();
+  if (joinKey) {
+    const joined = await readParticipant(env, code, participantToken, room);
+    if (joined) return jsonResponse({ participantToken, participant: publicParticipant(joined) }, 201);
+  }
   const participant = {
     id: createToken().slice(0, 24),
     token: participantToken,
@@ -279,7 +293,15 @@ async function joinRoom(request, env, code) {
     boardBestAt: null,
     boardComment: null,
   };
-  const inserted = await insertParticipant(env, code, participant, room);
+  let inserted;
+  try {
+    inserted = await insertParticipant(env, code, participant, room);
+  } catch (error) {
+    // 同じ押し直しが同時に届いたときは、先に入ったほうを返す（同じ部屋に同じ鍵は1つだけ・表の決まり）
+    const joined = joinKey ? await readParticipant(env, code, participantToken, room) : null;
+    if (!joined) throw error;
+    return jsonResponse({ participantToken, participant: publicParticipant(joined) }, 201);
+  }
   if (!inserted) return jsonResponse({ error: 'room-full', maxParticipants: CHALLENGE_MAX_PARTICIPANTS }, 409);
   return jsonResponse({
     participantToken,
@@ -624,9 +646,9 @@ function sanitizeCards(value) {
   if (!Array.isArray(value) || !validQuizLength(value.length)) return [];
   return Array.from(value).map((card) => {
     const choices = Array.isArray(card && card.choices)
-      ? card.choices.slice(0, 5).map((choice) => String(choice || '').trim().slice(0, 40))
+      ? card.choices.slice(0, 5).map((choice) => clipText(String(choice || '').trim(), 40))
       : [];
-    const title = String(card && card.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const title = clipText(String(card && card.title || '').replace(/\s+/g, ' ').trim(), 80);
     if (!title || choices.length !== 5 || choices.some((choice) => !choice)) {
       throw apiError('invalid-card', 400);
     }
@@ -662,8 +684,8 @@ function sanitizeAnswers(value) {
 }
 
 function sanitizeName(value, fallback) {
-  const text = String(value || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
-  return text || fallback;
+  // 2026-12-22（見直し ③9・③10）：絵文字の途中で切らない。見えない文字だけの名前は、名前なしとして扱う
+  return cleanPlayerName(value) || fallback;
 }
 
 function publicRoom(code, room, total, completed) {
@@ -1134,8 +1156,10 @@ function headerToken(request, name) {
 }
 
 async function readJson(request) {
+  // 2026-12-22（見直し B6）：中身が null・数字・文字・並びの送信は、中身なしとして扱う（500 と「重大」の記録にしない）
   try {
-    return await request.json();
+    const body = await request.json();
+    return body && typeof body === 'object' && !Array.isArray(body) ? body : {};
   } catch (error) {
     return {};
   }

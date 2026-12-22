@@ -2,6 +2,7 @@
 // 02：「次は私が出題する」で引き継いだ短いクイズで「名前入力に戻る」→名前を確定しても、問題・答え・位置・掲載同意が残ること。
 // 11：同じ部屋を印なしで開き直したら、参加と次の出題の数え方がそろう（どちらも印なし）こと。
 import test from 'node:test';
+import { cleanPlayerName } from '../../src/challenge/name.js';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { challengeGameSource } from '../helpers/challenge-game-source.mjs';
@@ -23,6 +24,7 @@ function renameDraft(cardCount, answers) {
   const ctx = {
     QUESTION_COUNT: 10,
     validQuizLength,
+    cleanPlayerName,
     document: { getElementById: (id) => (id === 'creator-name' ? { value: '新しい名前' } : null) },
     showNameRequired: () => { throw new Error('name required'); },
     state: { renamingDraft: true, creatorName: '前の名前', cards, answers, questionIndex: 1, questionSubmissionConsent: false, mode: 'create' },
