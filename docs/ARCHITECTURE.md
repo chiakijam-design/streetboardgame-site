@@ -8,7 +8,7 @@
 
 - 本番は Cloudflare Workers の `streetboardgame`。`main` に入ると Workers Builds が本番に出す（出し方・確かめ方・戻し方は [RELEASE.md](./RELEASE.md)）。
 - すべての要求を `_worker.js` が受け、決まった順番で `src/worker/` の段に渡す。どの段にも当たらない住所は静的なファイル（ASSETS）を返す。
-- ブラウザの JavaScript は `tools/build-js.mjs`（esbuild）が入口ごとに束ね、名前に印をつけて `dist/` に置く。言語のページは `locale-pages/`・`locale-assets/` に前もって作る。組み立て結果もリポジトリにコミットし、自動チェックが作り直して差分が出ないことを確かめる。
+- ブラウザの JavaScript は `tools/build-js.mjs`（esbuild）が入口ごとに束ね、名前に印をつけて `dist/` に置く。クイズの画面だけは2つ作る：全部入り（`challenge_game-…`・33言語の画面）と、訳の表を日本語と英語だけに絞った軽いもの（`challenge_game-ja-…`・`challenge.html`）。絞り方は `tools/ja-bundle.mjs`、差しかえは `src/i18n/public-html.js`。言語のページは `locale-pages/`・`locale-assets/` に前もって作る。組み立て結果もリポジトリにコミットし、自動チェックが作り直して差分が出ないことを確かめる。
 - データは D1 の `REMOTE_DB`（本番の名前 `streetboardgame-remote`）。表の形は `migrations/` の番号順の SQL、読み書きの文は `src/db/`。
 
 ## 入口（リポジトリの一番上）

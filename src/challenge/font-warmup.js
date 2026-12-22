@@ -1,4 +1,4 @@
-export const QUESTION_CARD_FONT_URL = '/assets/fonts/Yomogi-card.woff2?v=20261115-1';
+export const QUESTION_CARD_FONT_URL = '/assets/fonts/Yomogi-card.woff2?v=20261222-1';
 
 // Warm the unchanged font on quiz intent after initial rendering. Do not hold
 // back text or download a full Japanese font for a passive page view.
