@@ -53,7 +53,7 @@ test('③1：訳が一部にしかないお題は、全部を書いた人の文�
 
 test('③2：回答した人数の行は、1人でも形がくずれず、33言語とも日本語が残らない', () => {
   assert.equal(participantCountMarkup('ja', { completed: 1, joined: 2, limit: 50 }), '<b>1</b>人回答済み ／ <b>2</b>人参加 ／ 上限50人');
-  assert.equal(participantCountMarkup('en', { completed: 1, joined: 1, limit: 50 }).replace(/<[^>]+>/g, ''), 'Answered: 1 / Joined: 1 / Limit: 50');
+  assert.equal(participantCountMarkup('en', { completed: 1, joined: 1, limit: 50 }).split(/<[^<>]*>/).join(''), 'Answered: 1 / Joined: 1 / Limit: 50');
   assert.deepEqual(Object.keys(PARTICIPANT_COUNT_LABELS).sort(), [...others].sort());
   for (const locale of others) assert.doesNotMatch(participantCountMarkup(locale, { completed: 1, limit: 50 }), /[ぁ-ん人]/, locale);
 });

@@ -77,30 +77,30 @@ test('③6：「回答状況を更新」で、見ている位置と開いた詳�
   await expect(button).toBeEnabled();
 });
 
-test('③7・③8：トップから始めて読み直しても再開でき、答えた下書きは確かめてから置きかえる', async ({ page }) => {
+test('③7・③8：トップから始めて読み直しても再開でき、答えた下書きは新しく作っても消えない', async ({ page }) => {
   await page.goto('/');
   await page.locator('#top-creator-name').fill('下書きの人');
   await page.getByRole('button', { name: 'わたし理解度診断を作る' }).click();
   await expect(page.locator('.challenge-q-number')).toHaveText('Q1/10');
   await page.reload();
   await expect(page.getByTestId('creator-resume')).toContainText('下書きの人');
-  // 1問も答えていないうちは、確かめずに作り直してよい
-  const asked = [];
-  let answer = 'dismiss';
-  page.on('dialog', (dialog) => { asked.push(dialog.message()); return dialog[answer](); });
+  // 1問も答えていない下書きは残さない
   await page.locator('#creator-name').fill('作り直す人');
   await page.locator('[data-action="start-create"]').click();
   await page.locator('[data-action="builder-answer"]').first().click();
   await expect(page.locator('.challenge-q-number')).toHaveText('Q2/10');
-  expect(asked).toEqual([]);
   await page.reload();
+  await expect(page.getByTestId('creator-resume-earlier')).toHaveCount(0);
   await page.locator('#creator-name').fill('別の人');
   await page.locator('[data-action="start-create"]').click();
-  await expect.poll(() => asked.length).toBe(1);
-  await expect(page.getByTestId('creator-resume')).toContainText('作り直す人');
-  answer = 'accept';
-  await page.locator('[data-action="start-create"]').click();
   await expect(page.locator('.challenge-hero h1')).toHaveText('別の人さんのクイズを作成');
+  await page.reload();
+  const earlier = page.getByTestId('creator-resume-earlier');
+  await expect(earlier).toContainText('作り直す人さんのクイズ');
+  await expect(earlier).toContainText('Q2/10から再開できます。');
+  await earlier.locator('[data-action="resume-earlier"]').click();
+  await expect(page.locator('.challenge-q-number')).toHaveText('Q2/10');
+  await expect(page.locator('.challenge-hero h1')).toHaveText('作り直す人さんのクイズを作成');
 });
 
 test('G2・B2：英語とドイツ語でも、次の人の入口と短いクイズの文が日本語のまま残らない', async ({ page, request }) => {

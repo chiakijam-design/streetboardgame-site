@@ -11,7 +11,7 @@ import { trackChallengeShare, trackDailyResultAction, trackShareButtonPress } fr
 import { resultSharePayload } from './result-image.js';
 import { bindPersonalLibrary } from './views/personal.js';
 import { refreshBoard } from './views/board.js';
-import { startCreate, captureCreatorConsent, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, resumeCreate, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap } from './actions/creator.js';
+import { startCreate, captureCreatorConsent, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap } from './actions/creator.js';
 import { previousQuestion, answerQuestion, joinRoom, retryChallenge, startNextPerson } from './actions/participant.js';
 import { invitationImage, invitationKey, copyValue, retryInvitationImage } from './actions/share.js';
 import { refreshManageRoom } from './actions/load.js';
@@ -84,6 +84,8 @@ function bindEvents() {
   });
   document.querySelector('[data-action="resume-create"]')?.addEventListener('click', resumeCreate);
   document.querySelector('[data-action="delete-draft"]')?.addEventListener('click', deleteCreatorDraft);
+  document.querySelectorAll('[data-action="resume-earlier"]').forEach((button) => button.addEventListener('click', () => resumeEarlierDraft(Number(button.dataset.index))));
+  document.querySelectorAll('[data-action="delete-earlier"]').forEach((button) => button.addEventListener('click', () => deleteEarlierDraft(Number(button.dataset.index))));
   document.querySelector('[data-action="previous-question"]')?.addEventListener('click', previousQuestion);
   document.querySelectorAll('[data-action="jump-question"]').forEach((button) => {
     button.addEventListener('click', () => jumpQuestion(button.dataset.kind, Number(button.dataset.index)));

@@ -25124,13 +25124,6 @@
       "contexts": [
         "challenge_game.js"
       ]
-    },
-    {
-      "id": "m1610bd8c4b44d4",
-      "source": "途中保存のクイズがあります。新しく作ると、途中保存は消えます。新しく作りますか？",
-      "contexts": [
-        "challenge_game.js"
-      ]
     }
   ]
 }

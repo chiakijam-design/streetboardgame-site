@@ -11,12 +11,12 @@ import { submissionSourceMode } from '../../questions/question-language.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { QUESTION_COUNT, CREATOR_DRAFT_KEY, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState } from '../../../challenge_game.js';
-import { saveCurrentProgress, saveCreatorDraft, creatorDraft, draftHasWork, moveAddress, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
+import { saveCurrentProgress, saveCreatorDraft, creatorDraft, keepEarlierDraft, takeEarlierDraft, moveAddress, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
 import { trackDailyResultAction } from '../analytics.js';
 import { showNameRequired } from '../views/common.js';
 import { personalStorage } from '../views/personal.js';
 
-export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, toCreatorDraftCard, resumeCreate, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap };
+export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, toCreatorDraftCard, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap };
 
 function startCreate() {
   const name = cleanPlayerName(document.getElementById('creator-name')?.value);
@@ -28,8 +28,6 @@ function startCreate() {
     return setState(renamed);
   }
   if (allCards.length < QUESTION_COUNT) return setState({ error: 'questions-unavailable' });
-  // 2026-12-22（見直し ③8）：途中まで答えた下書きがあるのに、確かめずに新しいクイズで上書きしない
-  if (draftHasWork(creatorDraft()) && !window.confirm(translateText('途中保存のクイズがあります。新しく作ると、途中保存は消えます。新しく作りますか？'))) return;
   const preferredPack = questionPackBySlug(preferredPackSlug, isEnglish);
   let packedCards = questionPackCards(allCards, preferredPackSlug, isEnglish, QUESTION_COUNT);
   // 2026-12-03 (Astra prev #1-11): as the pack page says, when some pack questions are under review, other public
@@ -61,6 +59,7 @@ function startCreate() {
     editingOriginalCard: null,
     createKey: '',
   };
+  keepEarlierDraft(); // 2026-12-22（見直し ③8）：途中まで答えた前の下書きを上書きで消さない
   saveCreatorDraft(next);
   setState(next);
 }
@@ -196,6 +195,17 @@ function resumeCreate() {
     editingQuestion: false,
     error: swap.replaced ? 'draft-question-replaced' : '',
   });
+}
+
+// 2026-12-22（見直し ③8）：前に途中でやめた下書きへ戻る・消す
+function resumeEarlierDraft(index) {
+  if (takeEarlierDraft(index, { restore: true })) resumeCreate();
+  else setState({ error: 'draft-not-found' });
+}
+
+function deleteEarlierDraft(index) {
+  takeEarlierDraft(index);
+  setState({ error: '' });
 }
 
 // 2026-11-27（Codex 見直し 11/26 ①-9）：途中保存のあとに通報などで非公開になった共通のお題は、

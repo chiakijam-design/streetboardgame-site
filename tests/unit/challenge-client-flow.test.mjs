@@ -25,7 +25,7 @@ function clientFunction(name) {
   return next<0?tail:tail.slice(0,next+1);
 }
 const code=['answerQuestion','createChallengeRoom','startRoleSwap','beginRoleSwap','deleteCreatorDraft','toCreatorDraftCard',
-  'finishConfirmationView','creatorDraft','draftHasWork','moveAddress','pageOf','resumeCreate','rankingView','understandingBoard','boardLaterView','boardLaterItems','saveBoardLater','forgetBoardLater','numberedCopy','manageUrl','replaceManageUrl','replaceUnavailableDraftCards','newCreateKey'].map(clientFunction).join('\n');
+  'finishConfirmationView','creatorDraft','draftHasWork','earlierDrafts','keepEarlierDraft','takeEarlierDraft','resumeEarlierDraft','deleteEarlierDraft','moveAddress','pageOf','resumeCreate','rankingView','understandingBoard','boardLaterView','boardLaterItems','saveBoardLater','forgetBoardLater','numberedCopy','manageUrl','replaceManageUrl','replaceUnavailableDraftCards','newCreateKey'].map(clientFunction).join('\n');
 const cards=Array.from({length:10},(_,i)=>({id:`T${i}`,sourceId:`T${i}`,title:`Topic ${i}`,choices:['A','B','C','D','E']}));
 function harness() {
   const values=new Map(),kv={async get(key,options={}){const v=values.get(key);return v?options.type==='json'?JSON.parse(v):v:null;},async put(key,v){values.set(key,String(v));}};
