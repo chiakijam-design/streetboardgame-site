@@ -3,6 +3,7 @@ import { loadQRCode } from './qr-loader.js';
 import { buildChallengeInviteText } from './share.js';
 import { LOCALE_DETAILS } from '../i18n/locales.js';
 import { tagShareUrl } from './resultShare.js';
+import { clipText } from '../challenge/name.js';
 
 // Machine-generated UI translations; native review has not been performed.
 export const INVITE_SHARE_LABELS = Object.freeze({
@@ -50,7 +51,7 @@ export function challengeInvitePayload({ origin, locale, room, src = '', transla
   const base = new URL(origin);
   if (!['http:', 'https:'].includes(base.protocol)) throw new TypeError('Invalid origin');
   const url = `${base.origin}${details.prefix}/challenge?room=${room.code}`;
-  const creatorName = String(room.creatorName || '').slice(0, 12);
+  const creatorName = clipText(room.creatorName || '', 12);
   const count = Array.isArray(room.cards) ? room.cards.length : 10;
   // 2026-11-22（Gemini 見直し14）：10問より短いクイズも、初めて送る招待の文（役割交代の「私のことも当ててみて」は使わない）
   const text = count > 0 && count < 10
@@ -98,7 +99,7 @@ export async function createChallengeInviteCanvas({ payload, creatorName, locale
   ctx.fillText(payload.title, 540, 162, 840);
   ctx.fillStyle = '#ec4683';
   ctx.font = '900 64px "Noto Sans JP", sans-serif';
-  ctx.fillText(String(creatorName || '').slice(0, 12), 540, 326, 840);
+  ctx.fillText(clipText(creatorName || '', 12), 540, 326, 840);
   if (girlImage) ctx.drawImage(girlImage, 435, 380, 210, 252);
   ctx.fillStyle = '#191919';
   ctx.font = '700 38px "Noto Sans JP", sans-serif';

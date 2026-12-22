@@ -2,6 +2,7 @@ import { requireAdminSession } from '../admin/auth.js';
 import { submissionPageOptions } from './operations-pagination.js';
 import { recordOpsEvent, redactRoute } from '../ops/events.js';
 import { scanQuestionSafety } from './safety.js';
+import { clipText } from '../challenge/name.js';
 import { getQuestionTrendMetrics } from './trends.js';
 import { consumeCostBudget, costBudgetResponse } from '../cost/guard.js';
 import { ensureQuestionSchema } from '../db/question-schema.js';
@@ -529,7 +530,7 @@ function normalizeCatalogStatus(value) {
 }
 
 function sanitizeShortText(value, maxLength) {
-  return String(value || '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, maxLength);
+  return clipText(String(value || '').normalize('NFKC').replace(/\s+/g, ' ').trim(), maxLength);
 }
 
 function mapCatalogRow(row) {
@@ -647,8 +648,10 @@ function constantTimeEqual(left, right) {
 }
 
 async function readJson(request) {
+  // 2026-12-22（見直し B6）：中身が null・数字・文字・並びの送信は、中身なしとして扱う（500 と「重大」の記録にしない）
   try {
-    return await request.json();
+    const body = await request.json();
+    return body && typeof body === 'object' && !Array.isArray(body) ? body : {};
   } catch (error) {
     return {};
   }

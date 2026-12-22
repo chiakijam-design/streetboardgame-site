@@ -8,7 +8,7 @@ import { CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_
 // 決めていたので、起動の最初に読むときだけ値がまだなく、30日を過ぎた記録も読んでいた。ここで先に決める。
 const MANAGE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
-export { saveCurrentProgress, saveCreatorDraft, creatorDraft, saveParticipantDraft, participantDraft, participantDraftKey, participantToken, saveParticipantToken, boardLaterItems, saveBoardLater, forgetBoardLater, saveManageRoom, saveRecentChallenge, paintRecentChallengeSave, manageHistory, removeStorage, challengeUrl, manageUrl, replaceManageUrl };
+export { saveCurrentProgress, saveCreatorDraft, creatorDraft, saveParticipantDraft, participantDraft, participantDraftKey, participantToken, saveParticipantToken, pendingJoinKey, clearPendingJoin, boardLaterItems, saveBoardLater, forgetBoardLater, saveManageRoom, forgetManageRoom, saveRecentChallenge, paintRecentChallengeSave, manageHistory, removeStorage, challengeUrl, manageUrl, replaceManageUrl };
 
 function saveCurrentProgress(patch) {
   if (state.mode === 'creator-answer' || state.mode === 'creator-edit') {
@@ -98,6 +98,25 @@ function saveParticipantToken(code, token) {
   }
 }
 
+// 2026-12-22（見直し ③11）：「挑戦する」を押したときに部屋ごとに1回だけ作る値。参加できたら消す。返事だけが途切れたときは、
+// 読み直したあとの押し直しでも同じ値を送り、サーバーは同じ参加者を返す。名前を変えて押したときは別の人として作り直す。
+const pendingJoins = new Map();
+function pendingJoinStorageKey(code) { return `watachan-challenge-join:${code}`; }
+function pendingJoinKey(code, name) {
+  const saved = pendingJoins.get(code) || readStorage(pendingJoinStorageKey(code));
+  if (saved && saved.name === name && /^[a-f0-9]{48}$/.test(saved.key || '')) return saved.key;
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  const next = { name, key: Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('') };
+  pendingJoins.set(code, next);
+  writeStorage(pendingJoinStorageKey(code), next);
+  return next.key;
+}
+function clearPendingJoin(code) {
+  pendingJoins.delete(code);
+  removeStorage(pendingJoinStorageKey(code));
+}
+
 // 2026-12-03 (Astra #1-5): keep every manage token until it expires (30 days, as the screen says), up to 50 on this device.
 // Only the list of recent quizzes shows the newest 5, so saving a 6th quiz no longer drops the first quiz's manage access.
 // 2026-12-03 (Astra #2-5): "see this board later". Only when the person presses the button, this device keeps the
@@ -125,18 +144,28 @@ function forgetBoardLater(code) {
 }
 
 const MANAGE_KEEP_MAX = 50;
-function saveManageRoom(code, token, creatorName) {
+// 2026-12-22（見直し ③12）：日付は「作った日」（部屋の期限の30日前）で残す。前は回答管理を開くたびに今の時刻に変わり、
+// 期限が切れた部屋が「最近作った診断」に長く残っていた。期限が分からないときは、前に残した日付をそのまま使う。
+function saveManageRoom(code, token, creatorName, expiresAt) {
+  const history = manageHistory();
+  const createdAt = Number(expiresAt) > 0 ? Number(expiresAt) - MANAGE_KEEP_MS : 0;
+  const updatedAt = createdAt || Number(history.find((item) => item.code === code)?.updatedAt) || Date.now();
   const next = [
-    { code, token, creatorName, updatedAt: Date.now() },
-    ...manageHistory().filter((item) => item.code !== code),
-  ].slice(0, MANAGE_KEEP_MAX);
+    { code, token, creatorName, updatedAt },
+    ...history.filter((item) => item.code !== code),
+  ].sort((left, right) => (Number(right.updatedAt) || 0) - (Number(left.updatedAt) || 0)).slice(0, MANAGE_KEEP_MAX);
   return writeStorage(MANAGE_HISTORY_KEY, next);
+}
+
+// サーバーが「ない・期限が切れた」と答えた部屋だけを、最近作った診断の一覧から外す。
+function forgetManageRoom(code) {
+  writeStorage(MANAGE_HISTORY_KEY, manageHistory().filter((item) => item.code !== code));
 }
 
 function saveRecentChallenge() {
   if (!state.roomCode || !state.manageToken || !state.room) return;
   // 2026-11-21 (Codex review #7): only report success when the device actually kept it.
-  const saved = saveManageRoom(state.roomCode, state.manageToken, state.room.creatorName);
+  const saved = saveManageRoom(state.roomCode, state.manageToken, state.room.creatorName, state.room.expiresAt);
   state.recentChallengeSave = { code: state.roomCode, saved };
   paintRecentChallengeSave();
 }

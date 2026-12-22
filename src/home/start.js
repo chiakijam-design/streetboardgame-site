@@ -1,7 +1,8 @@
 import { localizedPath, translateText } from '../i18n/runtime.js';
+import { cleanPlayerName } from '../challenge/name.js';
 
 export function startCreatorGame(mode, rawName) {
-  const name = String(rawName || '').trim().slice(0, 12);
+  const name = cleanPlayerName(rawName);
   if (!name) return translateText('名前を入力してください。');
   try {
     sessionStorage.setItem('watachan:creator-quick-start:v1', JSON.stringify({ mode, name, createdAt: Date.now() }));

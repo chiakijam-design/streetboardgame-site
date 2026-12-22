@@ -52,9 +52,11 @@ test('公開導線では許可した識別子と目印を送信せずにGA4だ�
     assert.match(r.scripts[0].src,/googletagmanager/);
     assert.doesNotMatch(JSON.stringify(r.w.ga4EventLayer),/synthetic|contact-section|result-share/);
   }
-  for(const path of ['/challenge?private=synthetic','/challenge#private-anchor']){
-    assert.equal(documentRun({url:'https://www.streetboardgame.com'+path}).scripts.length,0,path);
-  }
+  // 2026-12-22（見直し B4）：知らない印の人も1回と数える。値は送らず、Clarity も始めない。知らない「#」は今までどおり止める。
+  const unknown=documentRun({url:'https://www.streetboardgame.com/challenge?private=synthetic'});
+  assert.equal(unknown.scripts.length,1);assert.match(unknown.scripts[0].src,/googletagmanager/);
+  assert.doesNotMatch(JSON.stringify(unknown.w.ga4EventLayer),/private|synthetic/);
+  assert.equal(documentRun({url:'https://www.streetboardgame.com/challenge#private-anchor'}).scripts.length,0);
 });
 test('local, preview and lookalike hosts never load either collector',()=>{
   for(const h of ['localhost','127.0.0.1','[::1]','preview.example.test','streetboardgame-site.workers.dev','www.streetboardgame.com.example.test'])assert.equal(documentRun({url:'https://'+h+'/challenge'}).scripts.length,0,h);
@@ -75,7 +77,7 @@ test('legacy secret parameters are removed before a public document collector is
   assert.doesNotMatch(r.w.location.href,/secret|FAKE_SECRET/);assert.doesNotMatch(JSON.stringify(r.w.ga4EventLayer),/FAKE_SECRET/);assert.equal(r.scripts.length,3);
 });
 test('candidate standalone scripts have new cache keys and the reviewed runtime pin matches its contents',()=>{
-  assert.match(fs.readFileSync(path.join(root,'src/analytics/passive-policy.js'),'utf8'),/20261218-ja-guides-1/);
+  assert.match(fs.readFileSync(path.join(root,'src/analytics/passive-policy.js'),'utf8'),/20261222-unknown-marks-1/);
   assert.match(fs.readFileSync(path.join(root,'src/analytics/pv-policy.js'),'utf8'),/20261125-preference-2/);
   const bytes=fs.readFileSync(path.join(root,'analytics.js')),hash=crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob '+bytes.length+'\0'),bytes])).digest('hex');
   assert.match(fs.readFileSync(path.join(root,'tests/unit/global-pv.test.mjs'),'utf8'),new RegExp("assert.equal\\(sha,'"+hash+"'\\)"));

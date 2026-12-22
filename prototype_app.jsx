@@ -1,6 +1,7 @@
 import { BOARD_GAME_PRODUCT } from './src/product/config.js';
 import { renderNotebookQuestionCard } from './src/challenge/question-card.js';
 import { startCreatorGame } from './src/home/start.js';
+import { clipText } from './src/challenge/name.js';
 import { BOARD_COPY } from './src/i18n/challenge-board-copy.js';
 
 const { useEffect, useState } = React;
@@ -92,7 +93,7 @@ export function TopPage() {
           placeholder="例：ちあき"
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? 'top-name-error' : undefined}
-          onChange={(event) => { setCreatorName(event.target.value.slice(0, 12)); setError(''); }}
+          onChange={(event) => { setCreatorName(clipText(event.target.value, 12)); setError(''); }}
           style={inputStyle()}
         />
         {error && <p id="top-name-error" role="alert" style={{ margin: 0, color: '#B81745', fontSize: 12, fontWeight: 900 }}>{error}</p>}
@@ -1033,16 +1034,19 @@ function ContactForm() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data?.ok !== true) {
-        throw new Error('送信に失敗しました。時間をおいてもう一度お試しください。');
+        setStatus('error');
+        setErrorMessage('送信に失敗しました。時間をおいてもう一度お試しください。'); // 回数の上限（429）もこの文（時間をおく案内）
+        return;
       }
       form.reset();
       setStatus('sent');
       if (typeof window.trackEvent === 'function') {
         window.trackEvent('contact_form_submit', { result: 'success' });
       }
-    } catch (error) {
+    } catch {
+      // 2026-12-22（見直し B5）：ここに来るのは通信そのものの失敗だけ。ブラウザの英語の文（Failed to fetch など）は出さない。
       setStatus('error');
-      setErrorMessage(error?.message || '通信エラーが発生しました。ネット接続を確認してください。');
+      setErrorMessage('通信エラーが発生しました。ネット接続を確認してください。');
     }
   };
 

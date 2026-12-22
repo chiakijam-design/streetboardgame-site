@@ -4,7 +4,7 @@ import { currentLocale } from '../../i18n/runtime.js';
 import { trackAnalyticsEvent } from '../../analytics/events.js';
 import { rememberShareArrival, sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
-import { participantDraft, saveManageRoom } from '../storage.js';
+import { participantDraft, saveManageRoom, forgetManageRoom } from '../storage.js';
 import { stopResultFeedbackSequence } from '../views/result.js';
 
 export { loadRoom, loadManageRoom, loadRanking, loadResult };
@@ -69,8 +69,9 @@ async function loadManageRoom() {
       headers: { 'x-challenge-manage-token': state.manageToken },
     });
     const data = await response.json();
+    if (response.status === 404 && data.error === 'room-not-found') forgetManageRoom(state.roomCode);
     if (!response.ok) throw new Error(data.error || 'manage-forbidden');
-    saveManageRoom(state.roomCode, state.manageToken, data.room.creatorName);
+    saveManageRoom(state.roomCode, state.manageToken, data.room.creatorName, data.room.expiresAt);
     setState({
       loading: false,
       room: data.room,

@@ -9,6 +9,7 @@ import './src/i18n/personal-question-history-copy.js';
 import './src/i18n/personal-question-batch-copy.js';
 import './src/i18n/personal-question-autosave-copy.js';
 import { MAX_QUIZ_QUESTIONS, AUTOMATIC_BOARD_POLICY } from './src/challenge/contract.js'; // 2026-12-04（Astra 見直し18）：length.js もここで読まれる（並びは前と同じ）
+import { cleanPlayerName } from './src/challenge/name.js';
 import './src/i18n/challenge-board-copy.js';
 import './src/i18n/challenge-copy.js';
 import './src/i18n/challenge-result-copy.js';
@@ -157,7 +158,7 @@ function readCreatorQuickStart(expectedMode) {
     if (!raw) return null;
     sessionStorage.removeItem('watachan:creator-quick-start:v1');
     const value = JSON.parse(raw);
-    const name = String(value?.name || '').trim().slice(0, 12);
+    const name = cleanPlayerName(value?.name);
     const age = Date.now() - Number(value?.createdAt || 0);
     if (value?.mode !== expectedMode || !name || age < 0 || age > 10 * 60 * 1000) return null;
     return { name };

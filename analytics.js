@@ -207,27 +207,28 @@
     var englishGuideRoutes = ['/guide/how-well-do-you-know-me-questions', '/guide/quiz-ideas-for-friends-couples-coworkers', '/guide/after-the-reveal-conversation-ideas'];
     if (/^\/en(?:\/|$)/.test(u.pathname)) guideRoutes = guideRoutes.concat(englishGuideRoutes);
     var guideRoute = guideRoutes.indexOf(route) !== -1;
-    var safeQuery = true, clarityQuery = true;
+    // 2026-12-22（見直し B4）：知らない印（?utm_source=chatgpt.com・ref など）が付いた住所でも、計測は止めない。
+    // 決まった形の印だけを marks に残して送り、知らない印・形の違う印は捨てる（GA4 に送る住所はもともと ? 以降を外している）。
+    // 鍵らしい値・部屋の番号と共有の版の形が違う住所は、今までどおり計測そのものを始めない。
+    // Clarity は住所を丸ごと残すので、知らない印が1つでもあれば始めない。
+    var safeQuery = true, clarityQuery = true, marks = {};
+    var markPatterns = {
+      pack: /^[a-z0-9-]{1,60}$/, question: /^[A-Za-z0-9_-]{1,40}$/, role: /^swap$/, openExternalBrowser: /^1$/, analytics: /^(?:include|exclude)$/,
+      utm_source: /^(?:instagram|ig|line|x|twitter|facebook|whatsapp|copy|share|direct|threads|tiktok|youtube|note|hatena|livedoor|chatgpt\.com|openai|perplexity(?:\.ai)?|claude(?:\.ai)?|gemini|copilot(?:\.com)?|google|bing|yahoo)$/,
+      utm_medium: /^(?:social|referral|organic|email|qr)$/,
+      utm_campaign: /^[A-Za-z0-9_.-]{1,60}$/, utm_content: /^[A-Za-z0-9_.-]{1,60}$/, utm_term: /^[A-Za-z0-9_.-]{1,60}$/
+    };
     u.searchParams.forEach(function (value, key) {
-      if (key === 'room') { if (!/^[A-Z2-9]{8}$/.test(value)) safeQuery = false; }
-      else if (key === 'share') { if (value !== 'challenge-20260726-1') safeQuery = false; }
-      else if (key === 'analytics') { if (!/^(?:include|exclude)$/.test(value)) safeQuery = false; }
-      else if (key === 'utm_source') { if (!/^(?:instagram|line|x|twitter|facebook|whatsapp|copy|share|direct|threads|tiktok|youtube|note)$/.test(value)) safeQuery = false; }
-      else if (key === 'utm_medium') { if (!/^(?:social|referral|organic|email|qr)$/.test(value)) safeQuery = false; }
-      // 2026-11-22（Gemini 見直し2）：パック・お題の指定・役割交代・LINE の外部ブラウザ・SNS の広告の印でも止めない。
-      // 送る住所（page_location）はもともと ? 以降を外している。SNS の識別の印（fbclid など）が付くときは Clarity だけ始めない（住所を丸ごと残すため）
-      else if (key === 'pack') { if (!/^[a-z0-9-]{1,60}$/.test(value)) safeQuery = false; }
-      else if (key === 'question') { if (!/^[A-Za-z0-9_-]{1,40}$/.test(value)) safeQuery = false; }
-      else if (key === 'role') { if (value !== 'swap') safeQuery = false; }
-      else if (key === 'openExternalBrowser') { if (value !== '1') safeQuery = false; }
-      else if (key === 'to') { if (route !== '/about' || value !== 'contact') safeQuery = false; }
-      else if (key === 'utm_campaign' || key === 'utm_content' || key === 'utm_term') { if (!/^[A-Za-z0-9_.-]{1,60}$/.test(value)) safeQuery = false; }
-      else if (/^(?:fbclid|gclid|igshid|ttclid|twclid|msclkid|srsltid|ldtag_cl)$/.test(key)) clarityQuery = false;
-      else if (key === 's' || key === 't') {
-        if (!(key === 's' ? /^\d{1,4}$/ : /^[A-Za-z0-9_-]{1,128}$/).test(value)) safeQuery = false;
-        clarityQuery = false;
+      if (secretParameter.test(key) || /(?:^|[^a-f0-9])[a-f0-9]{48}(?:$|[^a-f0-9])/i.test(key + '=' + value)
+        || /(?:^|[?#&]|%26|%3f)(?:manage|manage_token|token|secret|password)(?:=|%3d)/i.test(value)) { safeQuery = false; return; }
+      if (key === 'room') { if (!/^[A-Z2-9]{8}$/.test(value)) safeQuery = false; return; }
+      if (key === 'share') { if (value !== 'challenge-20260726-1') safeQuery = false; return; }
+      if (key === 'to' && route === '/about' && value === 'contact') return;
+      if (Object.prototype.hasOwnProperty.call(markPatterns, key) && markPatterns[key].test(value)) {
+        if (marks[key] === undefined) marks[key] = value;
+        return;
       }
-      else safeQuery = false;
+      clarityQuery = false;
     });
     var safeHash = !u.hash || route === '/about' && u.hash === '#contact-section'
       || route === '/challenge' && u.hash === '#challenge-result-share'
@@ -265,10 +266,10 @@
     var privacy = { allow_google_signals: false, allow_ad_personalization_signals: false, ads_data_redaction: true, url_passthrough: false };
     queue('set', Object.assign({}, privacy, pageContext));
     var config = Object.assign({ send_page_view: false }, privacy, pageContext);
-    if (u.searchParams.has('utm_source')) config.campaign_source = u.searchParams.get('utm_source');
-    if (u.searchParams.has('utm_medium')) config.campaign_medium = u.searchParams.get('utm_medium');
+    if (marks.utm_source) config.campaign_source = marks.utm_source;
+    if (marks.utm_medium) config.campaign_medium = marks.utm_medium;
     // 2026-11-23（本人の指示）：シェアのリンクの印（result・invite など）も GA4 に渡す（どのシェアから来たかを数えるため）
-    if (u.searchParams.has('utm_campaign')) config.campaign_name = u.searchParams.get('utm_campaign');
+    if (marks.utm_campaign) config.campaign_name = marks.utm_campaign;
     queue('config', measurementId, config);
     queue('event', 'page_view', Object.assign({ send_to: measurementId }, pageContext));
     var values = {

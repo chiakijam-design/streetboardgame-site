@@ -2,6 +2,7 @@
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
 import { autoSavePersonalQuestion, submissionEligibleCards, publicQuizCards } from '../../questions/personal-library.js';
 import { validQuizLength, completedCreatorQuiz } from '../../challenge/length.js';
+import { cleanPlayerName } from '../../challenge/name.js';
 import { pickChallengeCards } from '../../challenge/data.js';
 import { questionPackBySlug, questionPackCards, packStartPlan } from '../../challenge/packs.js';
 import { changedQuestionCandidates, hiddenQuestionIdSet, recordQuestionSelectionEvent, submitQuestionCandidates } from '../../questions/catalog.js';
@@ -18,7 +19,7 @@ import { personalStorage } from '../views/personal.js';
 export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, toCreatorDraftCard, resumeCreate, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap };
 
 function startCreate() {
-  const name = document.getElementById('creator-name')?.value.trim().slice(0, 12) || '';
+  const name = cleanPlayerName(document.getElementById('creator-name')?.value);
   if (!name) return showNameRequired('creator-name', { creatorName: '' });
   // 2026-12-04（Astra 見直し02）：「次は私が出題する」で引き継いだ短いクイズ（1〜9問）も、名前だけ変えて同じ問題・答えに戻る。
   if (state.renamingDraft && Array.isArray(state.cards) && validQuizLength(state.cards.length)) {
@@ -265,7 +266,7 @@ async function createChallengeRoom(answers) {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'create-failed');
-    saveManageRoom(data.code, data.manageToken, data.room.creatorName);
+    saveManageRoom(data.code, data.manageToken, data.room.creatorName, data.room.expiresAt);
     sendShareFunnel('created', currentLocale, data.code);
     removeStorage(CREATOR_DRAFT_KEY);
     replaceManageUrl(data.code, data.manageToken);
@@ -338,7 +339,7 @@ function startRoleSwap() {
     finishCount: 0,
     roomCode: '',
     room: null,
-    creatorName: String(state.result.participant?.name || state.participantName || '').slice(0, 12),
+    creatorName: cleanPlayerName(state.result.participant?.name || state.participantName),
     participantName: '',
     participantToken: '',
     manageToken: '',
