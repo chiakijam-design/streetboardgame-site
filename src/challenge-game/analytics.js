@@ -12,7 +12,7 @@ import { app, state, questionCatalogReady } from '../../challenge_game.js';
 import { participantToken } from './storage.js';
 import { dailyResultAttempt } from './actions/participant.js';
 
-export { trackChallengeShare, currentAdCandidate, trackDailyResultAction, trackShareButtonPress, scheduleDailyReportView, trackCurrentCreatorQuestionShown };
+export { trackChallengeShare, currentAdCandidate, trackDailyResultAction, trackShareButtonPress, trackNextQuiz, scheduleNextQuizSeen, scheduleDailyReportView, trackCurrentCreatorQuestionShown };
 
 const trackedCreatorQuestions = new WeakSet();
 
@@ -89,11 +89,35 @@ function trackDailyResultAction(metric) {
 
 function trackShareButtonPress(action) {
   if (state.mode === 'manage') {
+    if (state.nextQuizFrom) trackNextQuiz('shared', state.nextQuizFrom, state.room?.code);
     sendChallengeShareAction({ code: state.room?.code, surface: 'invite', action, manageToken: state.manageToken });
   } else if (state.mode === 'result') {
     sendChallengeShareAction({ code: state.result?.code, surface: 'result', action,
       participantToken: state.participantToken, attempt: dailyResultAttempt });
   }
+}
+
+// 2026-12-22：答え終わった人が次のクイズを作って送るまで（GA4・日本からの接続だけ）。名前・問題・部屋の番号は送らない。
+// next_quiz_seen＝入口「私のことも当ててみて」が画面に入った、next_quiz_start＝作り始めた、
+// next_quiz_created＝作り終えた、next_quiz_shared＝作ったクイズの共有ボタンを押した。action は same（私のことも当ててみて）か fresh（新しいお題で作る）。
+// 同じことは、結果1回（作り終え・共有はクイズ1つ）につき1回だけ数える。D1 の role_swap_started の意味は変えない。
+function trackNextQuiz(step, from = '', once = '') {
+  const key = once || `${state.result?.code || ''}:${dailyResultAttempt}`;
+  trackAnalyticsEvent(`next_quiz_${step}`, { game_type: 'challenge', ...(from ? { action: from } : {}) },
+    step === 'created' ? {} : { onceKey: `next_quiz_${step}:${from}:${key}` });
+}
+
+let nextQuizObserver = null;
+function scheduleNextQuizSeen() {
+  nextQuizObserver?.disconnect();
+  const entry = state.mode === 'result' ? app.querySelector('[data-action="swap-roles"]') : null;
+  if (!entry || !('IntersectionObserver' in window)) return;
+  nextQuizObserver = new IntersectionObserver((entries) => {
+    if (!entries.some((item) => item.isIntersecting)) return;
+    nextQuizObserver.disconnect();
+    trackNextQuiz('seen');
+  }, { threshold: 0.5 });
+  nextQuizObserver.observe(entry);
 }
 
 function scheduleDailyReportView() {

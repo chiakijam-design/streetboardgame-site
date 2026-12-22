@@ -29,3 +29,14 @@ test('Clarity: same JP scope as GA4, quiz text masked, invitation URLs skipped, 
  const src=fs.readFileSync(new URL('../../analytics.js',import.meta.url),'utf8');
  assert.match(src,/root\.setAttribute\('data-clarity-mask', 'True'\)/);assert.match(src,/windowObject\.clarity\('stop'\)/);assert.doesNotMatch(src.slice(src.indexOf('function startJapanBasic'),src.indexOf('if (analyticsEnabled && japanBasic)')),/gtm\.js/);
 });
+
+// 2026-12-22：答え終わりから次のクイズを作るまでの4つ。余分な値は落ち、数えない設定では1つも送らない。
+test('next_quiz events: fixed names, only same/fresh, nothing else leaves the page',()=>{
+ const r=run(),sent=()=>r.w.ga4EventLayer.filter(x=>x[0]==='event'&&/quiz/.test(x[1])),before=r.w.ga4EventLayer.length;
+ for(const step of ['seen','start','created','shared'])r.w.trackEvent('next_quiz_'+step,{game_type:'challenge',action:'same',name:'FAKE_PRIVATE',room:'FAKE2345'});
+ assert.deepEqual([...sent().map(x=>x[1])],['next_quiz_seen','next_quiz_start','next_quiz_created','next_quiz_shared']);
+ assert.ok(sent().every(x=>x[2].action==='same'));assert.doesNotMatch(JSON.stringify(r.w.ga4EventLayer),/FAKE_PRIVATE|FAKE2345/);
+ r.w.trackEvent('next_quiz_start',{action:'FAKE_PRIVATE'});assert.equal(sent().at(-1)[2].action,undefined);
+ r.w.trackEvent('next_quiz_other',{action:'same'});assert.equal(r.w.ga4EventLayer.length,before+5);
+ const off=run({excluded:true});off.w.trackEvent('next_quiz_start',{action:'same'});assert.doesNotMatch(JSON.stringify(off.w.ga4EventLayer||[]),/next_quiz/);
+});

@@ -69,7 +69,7 @@
 | `src/challenge-game/actions/` の4ファイル（`creator.js`・`participant.js`・`share.js`・`load.js`）と `events.js` | 操作（作る・下書き・役割の交代・参加して答える・招待・読み込み）と、ボタンの結びつけ `bindEvents` |
 | `storage.js` | 端末への保存とリンク |
 | `copy.js` | 文言の読み出し・エラーの文・結果の称号 |
-| `analytics.js` | 画面の計測と広告の場面 |
+| `analytics.js` | 画面の計測（次のクイズを作るまでの `trackNextQuiz` を含む）と広告の場面 |
 | `result-image.js` | 結果の画像と、共有に渡すもの |
 
 | フォルダ | 役目 |

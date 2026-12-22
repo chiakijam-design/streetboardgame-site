@@ -7,11 +7,11 @@ import { currentLocale, translateText } from '../i18n/runtime.js';
 import { trackAnalyticsEvent } from '../analytics/events.js';
 import { app, state, setState, reportQuestion } from '../../challenge_game.js';
 import { saveBoardLater, forgetBoardLater, saveRecentChallenge } from './storage.js';
-import { trackChallengeShare, trackDailyResultAction, trackShareButtonPress } from './analytics.js';
+import { trackChallengeShare, trackDailyResultAction, trackNextQuiz, trackShareButtonPress } from './analytics.js';
 import { resultSharePayload } from './result-image.js';
 import { bindPersonalLibrary } from './views/personal.js';
 import { refreshBoard } from './views/board.js';
-import { startCreate, captureCreatorConsent, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap } from './actions/creator.js';
+import { startCreate, captureCreatorConsent, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap, startFreshQuiz } from './actions/creator.js';
 import { previousQuestion, answerQuestion, joinRoom, retryChallenge, startNextPerson } from './actions/participant.js';
 import { invitationImage, invitationKey, copyValue, retryInvitationImage } from './actions/share.js';
 import { refreshManageRoom } from './actions/load.js';
@@ -117,6 +117,13 @@ function bindEvents() {
   // 2026-12-05（F1 Codex 18）：結果から読みものへ進んだ回数を数える（日本の計測の条件を満たす訪問だけ・名前や部屋の番号は送らない）
   app.querySelector('[data-testid="answer-check-guide"] a')?.addEventListener('click', () => trackAnalyticsEvent('guide_link_open'));
   document.querySelector('[data-action="swap-roles"]')?.addEventListener('click', startRoleSwap);
+  document.querySelector('[data-action="start-fresh-quiz"]')?.addEventListener('click', startFreshQuiz);
+  // 主催者の画面の住所には管理の鍵の控えがひもづくので、「#」のリンクにせず画面の中だけで動かす
+  document.querySelector('[data-action="jump-invite-share"]')?.addEventListener('click', () => {
+    const share = document.querySelector('[data-testid="challenge-share-screen"] [data-result-share]');
+    share?.focus({ preventScroll: true });
+    share?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
   bindResultShare(app, {
     translate: translateText,
     beforeAction: () => state.mode === 'manage' ? Boolean(state.room) : Boolean(state.result),

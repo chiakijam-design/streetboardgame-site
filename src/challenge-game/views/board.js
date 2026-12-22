@@ -2,6 +2,7 @@
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
 import { boardCopy } from '../../i18n/challenge-board-copy.js';
 import { challengeCopy } from '../../i18n/challenge-copy.js';
+import { nextQuizCopy } from '../../i18n/next-quiz-copy.js';
 import { tagShareUrl } from '../../platform/resultShare.js';
 import { languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
@@ -65,6 +66,7 @@ function rankingView() {
       <a class="challenge-secondary" href="/challenge?room=${state.room.code}">このクイズに挑戦する</a>
       <button class="challenge-secondary" data-action="copy-url" data-copy-value="${escapeHtml(tagShareUrl(challengeUrl(state.room.code), 'copy', 'board'))}">挑戦用URLをコピー</button>
       <a class="challenge-secondary" href="/challenge">自分も作る</a>
+      <a class="challenge-secondary" href="${languagePrefix}/challenge/library" data-testid="other-themes">${escapeHtml(nextQuizCopy(currentLocale, 'themes'))}</a>
     </section>
     ${boardLaterView(state.room.code)}`);
 }

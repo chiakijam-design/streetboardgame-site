@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { handleChallengeApi } from '../../src/challenge/api.js';
 import { answeredQuestionCount, completedCreatorQuiz, validQuizLength } from '../../src/challenge/length.js';
 import { challengeCopy } from '../../src/i18n/challenge-copy.js';
+import { nextQuizCopy } from '../../src/i18n/next-quiz-copy.js';
 import { challengeCompletionCopy } from '../../src/i18n/challenge-completion-copy.js';
 import { boardCopy } from '../../src/i18n/challenge-board-copy.js';
 import { tagShareUrl } from '../../src/platform/resultShare.js';
@@ -31,10 +32,10 @@ function harness() {
   const values=new Map(),kv={async get(key,options={}){const v=values.get(key);return v?options.type==='json'?JSON.parse(v):v:null;},async put(key,v){values.set(key,String(v));}};
   const saved=new Map();let requests=0;
   const context={pendingRoleSwap:null,QUESTION_COUNT:10,BOARD_LATER_KEY:'board-later',BOARD_LATER_KEEP_MS:30*864e5,BOARD_LATER_MAX:10,writeStorage:(key,v)=>{saved.set(key,structuredClone(v));return true;},CREATOR_DRAFT_KEY:'draft',MANAGE_STATE_KEY:'wataChallengeManage',state:{mode:'creator-edit',cards:structuredClone(cards),answers:[],questionIndex:0,creatorName:'Local creator',finishCount:0,loading:false,questionSubmissionConsent:false},
-    allCards:structuredClone(cards),questionCatalogReady:true,pickChallengeCards,hiddenQuestionIdSet:()=>new Set(),currentLocale:'ja',languagePrefix:'',validQuizLength,answeredQuestionCount,completedCreatorQuiz,cleanPlayerName,challengeCopy,challengeCompletionCopy,boardCopy,
+    allCards:structuredClone(cards),questionCatalogReady:true,pickChallengeCards,hiddenQuestionIdSet:()=>new Set(),currentLocale:'ja',languagePrefix:'',validQuizLength,answeredQuestionCount,completedCreatorQuiz,cleanPlayerName,challengeCopy,nextQuizCopy,challengeCompletionCopy,boardCopy,
     structuredClone,crypto:globalThis.crypto,Uint8Array,Date,Number,Array,JSON,Map,Set,console,window:{},tagShareUrl,submissionEligibleCards,publicQuizCards,
     escapeHtml:x=>String(x).replaceAll('<','&lt;'),translateText:x=>x,shell:(...args)=>args,
-    captureCreatorConsent(){},trackGamePlay(){},trackDailyResultAction(){},sendShareFunnel(){},rememberShareArrival(){},
+    captureCreatorConsent(){},trackGamePlay(){},trackDailyResultAction(){},trackNextQuiz(){},sendShareFunnel(){},rememberShareArrival(){},
     changedQuestionCandidates:()=>[],saveManageRoom(){},removeStorage:key=>saved.delete(key),
     readStorage:key=>saved.get(key),saveCreatorDraft:v=>saved.set('draft',structuredClone(v)),
     shownPage:'',location:{origin:'https://local.test'},URL,URLSearchParams,

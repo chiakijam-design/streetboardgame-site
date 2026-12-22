@@ -3,10 +3,11 @@
 import { personalQuestionCopy } from '../../i18n/personal-question-copy.js';
 import { jaPhraseHtml, jaPhraseLabel } from '../../i18n/question-consent-copy.js';
 import { challengeCopy } from '../../i18n/challenge-copy.js';
+import { nextQuizCopy } from '../../i18n/next-quiz-copy.js';
 import { resultShareMarkup, RESULT_SHARE_PRIMARY } from '../../platform/resultShare.js';
 import { INVITE_SHARE_LABELS } from '../../platform/inviteShare.js';
 import { buildQuestionConversationInsights } from '../../challenge/insights.js';
-import { isEnglish, currentLocale, translateText } from '../../i18n/runtime.js';
+import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { COLORS, state } from '../../../challenge_game.js';
 import { escapeHtml, numberedCopy } from '../copy.js';
 import { participantCountMarkup } from '../../i18n/participant-count-copy.js';
@@ -34,7 +35,7 @@ function manageView() {
         <h2${jaPhraseLabel(currentLocale, '理解度診断ができました')}>${jaPhraseHtml(currentLocale, '理解度診断ができました')}</h2>
       </div>
       <p class="challenge-share-lead">${escapeHtml(shareLead)}</p>
-      ${!room.participantCount ? `<p data-testid="first-friend-prompt">${escapeHtml(challengeCopy(currentLocale, 'first'))}</p>` : ''}
+      ${sharePrompt(room)}
       ${resultShareMarkup({ locale: currentLocale, translate: translateText, escape: escapeHtml,
         ready: invitationImage.key === invitationKey() && Boolean(invitationImage.src),
         nativeLabel: INVITE_SHARE_LABELS[currentLocale][0], nativeHint: INVITE_SHARE_LABELS[currentLocale][2], showNativeHint: true,
@@ -78,8 +79,25 @@ function manageView() {
           ${state.participants.map((participant) => participantDetail(participant, room.cards)).join('')}
         </div>
       ` : '<p class="challenge-empty">まだ参加者はいません。挑戦用URLを送って待ちましょう。</p>'}
+      ${roomHasSpace(room) ? `<button type="button" class="challenge-primary" data-action="jump-invite-share">${escapeHtml(challengeCopy(currentLocale, 'send'))}<span aria-hidden="true">↑</span></button>` : ''}
+      <a class="challenge-secondary" href="${languagePrefix}/challenge/library" data-testid="other-themes">${escapeHtml(nextQuizCopy(currentLocale, 'themes'))}</a>
     </section>`,
   );
+}
+
+// 2026-12-22（広がりの直し）：共有ボタンの上の一言。だれもいないうちは最初の1人（答えたあとに作った人には、クイズをくれた友達への
+// 送り返し）、1人でも答えたら、まだの友達への再送をすすめる。だれに送ったかは覚えない・自動では送らない。
+function roomHasSpace(room) {
+  return !(Number(room.participantCount) >= Number(room.maxParticipants));
+}
+function sharePrompt(room) {
+  if (!room.participantCount) {
+    return state.nextQuizFrom
+      ? `<p data-testid="first-friend-prompt">${jaPhraseHtml(currentLocale, nextQuizCopy(currentLocale, 'back'))}</p>`
+      : `<p data-testid="first-friend-prompt">${escapeHtml(challengeCopy(currentLocale, 'first'))}</p>`;
+  }
+  return room.completedParticipants > 0 && roomHasSpace(room)
+    ? `<p data-testid="resend-prompt">${jaPhraseHtml(currentLocale, nextQuizCopy(currentLocale, 'resend'))}</p>` : '';
 }
 
 function hostConversationInsightsView(participants, cards) {
