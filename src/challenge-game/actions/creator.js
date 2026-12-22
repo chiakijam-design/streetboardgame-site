@@ -21,7 +21,7 @@ export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQue
 function startCreate() {
   const name = cleanPlayerName(document.getElementById('creator-name')?.value);
   if (!name) return showNameRequired('creator-name', { creatorName: '' });
-  // 2026-12-04（Astra 見直し02）：「次は私が出題する」で引き継いだ短いクイズ（1〜9問）も、名前だけ変えて同じ問題・答えに戻る。
+  // 2026-12-04（Astra 見直し02）：「私のことも当ててみて」で引き継いだ短いクイズ（1〜9問）も、名前だけ変えて同じ問題・答えに戻る。
   if (state.renamingDraft && Array.isArray(state.cards) && validQuizLength(state.cards.length)) {
     const renamed = { ...state, creatorName: name, error: '', mode: 'creator-edit', editingQuestion: false, renamingDraft: false };
     saveCreatorDraft(renamed);
@@ -374,7 +374,7 @@ function startRoleSwap() {
     nextQuizFrom: 'same',
     error: '',
   };
-  // 2026-12-22：1問も答えていない下書き（一度「同じ問題で作る」を押して戻ったときなど）は、確かめずに置きかえる（③7 と同じ決まり）。
+  // 2026-12-22：1問も答えていない下書き（一度「私のことも当ててみて」を押して戻ったときなど）は、確かめずに置きかえる（③7 と同じ決まり）。
   // 前は2回目に押すと、空の下書きを「途中から再開」か「削除」か選ぶ画面で止まっていた。
   const saved = creatorDraft();
   if (saved && !draftHasWork(saved) && saved.answers.every((answer) => answer == null)) removeStorage(CREATOR_DRAFT_KEY);
@@ -395,7 +395,7 @@ function beginRoleSwap(next) {
   setState(next);
 }
 
-// 2026-12-22：結果の「新しい問題で作る」は、答えたときの名前を引き継いで1問目から始める（トップの「作る」と同じ仕組み）。
+// 2026-12-22：結果の「新しいお題で作る」は、答えたときの名前を引き継いで1問目から始める（トップの「作る」と同じ仕組み）。
 // 前はもう一度名前を入れる画面を通っていた。別のタブで開くとき・一時保存が使えないときは、今までどおり名前を入れる画面が開く。
 function startFreshQuiz(event) {
   const name = cleanPlayerName(state.result?.participant?.name || state.participantName);

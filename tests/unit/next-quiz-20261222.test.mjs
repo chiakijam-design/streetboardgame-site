@@ -19,17 +19,17 @@ test('一言は34言語とも3つそろい、日本語のまま残らない', ()
   for (const key of ['back', 'resend']) assert.match(jaPhraseHtml('ja', nextQuizCopy('ja', key)), /^<span style="display:inline-block">/);
 });
 
-test('GA4 に送るのは決まった5つの名前と、same・fresh の印だけ', () => {
+test('GA4 に送るのは決まった4つの名前と、same・fresh の印だけ', () => {
   const analytics = read('analytics.js');
   const names = new RegExp(analytics.match(/var nextQuiz = \/(.+?)\/\.test\(name\)/)[1]);
-  for (const step of ['seen', 'jump', 'start', 'created', 'shared']) assert.ok(names.test(`next_quiz_${step}`), step);
-  for (const other of ['next_quiz_', 'next_quiz_name', 'xnext_quiz_seen', 'next_quiz_seen_ABCD23EF']) assert.ok(!names.test(other), other);
+  for (const step of ['seen', 'start', 'created', 'shared']) assert.ok(names.test(`next_quiz_${step}`), step);
+  for (const other of ['next_quiz_', 'next_quiz_jump', 'next_quiz_name', 'xnext_quiz_seen', 'next_quiz_seen_ABCD23EF']) assert.ok(!names.test(other), other);
   assert.match(analytics, /params\.action === 'same' \|\| params\.action === 'fresh'/);
   const client = read('src/challenge-game/analytics.js');
   assert.match(client.slice(client.indexOf('function trackNextQuiz'), client.indexOf('let nextQuizObserver')), /\{ game_type: 'challenge', \.\.\.\(from \? \{ action: from \} : \{\}\) \}/);
 });
 
-test('「同じ問題で作る」から作り終えた数の SQL は、合計だけを返す', () => {
+test('「私のことも当ててみて」から作り終えた数の SQL は、合計だけを返す', () => {
   const db = new DatabaseSync(':memory:');
   db.exec('CREATE TABLE challenge_rooms (code TEXT, cards_json TEXT, created_at INTEGER)');
   const add = db.prepare('INSERT INTO challenge_rooms VALUES (?, ?, ?)');

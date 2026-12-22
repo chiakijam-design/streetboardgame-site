@@ -1,5 +1,5 @@
 -- 読み取りだけ・合計だけ。直近30日の部屋のうち、前にできた部屋と問題の並びがまったく同じもの
--- ＝「同じ問題で作る」から作り終えたクイズの目安（途中で問題を替えた・減らしたものは入らないので、少なめに出る）。
+-- ＝「私のことも当ててみて」から作り終えたクイズの目安（途中で問題を替えた・減らしたものは入らないので、少なめに出る）。
 WITH r AS (
   SELECT created_at, (SELECT group_concat(json_extract(value, '$.title'), '|') FROM json_each(cards_json)) AS questions
   FROM challenge_rooms

@@ -5,7 +5,7 @@
 - Cloudflare の閲覧数（Cookie なし・同意の画面なし）：日本は 2026-11-07 00:00、日本以外と地域不明は 2026-11-22 00:00（日本時間）から。除外の条件は `docs/GLOBAL_PV_MEASUREMENT.md` の先頭。
 - Google Analytics 4・Microsoft Clarity：日本からの接続だけ（国の一覧は `src/analytics/jp-ga4-policy.js` の GOOGLE_ANALYTICS_COUNTRIES の1か所）。Clarity は 2026-11-19 に再開した（下の記録）。
 - 下の本文の「日本以外はすべて止める」「Clarity は止める」は、その時点の記録で、今の動きではない。
-- GA4 に送る操作の名前は `analytics.js` の決まった一覧だけ。2026-12-22 に、答え終わった人が次のクイズを作って送るまでの5つ（next_quiz_seen・jump・start・created・shared）を足した。中身は `docs/player-measurement.md`。
+- GA4 に送る操作の名前は `analytics.js` の決まった一覧だけ。2026-12-22 に、答え終わった人が次のクイズを作って送るまでの4つ（next_quiz_seen・start・created・shared）を足した。中身は `docs/player-measurement.md`。
 
 # 当時の記録
 

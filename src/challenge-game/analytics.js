@@ -98,8 +98,8 @@ function trackShareButtonPress(action) {
 }
 
 // 2026-12-22：答え終わった人が次のクイズを作って送るまで（GA4・日本からの接続だけ）。名前・問題・部屋の番号は送らない。
-// next_quiz_seen＝入口が画面に入った、next_quiz_jump＝答え合わせの下のボタンで入口へ戻った、next_quiz_start＝作り始めた、
-// next_quiz_created＝作り終えた、next_quiz_shared＝作ったクイズの共有ボタンを押した。action は same（同じ問題）か fresh（新しい問題）。
+// next_quiz_seen＝入口「私のことも当ててみて」が画面に入った、next_quiz_start＝作り始めた、
+// next_quiz_created＝作り終えた、next_quiz_shared＝作ったクイズの共有ボタンを押した。action は same（私のことも当ててみて）か fresh（新しいお題で作る）。
 // 同じことは、結果1回（作り終え・共有はクイズ1つ）につき1回だけ数える。D1 の role_swap_started の意味は変えない。
 function trackNextQuiz(step, from = '', once = '') {
   const key = once || `${state.result?.code || ''}:${dailyResultAttempt}`;

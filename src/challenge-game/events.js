@@ -118,7 +118,6 @@ function bindEvents() {
   app.querySelector('[data-testid="answer-check-guide"] a')?.addEventListener('click', () => trackAnalyticsEvent('guide_link_open'));
   document.querySelector('[data-action="swap-roles"]')?.addEventListener('click', startRoleSwap);
   document.querySelector('[data-action="start-fresh-quiz"]')?.addEventListener('click', startFreshQuiz);
-  document.querySelector('[data-action="jump-next-quiz"]')?.addEventListener('click', () => trackNextQuiz('jump'));
   // 主催者の画面の住所には管理の鍵の控えがひもづくので、「#」のリンクにせず画面の中だけで動かす
   document.querySelector('[data-action="jump-invite-share"]')?.addEventListener('click', () => {
     const share = document.querySelector('[data-testid="challenge-share-screen"] [data-result-share]');

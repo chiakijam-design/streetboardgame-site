@@ -17,13 +17,10 @@ async function answered(page, request, count = 2) {
   return room;
 }
 
-test('答え合わせのすぐ下のボタンで「次は私が出題する」に戻れ、送り返しの一言が出る', async ({ page, request }) => {
+test('「私のことも当ててみて」から作り終えると、送り返しの一言が出る', async ({ page, request }) => {
   await answered(page, request);
-  await expect(page.getByTestId('challenge-role-swap')).toContainText('私のことも当ててみて');
-  const jump = page.getByTestId('jump-to-next-quiz');
-  expect(await jump.evaluate((element) => Boolean(document.querySelector('[data-testid="challenge-ai-review"]').compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-  await jump.click();
-  await expect(page.locator('[data-action="swap-roles"]')).toBeInViewport();
+  // 大きなボタンは1つだけ（12/22 本人の決定）
+  await expect(page.getByTestId('challenge-role-swap').locator('a,button')).toHaveText(['私のことも当ててみて']);
   await page.locator('[data-action="swap-roles"]').click();
   await expect(page.locator('.challenge-hero h1')).toHaveText('答えた人さんのクイズを作成');
   // 1問も答えずに戻って、もう一度押しても止まらない
@@ -36,9 +33,11 @@ test('答え合わせのすぐ下のボタンで「次は私が出題する」�
   await expect(page.getByTestId('first-friend-prompt')).toHaveText('まずは、クイズをくれた友達に送り返してみよう。');
 });
 
-test('「新しい問題で作る」は、答えたときの名前で1問目から始まる', async ({ page, request }) => {
+test('「新しいお題で作る」は、答えたときの名前で1問目から始まる', async ({ page, request }) => {
   await answered(page, request);
-  await page.locator('[data-action="start-fresh-quiz"]').click();
+  const fresh = page.locator('[data-action="start-fresh-quiz"]');
+  await expect(fresh).toHaveText('新しいお題で作る');
+  await fresh.click();
   await expect(page).toHaveURL('/challenge');
   await expect(page.locator('.challenge-hero h1')).toHaveText('答えた人さんのクイズを作成');
   await expect(page.locator('.challenge-q-number')).toHaveText('Q1/10');

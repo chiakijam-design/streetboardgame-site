@@ -176,7 +176,7 @@ const EN = {
         ] },
         { h: 'What to play next', p: ['A good reveal usually ends with someone saying “Okay, my turn.” That is the easiest way to keep it going.'],
           ol: [
-            'Tap “My turn to create a quiz” on the result screen. Use the same questions to compare answers directly, or pick new ones.',
+            'Tap “Guess my answers too” on the result screen. It uses the same questions, so you can compare answers directly.',
             'Send your quiz back to the same people. Now the person who made the first quiz gets to guess.',
             'Want another try at the same quiz? “Guess the answers again” lets you replay it, and the board keeps your best score.',
             'Looking for a new theme? Pick one of the [10-question packs](/en/challenge/library) or browse [40 question ideas](/en/guide/how-well-do-you-know-me-questions).',
