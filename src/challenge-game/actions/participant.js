@@ -70,7 +70,9 @@ async function answerParticipantQuestion(choice) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'answer-failed');
     trackGamePlay('challenge', 'participant');
-    await quizFeedbackSoundPlayer.play(data.match === true);
+    // 2026-12-22（見直し B1）：音は待たない。電話や画面ロックのあとなどに音の準備が返事をしないと、答えは保存されたのに
+    // 同じ問題のままボタンが全部押せなくなっていた。鳴らせないときは黙って次へ進む。
+    void quizFeedbackSoundPlayer.play(data.match === true).catch(() => {});
 
     if (data.completed) {
       removeStorage(participantDraftKey(state.roomCode));
