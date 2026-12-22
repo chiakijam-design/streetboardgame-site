@@ -9,7 +9,8 @@ import { localeFromPath, stripLocalePrefix, SEARCH_INDEXED_LOCALES as SEARCH_LOC
 import { localizePublicHtml, localizedAssetRoute } from '../i18n/public-html.js';
 import { PUBLIC_LOCALES } from '../generated/public-locales.js';
 import { PUBLIC_LOCALE_PAGES } from '../generated/public-locale-pages.js';
-import { applyChallengeLibraryMeta } from './page-meta.js';
+import { applyChallengeLibraryMeta, applySeoMeta } from './page-meta.js';
+import { INFO_PAGES } from './info-pages.js';
 import { renderNotFound } from './not-found.js';
 
 // Only Japanese and English pages are offered for search indexing (see src/i18n/locales.js).
@@ -83,6 +84,9 @@ export async function localePageResponse(request, env, url, rawPath, path, handl
       let baseHtml = await response.text();
       // 2026-11-27（Codex 見直し 11/26 ①-6）：読みもののない言語でも、一覧の最初の見出しをクイズ作成の文ではなく「10問パック」の訳にする
       if (stripLocalePrefix(rawPath).replace(/\/+$/, '') === '/challenge/library') baseHtml = setLibraryHeading(removeLibraryCatalog(applyChallengeLibraryMeta(baseHtml)), 'ja');
+      // 2026-12-22（見直し ③20）：日本語の検索用の題と説明（SEARCH_META）は訳のデータにないので、訳のある元の文に戻してから訳す
+      const infoPage = INFO_PAGES[stripLocalePrefix(rawPath).replace(/\/+$/, '')];
+      if (infoPage) baseHtml = applySeoMeta(baseHtml, infoPage);
       // 2026-12-18：日本語のページに足した書き下ろしの説明は、訳す前に外す（4言語にはその言語の文をあとで入れる）
       baseHtml = removeInfoCopy(baseHtml);
       rendered = localizePublicHtml(baseHtml, data, url, PUBLIC_LOCALES);

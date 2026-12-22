@@ -24,6 +24,8 @@ data/
 _headers
 _redirects
 wrangler.jsonc
+.gitignore
+.assetsignore
 package*.json
 pnpm-lock.yaml
 pnpm-workspace.yaml
@@ -40,6 +42,9 @@ capacitor.config.*
 *.toml
 *.yaml
 *.yml
+
+# The error page is served by the Worker from locale-pages/not-found.html with a 404 status.
+404.html
 
 # Unbundled browser sources. Production pages use the hashed files in dist/.
 accessibility.css

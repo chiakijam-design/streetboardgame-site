@@ -28,6 +28,46 @@ const HOME_PAGE_TITLES = Object.freeze({
   es: 'Know Me Quiz | Crea un quiz gratis para tus amigos',
   pt: 'Know Me Quiz | Crie um quiz grátis para seus amigos',
 });
+// 2026-12-22（見直し G3・③20）：検索の結果に出る題と説明。検索に出す4言語だけの書き下ろしで、翻訳データは通さない。
+// ほかの30言語は noindex なので、今までの文のまま。数字（1〜10問・50人・パック9つ・10問）は画面の決まりと同じ。
+export const SEARCH_META = Object.freeze({
+  '/': Object.freeze({
+    ja: [HOME_PAGE_TITLES.ja, '友達クイズを無料で作れます。自分のことを1〜10問出題し、URLを送るだけで最大50人が答えを予想。登録・アプリ不要、結果は画像でシェアできます。'],
+    en: [HOME_PAGE_TITLES.en, 'Make a free friend quiz about yourself. Pick 1–10 questions and share the link, and up to 50 friends guess your answers. No sign-up, no app.'],
+    es: [HOME_PAGE_TITLES.es, 'Crea gratis un quiz de amigos sobre ti. Elige de 1 a 10 preguntas, comparte el enlace y hasta 50 amigos adivinan tus respuestas. Sin registro ni app.'],
+    pt: [HOME_PAGE_TITLES.pt, 'Crie grátis um quiz de amigos sobre você. Escolha de 1 a 10 perguntas, compartilhe o link e até 50 amigos adivinham suas respostas. Sem cadastro nem app.'],
+  }),
+  '/challenge/library': Object.freeze({
+    ja: ['友達クイズの問題・お題一覧｜無料の10問パック｜わたし理解度診断', '友達クイズにそのまま使える問題とお題の一覧。初対面・学校・食べもの・休日・価値観・思い出など、9つの10問パックから選べます。無料・登録不要で、問題も選択肢も書きかえられます。'],
+    en: ['Friend Quiz Questions: 9 Free 10-Question Packs | Know Me Quiz', 'Ready-to-use questions for a friend quiz about yourself: school, food, days off, values, memories and more. Free, no sign-up, every question editable.'],
+    es: ['Preguntas para un quiz de amigos: 9 paquetes de 10 | ¿Cuánto me conoces?', 'Preguntas listas para un quiz de amigos sobre ti: escuela, comida, días libres, valores, recuerdos y más. Gratis, sin registro, y todas se pueden editar.'],
+    pt: ['Perguntas para quiz de amigos: 9 pacotes de 10 | Quanto você me conhece?', 'Perguntas prontas para um quiz de amigos sobre você: escola, comida, dias de folga, valores, memórias e mais. Grátis, sem cadastro, e dá para editar todas.'],
+  }),
+  '/about': Object.freeze({
+    ja: ['わたし理解度診断とは？友達に答えを当ててもらう無料クイズの紹介', '「わたし理解度診断」は、自分のことを友達に当ててもらう無料の友達クイズです。大切にしていること、理解度ボードのしくみ、運営者、感想・お問い合わせの送り方を紹介します。'],
+    en: ['What Is the Know Me Quiz? A Free Quiz Your Friends Answer About You', 'The Know Me Quiz is a free friend quiz: your friends guess your answers. See the idea behind it, how the leaderboard works, who runs it, and how to contact us.'],
+    es: ['¿Qué es este quiz? El quiz gratis en el que tus amigos adivinan tus respuestas', 'La idea de ¿Cuánto me conoces?, lo que valoramos, cómo funciona la tabla de clasificación, quién lo gestiona y cómo enviar comentarios o consultas.'],
+    pt: ['O que é este quiz? O quiz grátis em que seus amigos adivinham suas respostas', 'A ideia do Quanto você me conhece?, o que valorizamos, como funciona o ranking, quem administra o site e como enviar comentários ou dúvidas.'],
+  }),
+});
+
+// 題・説明と、同じ文を使っている OGP・X・構造化データをまとめて置きかえる（</head> より前だけ）。
+export function applySearchMeta(html, locale, page) {
+  const meta = SEARCH_META[page]?.[locale];
+  const end = html ? html.search(/<\/head>/i) : -1;
+  if (!meta || end < 0) return html;
+  const [title, description] = meta.map(escapeHtml);
+  const tag = (head, name, value) => head.replace(new RegExp(`(<meta (?:name|property)="${name}" content=")[^"]*(")`, 'i'), (whole, open, close) => open + value + close);
+  let head = html.slice(0, end);
+  const before = /<meta name="description" content="([^"]*)"/i.exec(head)?.[1];
+  head = head.replace(/<title>[^<]*<\/title>/i, () => `<title>${title}</title>`);
+  // トップの OGP の題は、シェアで見慣れた合言葉のまま
+  if (page !== '/') for (const name of ['og:title', 'twitter:title']) head = tag(head, name, title);
+  for (const name of ['description', 'og:description', 'twitter:description']) head = tag(head, name, description);
+  if (before) head = head.split(`"description":${JSON.stringify(before)}`).join(`"description":${JSON.stringify(meta[1])}`)
+    .split(`"description": ${JSON.stringify(before)}`).join(`"description": ${JSON.stringify(meta[1])}`);
+  return head + html.slice(end);
+}
 export const PACK_SLUGS = Object.freeze(questionPacks(false).map((pack) => pack.slug));
 // Related packs, chosen by theme (same in every language).
 export const RELATED_PACKS = Object.freeze({
@@ -125,6 +165,9 @@ export const GUIDE_LINKS_JA = Object.freeze([
   ['/guide/kind-questions-and-answer-check', 'みんなが楽しめる質問の選び方と、答え合わせのコツ'],
   ['/guide/family-quiz-questions', '家族・親子で遊ぶ理解度クイズ'],
   ['/guide/conversation-starter-questions', '会話のきっかけになる質問60'],
+  // 2026-12-22（見直し ③22）：ほかの読みものからのリンクが少なかった2本も、どのページからも行けるように
+  ['/guide/how-well-do-you-know-me-quiz', '「私のことどれだけ知ってる？」クイズとは'],
+  ['/guide/quiz-score-meaning', '理解度クイズは何点なら高い？'],
 ]);
 export function guideLinksJa(heading = '<h2>読みもの</h2>') {
   return heading + '<p>問題の選び方や、場面ごとの遊び方をまとめて<span style="white-space:nowrap">います。</span></p><ul class="wata-guide__reading">'
@@ -181,7 +224,7 @@ export function renderLibraryPackLinks(locale) {
 
 export function injectHomeCopy(html, locale) {
   if (!html || !SEARCH_COPY[locale] || html.includes('data-wata-guide="home"')) return html;
-  html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(HOME_PAGE_TITLES[locale])}</title>`);
+  html = applySearchMeta(html, locale, '/');
   const end = html.indexOf('<!-- /home-prerender -->');
   if (end < 0) return html;
   const mainEnd = html.lastIndexOf('</main>', end);
@@ -243,7 +286,8 @@ export function removeInfoCopy(html) {
   return end < 0 ? html : html.slice(0, start) + html.slice(end + INFO_CLOSE.length);
 }
 // Localized pages (en/es/pt) after translation: page is the path without the locale.
-export function injectSearchCopy(html, locale, page) {
+export function injectSearchCopy(source, locale, page) {
+  const html = page === '/' ? source : applySearchMeta(source, locale, page);
   if (INFO_COPY_PAGES[page]) return injectInfoCopy(html, locale, page);
   if (page === '/') return injectHomeCopy(html, locale);
   if (page === '/challenge') return injectChallengeCopy(html, locale);
@@ -412,7 +456,8 @@ export function renderIntlGuide(locale, key) {
     '@graph': [
       article
         ? { '@type': 'Article', headline: article.title, description, inLanguage: locale, datePublished: article.published || '2026-11-27', dateModified: article.modified || article.published || '2026-11-27', mainEntityOfPage: url, image,
-          author: { '@type': 'Organization', name: 'STREET BOARD GAME', url: ORIGIN + '/about' }, publisher: { '@type': 'Organization', name: 'STREET BOARD GAME', url: ORIGIN + '/' } }
+          // 2026-12-22（見直し ③23）：著者は、運営者情報の画面に出ている名前（英・西・葡の画面はローマ字）
+          author: { '@type': 'Person', name: 'Chiaki Hirakawa', url: `${ORIGIN}${prefix(locale)}/legal` }, publisher: { '@type': 'Organization', name: 'STREET BOARD GAME', url: ORIGIN + '/' } }
         : { '@type': 'CollectionPage', name: title, url, inLanguage: locale,
           hasPart: intlGuideKeys(locale).map((item) => ({ '@type': 'Article', headline: guide.articles[item].title, url: ORIGIN + intlGuidePath(locale, item) })) },
       { '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], index) => ({ '@type': 'ListItem', position: index + 1, name, item })) },
@@ -425,7 +470,8 @@ export function renderIntlGuide(locale, key) {
     ? article.parts.map((part) => card(section(part, locale))).join('')
       + card(`<p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(guide.playNow)} ▶</a></p><p><a href="${libraryPath}">${escapeHtml(guide.packsLink)}</a></p>`)
       + card(intlGuideLinks(locale))
-    : card(`<ul class="wata-guide__packs">${intlGuideKeys(locale).map((item) => `<li><a href="${intlGuidePath(locale, item)}">${escapeHtml(guide.articles[item].title)}</a><span>${escapeHtml(guide.articles[item].description)}</span></li>`).join('')}</ul>`)
+    : (guide.indexParts || []).map((part) => card(section(part, locale))).join('')
+      + card(`<ul class="wata-guide__packs">${intlGuideKeys(locale).map((item) => `<li><a href="${intlGuidePath(locale, item)}">${escapeHtml(guide.articles[item].title)}</a><span>${escapeHtml(guide.articles[item].description)}</span></li>`).join('')}</ul>`)
       + card(`<p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(guide.playNow)} ▶</a></p><p><a href="${libraryPath}">${escapeHtml(guide.packsLink)}</a></p>`);
   // An article other languages do not have links to their guide lists instead.
   const languages = INTL_GUIDE_LOCALES.filter((language) => language !== locale)

@@ -61,8 +61,8 @@ test('sitemapは正規URL・正確な更新日だけを掲載する', async () =
     }
   }
   // 各ページに実際に行った内容の更新日を記録する。
-  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/'), '2026-11-25');
-  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/challenge/library'), '2026-12-03'); // 2026-12-03 (Astra prev #2-14): the library catalogue changed (count, links)
+  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/'), '2026-12-22'); // 2026-12-22（見直し G3・③20）：題・説明を書き直した
+  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/challenge/library'), '2026-12-22'); // 2026-12-22（見直し ③20）：題・説明を書き直した
   // 2026-11-27 (Codex review 11/26 #2-5): the creator and guide titles now say what the page is for.
   for (const updatedUrl of [
     'https://www.streetboardgame.com/challenge',
@@ -70,7 +70,7 @@ test('sitemapは正規URL・正確な更新日だけを掲載する', async () =
     'https://www.streetboardgame.com/en/challenge-guide',
   ]) assert.equal(lastModifiedByUrl.get(updatedUrl), '2026-11-27', updatedUrl);
   // 2026-12-05（F1 Gemini 13）：英語のクイズ作成ページに英語の読みもののリンクを足した
-  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/en/challenge'), '2026-12-05');
+  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/en/challenge'), '2026-12-22');
   // Search-indexed locales only: ja (no prefix), en, es and pt (2026-11-15).
   assert.equal(locations.some((location) => /^https:\/\/www\.streetboardgame\.com\/(?!(?:en|es|pt)\/)[a-z]{2}(?:-[A-Za-z]+)?\//.test(location)), false);
   assert.equal(locationSet.has('https://www.streetboardgame.com/es/challenge'), true);

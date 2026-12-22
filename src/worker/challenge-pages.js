@@ -3,7 +3,7 @@
 import { injectLibraryCatalog } from '../challenge/library-catalog.js';
 import { hiddenQuestionIds, stripHiddenQuestions } from '../questions/hidden-public.js';
 import { personalizeRoomPage } from '../challenge/share-meta.js';
-import { injectChallengeCopy, setLibraryHeading } from '../content/search-copy.js';
+import { applySearchMeta, injectChallengeCopy, setLibraryHeading } from '../content/search-copy.js';
 import { applyChallengeLibraryMeta, selectQuestionDataScript, applyChallengeShareMeta } from './page-meta.js';
 
 const CHALLENGE_PAGE_PATHS = new Set([
@@ -40,7 +40,7 @@ export async function challengePageResponse(request, env, url, rawPath, path) {
     }
     const html = request.method === 'HEAD' ? null : await response.text();
     const localizedBody = html && path === '/challenge/library'
-      ? setLibraryHeading(injectLibraryCatalog(applyChallengeLibraryMeta(html)), 'ja')
+      ? setLibraryHeading(injectLibraryCatalog(applySearchMeta(applyChallengeLibraryMeta(html), 'ja', '/challenge/library')), 'ja')
       : html && path === '/challenge'
         ? injectChallengeCopy(applyChallengeShareMeta(html, url), 'ja')
         : html;
