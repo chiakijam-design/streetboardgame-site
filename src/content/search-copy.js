@@ -118,7 +118,7 @@ function choiceList(choices, copy, locale) {
 
 function questionList(questions, copy, locale = '') {
   const maker = (id) => `${locale && locale !== 'ja' ? '/' + locale : ''}/challenge?question=${encodeURIComponent(id)}`;
-  return `<ol class="wata-guide__questions">${questions.map((question) => `<li${question.id ? ` data-qid="${escapeHtml(question.id)}"` : ''}><b>${question.id ? `<a href="${escapeHtml(maker(question.id))}">${keepJaTail(escapeHtml(question.title), locale)}</a>` : keepJaTail(escapeHtml(question.title), locale)}</b><span>${escapeHtml(copy.ui.choices)}${choiceList(question.choices, copy, locale)}</span></li>`).join('')}</ol>`;
+  return `<ol class="wata-guide__questions">${questions.map((question) => `<li${question.id ? ` data-qid="${escapeHtml(question.id)}"` : ''}><b>${question.id ? `<a href="${escapeHtml(maker(question.id))}">${escapeHtml(question.title)}</a>` : escapeHtml(question.title)}</b><span>${escapeHtml(copy.ui.choices)}${choiceList(question.choices, copy, locale)}</span></li>`).join('')}</ol>`;
 }
 
 // 2026-12-22（見直し G4）：10問パックのページだけ、お題ごとのひとことと、実際の答えの割れ方を足す。
@@ -174,7 +174,7 @@ const SHARED_STYLE = '.wata-guide{text-align:start;font-family:inherit;font-weig
   + '.wata-guide h2{margin:0 0 10px;font-size:19px;line-height:1.45;font-weight:900;text-wrap:balance}'
   + '.wata-guide p{margin:0 0 10px;font-size:14px}.wata-guide ul,.wata-guide ol{margin:0 0 10px;padding-inline-start:1.3em;font-size:14px}.wata-guide li{margin:5px 0}'
   + '.wata-guide a{color:#B81745;font-weight:800;text-underline-offset:3px}'
-  + '.wata-guide__questions li b{display:block}.wata-guide__questions li>span{display:block;font-size:13px;color:#5b4b52}'
+  + '.wata-guide__questions li b{display:block;text-wrap:balance}.wata-guide__questions li>span{display:block;font-size:13px;color:#5b4b52}'
   + '.wata-guide__questions li>.wata-guide__stats{margin-top:2px;color:#9E1239;font-weight:800;font-variant-numeric:tabular-nums}.wata-guide__questions li>.wata-guide__note{margin:2px 0 10px;font-size:14px;color:#1A1A1A}.wata-guide .wata-guide__source{font-size:12px;color:#5b4b52}'
   + '.wata-guide__packs{list-style:none;padding:0!important}.wata-guide__packs li{padding:8px 0;border-top:1px dashed #c6b4bd}.wata-guide__packs a{display:inline-flex;align-items:center;min-height:32px}.wata-guide__packs span{display:block;font-size:13px;color:#5b4b52}.wata-guide .wata-guide__label{display:inline;font-size:14px;color:inherit}.wata-guide__packs li span span{display:inline;color:inherit}'
   + '.wata-guide__faq{margin:0}.wata-guide__faq dt{margin-top:12px;font-size:14px;font-weight:900}.wata-guide__faq dd{margin:4px 0 0;font-size:14px}'
