@@ -52,10 +52,12 @@ function resultView() {
     </section>
     ${state.error ? `<p class="challenge-error" role="alert">${escapeHtml(errorMessage(state.error))}</p>` : ''}
     <section class="challenge-role-swap" data-testid="challenge-role-swap" aria-labelledby="challenge-next-title">
-      <h2 id="challenge-next-title">${escapeHtml(challengeResultCopy(currentLocale, 'heading'))}</h2>
+      <h2 id="challenge-next-title" tabindex="-1">${escapeHtml(challengeResultCopy(currentLocale, 'heading'))}</h2>
+      <!-- 2026-12-22：11/02 の作り直しで消えていた、友達を誘う一言（10月まではボタンの文だった）を戻す -->
+      <p class="challenge-next-lead">${escapeHtml(challengeCopy(currentLocale, 'swap'))}</p>
       <div class="challenge-result-next-actions">
         <button class="challenge-primary" data-action="swap-roles">${escapeHtml(challengeResultCopy(currentLocale, 'same'))}</button>
-        <a class="challenge-secondary" href="${languagePrefix}/challenge">${escapeHtml(challengeResultCopy(currentLocale, 'fresh'))}</a>
+        <a class="challenge-secondary" data-action="start-fresh-quiz" href="${languagePrefix}/challenge">${escapeHtml(challengeResultCopy(currentLocale, 'fresh'))}</a>
       </div>
       <p>${escapeHtml(numberedCopy('同じ10問で、今度は私が出題する', result.answers.length))}</p>
       <p>問題と選択肢だけ引き継ぎます。元の出題者の正解は引き継がれません。</p>
@@ -103,6 +105,8 @@ function resultView() {
     </section>
     </details>
     <section class="challenge-panel">
+      <!-- 2026-12-22：答え合わせを読み終えた所（10月まで入口があった場所）から、上の「次は私が出題する」へ戻れるようにする。作るボタンは上の1組だけ -->
+      <a class="challenge-primary" href="#challenge-next-title" data-action="jump-next-quiz" data-testid="jump-to-next-quiz">${escapeHtml(challengeResultCopy(currentLocale, 'heading'))}<span aria-hidden="true">↑</span></a>
       <button class="challenge-secondary" data-action="retry-challenge">もう一度、答えを予想する</button>
       <p class="challenge-result-retry-note">${escapeHtml(result.participant?.rankingParticipating ? boardCopy(currentLocale, 'rule') : boardCopy(currentLocale, 'legacy'))}</p>
       <!-- 2026-11-27（Codex 見直し 11/26 ①-7）：再挑戦を始めると、前回の答えは出題者の回答管理から消える（途中でやめても）。先に知らせる -->

@@ -312,12 +312,15 @@
     }
     windowObject.trackEvent = function (name, params) {
       // 2026-12-05（F1 Codex 18）：答え合わせレポートの一言リンクから読みものへ進んだ回数（guide_link_open・名前や答えは入らない）
-      if (stopped || ['game_start', 'game_play', 'game_result', 'share', 'result_share_action', 'guide_link_open'].indexOf(name) === -1) return;
+      // 2026-12-22：答え終わった人が次のクイズを作って送るまで（next_quiz_…・action は same か fresh だけ。名前や問題は入らない）
+      var nextQuiz = /^next_quiz_(?:seen|jump|start|created|shared)$/.test(name);
+      if (stopped || (!nextQuiz && ['game_start', 'game_play', 'game_result', 'share', 'result_share_action', 'guide_link_open'].indexOf(name) === -1)) return;
       if (!jpBasicPreferenceReady()) { stop(); return; }
       var clean = {};
       Object.keys(values).forEach(function (key) { if (values[key].indexOf(params && params[key]) !== -1) clean[key] = params[key]; });
       // 2026-11-22（Gemini 見直し2）：結果のシェアの押し方（ボタンの種類と結果だけ。名前や答えは入らない）
       if (name === 'result_share_action') ['action', 'outcome'].forEach(function (key) { var v = params && params[key]; if (typeof v === 'string' && /^[a-z-]{1,24}$/.test(v)) clean[key] = v; });
+      if (nextQuiz && params && (params.action === 'same' || params.action === 'fresh')) clean.action = params.action;
       queue('event', name, Object.assign({ send_to: measurementId }, pageContext, clean)); load();
     };
     windowObject.addEventListener('storage', function (event) {

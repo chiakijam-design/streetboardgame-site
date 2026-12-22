@@ -11,12 +11,12 @@ import { submissionSourceMode } from '../../questions/question-language.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { QUESTION_COUNT, CREATOR_DRAFT_KEY, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState } from '../../../challenge_game.js';
-import { saveCurrentProgress, saveCreatorDraft, creatorDraft, keepEarlierDraft, takeEarlierDraft, moveAddress, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
-import { trackDailyResultAction } from '../analytics.js';
+import { saveCurrentProgress, saveCreatorDraft, creatorDraft, draftHasWork, keepEarlierDraft, takeEarlierDraft, moveAddress, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
+import { trackDailyResultAction, trackNextQuiz } from '../analytics.js';
 import { showNameRequired } from '../views/common.js';
 import { personalStorage } from '../views/personal.js';
 
-export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, toCreatorDraftCard, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap };
+export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, toCreatorDraftCard, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap, startFreshQuiz };
 
 function startCreate() {
   const name = cleanPlayerName(document.getElementById('creator-name')?.value);
@@ -58,6 +58,7 @@ function startCreate() {
     editingQuestion: false,
     editingOriginalCard: null,
     createKey: '',
+    nextQuizFrom: state.nextQuizFrom ? 'fresh' : '',
   };
   keepEarlierDraft(); // 2026-12-22（見直し ③8）：途中まで答えた前の下書きを上書きで消さない
   saveCreatorDraft(next);
@@ -192,6 +193,7 @@ function resumeCreate() {
     questionIndex,
     questionSubmissionConsent: draft.questionSubmissionConsent !== false,
     createKey: typeof draft.createKey === 'string' ? draft.createKey : '',
+    nextQuizFrom: ['same', 'fresh'].includes(draft.nextQuizFrom) ? draft.nextQuizFrom : '',
     editingQuestion: false,
     error: swap.replaced ? 'draft-question-replaced' : '',
   });
@@ -280,6 +282,7 @@ async function createChallengeRoom(answers) {
     if (!response.ok) throw new Error(data.error || 'create-failed');
     saveManageRoom(data.code, data.manageToken, data.room.creatorName, data.room.expiresAt);
     sendShareFunnel('created', currentLocale, data.code);
+    if (state.nextQuizFrom) trackNextQuiz('created', state.nextQuizFrom);
     removeStorage(CREATOR_DRAFT_KEY);
     replaceManageUrl(data.code, data.manageToken);
     setState({
@@ -346,6 +349,7 @@ function startRoleSwap() {
     return;
   }
   trackDailyResultAction('role_swap_started');
+  trackNextQuiz('start', 'same');
   const next = {
     mode: 'creator-edit',
     finishCount: 0,
@@ -367,8 +371,13 @@ function startRoleSwap() {
     editingQuestion: false,
     editingOriginalCard: null,
     createKey: '',
+    nextQuizFrom: 'same',
     error: '',
   };
+  // 2026-12-22：1問も答えていない下書き（一度「同じ問題で作る」を押して戻ったときなど）は、確かめずに置きかえる（③7 と同じ決まり）。
+  // 前は2回目に押すと、空の下書きを「途中から再開」か「削除」か選ぶ画面で止まっていた。
+  const saved = creatorDraft();
+  if (saved && !draftHasWork(saved) && saved.answers.every((answer) => answer == null)) removeStorage(CREATOR_DRAFT_KEY);
   if (creatorDraft()) {
     pendingRoleSwap = next;
     moveAddress(`${languagePrefix}/challenge`, { push: true });
@@ -384,4 +393,15 @@ function beginRoleSwap(next) {
   moveAddress(`${languagePrefix}/challenge?role=swap`, { push: Boolean(state.result) });
   saveCreatorDraft(next);
   setState(next);
+}
+
+// 2026-12-22：結果の「新しい問題で作る」は、答えたときの名前を引き継いで1問目から始める（トップの「作る」と同じ仕組み）。
+// 前はもう一度名前を入れる画面を通っていた。別のタブで開くとき・一時保存が使えないときは、今までどおり名前を入れる画面が開く。
+function startFreshQuiz(event) {
+  const name = cleanPlayerName(state.result?.participant?.name || state.participantName);
+  trackNextQuiz('start', 'fresh');
+  if (!name || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  try {
+    sessionStorage.setItem('watachan:creator-quick-start:v1', JSON.stringify({ mode: 'challenge', name, from: 'fresh', createdAt: Date.now() }));
+  } catch { /* 名前は次の画面で入れてもらう */ }
 }

@@ -49,7 +49,7 @@ import './src/analytics/client-share-actions.js';
 import './src/platform/qr-loader.js';
 import { creatorDraft, draftHasWork, saveCreatorDraft, watchBrowserBack, participantToken, paintRecentChallengeSave, manageHistory, replaceManageUrl } from './src/challenge-game/storage.js';
 import { setScreenTitle } from './src/challenge-game/copy.js';
-import { currentAdCandidate, scheduleDailyReportView, trackCurrentCreatorQuestionShown } from './src/challenge-game/analytics.js';
+import { currentAdCandidate, scheduleDailyReportView, scheduleNextQuizSeen, trackCurrentCreatorQuestionShown } from './src/challenge-game/analytics.js';
 import { prepareResultImage } from './src/challenge-game/result-image.js';
 import { loadingView, errorView } from './src/challenge-game/views/common.js';
 import { creatorEditView, createStartView } from './src/challenge-game/views/create.js';
@@ -115,6 +115,7 @@ let state = {
   answers: [],
   questionIndex: 0,
   creatorName: quickStart?.name || '',
+  nextQuizFrom: quickStart?.from || '',
   participantName: '',
   participantToken: roomCode ? participantToken(roomCode) : '',
   manageToken: initialManageToken,
@@ -162,7 +163,7 @@ function readCreatorQuickStart(expectedMode) {
     const name = cleanPlayerName(value?.name);
     const age = Date.now() - Number(value?.createdAt || 0);
     if (value?.mode !== expectedMode || !name || age < 0 || age > 10 * 60 * 1000) return null;
-    return { name };
+    return { name, from: value.from === 'fresh' ? 'fresh' : '' };
   } catch (error) {
     return null;
   }
@@ -228,6 +229,7 @@ function render() {
   bindEvents();
   if (state.mode === 'manage') paintRecentChallengeSave();
   scheduleDailyReportView();
+  scheduleNextQuizSeen();
   trackCurrentCreatorQuestionShown();
   if (state.mode === 'manage' && state.room && invitationImage.key !== invitationKey()) prepareInvitationImage();
   if (state.mode === 'result' && state.result && !state.resultImageUrl
