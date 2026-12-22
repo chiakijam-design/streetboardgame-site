@@ -11,7 +11,7 @@ import { submissionSourceMode } from '../../questions/question-language.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { QUESTION_COUNT, CREATOR_DRAFT_KEY, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState } from '../../../challenge_game.js';
-import { saveCurrentProgress, saveCreatorDraft, creatorDraft, keepEarlierDraft, takeEarlierDraft, moveAddress, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
+import { saveCurrentProgress, saveCreatorDraft, creatorDraft, draftHasWork, keepEarlierDraft, takeEarlierDraft, moveAddress, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
 import { trackDailyResultAction } from '../analytics.js';
 import { showNameRequired } from '../views/common.js';
 import { personalStorage } from '../views/personal.js';
@@ -21,7 +21,7 @@ export { startCreate, captureCreatorConsent, autoSaveCreatorEdit, saveCreatorQue
 function startCreate() {
   const name = cleanPlayerName(document.getElementById('creator-name')?.value);
   if (!name) return showNameRequired('creator-name', { creatorName: '' });
-  // 2026-12-04（Astra 見直し02）：「次は私が出題する」で引き継いだ短いクイズ（1〜9問）も、名前だけ変えて同じ問題・答えに戻る。
+  // 2026-12-04（Astra 見直し02）：「私のことも当ててみて」で引き継いだ短いクイズ（1〜9問）も、名前だけ変えて同じ問題・答えに戻る。
   if (state.renamingDraft && Array.isArray(state.cards) && validQuizLength(state.cards.length)) {
     const renamed = { ...state, creatorName: name, error: '', mode: 'creator-edit', editingQuestion: false, renamingDraft: false };
     saveCreatorDraft(renamed);
@@ -369,6 +369,10 @@ function startRoleSwap() {
     createKey: '',
     error: '',
   };
+  // 2026-12-22：1問も答えていない下書き（一度「私のことも当ててみて」を押して戻ったときなど）は、確かめずに置きかえる（③7 と同じ決まり）。
+  // 前は2回目に押すと、空の下書きを「途中から再開」か「削除」か選ぶ画面で止まっていた。
+  const saved = creatorDraft();
+  if (saved && !draftHasWork(saved) && saved.answers.every((answer) => answer == null)) removeStorage(CREATOR_DRAFT_KEY);
   if (creatorDraft()) {
     pendingRoleSwap = next;
     moveAddress(`${languagePrefix}/challenge`, { push: true });

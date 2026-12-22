@@ -51,16 +51,7 @@ function resultView() {
       <a class="challenge-secondary" href="#challenge-result-share" data-testid="jump-to-result-share">この結果をシェアしよう</a>
     </section>
     ${state.error ? `<p class="challenge-error" role="alert">${escapeHtml(errorMessage(state.error))}</p>` : ''}
-    <section class="challenge-role-swap" data-testid="challenge-role-swap" aria-labelledby="challenge-next-title">
-      <h2 id="challenge-next-title">${escapeHtml(challengeResultCopy(currentLocale, 'heading'))}</h2>
-      <div class="challenge-result-next-actions">
-        <button class="challenge-primary" data-action="swap-roles">${escapeHtml(challengeResultCopy(currentLocale, 'same'))}</button>
-        <a class="challenge-secondary" href="${languagePrefix}/challenge">${escapeHtml(challengeResultCopy(currentLocale, 'fresh'))}</a>
-      </div>
-      <p>${escapeHtml(numberedCopy('同じ10問で、今度は私が出題する', result.answers.length))}</p>
-      <p>問題と選択肢だけ引き継ぎます。元の出題者の正解は引き継がれません。</p>
-    </section>
-    <!-- 2026-11-22（本人の決定・Gemini 見直し21）：シェアは「次は私が出題する」のすぐ下に（結果を見て気持ちが上がったときに押せるように） -->
+    <!-- 2026-11-22（本人の決定・Gemini 見直し21）：シェアは結果のすぐ下に（結果を見て気持ちが上がったときに押せるように） -->
     <section class="challenge-panel challenge-result-share-panel">
       <div class="challenge-result-share-wrap">
         <section class="challenge-result-share" id="challenge-result-share" data-testid="challenge-result-share"
@@ -103,11 +94,21 @@ function resultView() {
     </section>
     </details>
     <section class="challenge-panel">
+      <!-- 2026-12-22（本人の決定）：答え合わせを読み終えた直後に、大きなボタン1つ。2択に分けない・場所を動かさない。
+        11/02 に答え合わせの前へ移して2択にしたら、押す率が 16〜26% から 3〜9% に落ちた。答え合わせの欄（details）は閉じられるので、その外に置く -->
+      <section class="challenge-role-swap" data-testid="challenge-role-swap" aria-labelledby="challenge-next-title">
+        <span class="challenge-section-label">おすすめ</span>
+        <h2 id="challenge-next-title">次は、あなたが出題者</h2>
+        <button class="challenge-primary" data-action="swap-roles">${escapeHtml(challengeCopy(currentLocale, 'swap'))}</button>
+        <p>${escapeHtml(numberedCopy('同じ10問で、今度は私が出題する', result.answers.length))}</p>
+        <p>問題と選択肢だけ引き継ぎます。元の出題者の正解は引き継がれません。</p>
+      </section>
       <button class="challenge-secondary" data-action="retry-challenge">もう一度、答えを予想する</button>
       <p class="challenge-result-retry-note">${escapeHtml(result.participant?.rankingParticipating ? boardCopy(currentLocale, 'rule') : boardCopy(currentLocale, 'legacy'))}</p>
       <!-- 2026-11-27（Codex 見直し 11/26 ①-7）：再挑戦を始めると、前回の答えは出題者の回答管理から消える（途中でやめても）。先に知らせる -->
       <p class="challenge-note" data-testid="retry-clears-answers">${escapeHtml(translateText('もう一度答えはじめると、前回の答えは出題者の回答管理に表示されなくなります。'))}</p>
       <button class="challenge-secondary" data-action="next-person">この端末で別の人が答える</button>
+      <a class="challenge-secondary" href="${languagePrefix}/challenge">新しいお題で作る</a>
       <a class="challenge-secondary" href="/challenge/ranking?room=${result.code}">理解度ボードを見る</a>
       <a class="challenge-secondary" href="/">トップへ戻る</a>
     </section>

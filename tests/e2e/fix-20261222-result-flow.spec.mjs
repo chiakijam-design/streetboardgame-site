@@ -17,7 +17,7 @@ async function play(page, name, choice, count = 2) {
   await expect(page.getByTestId('challenge-result-image')).toBeVisible();
 }
 
-test('G1：「同じ問題で作る」のあと「戻る」で自分の結果に戻れる', async ({ page, request }) => {
+test('G1：「私のことも当ててみて」のあと「戻る」で自分の結果に戻れる', async ({ page, request }) => {
   const { code } = await makeRoom(request);
   await page.goto('/about');
   await page.goto(`/challenge?room=${code}`);
@@ -30,6 +30,18 @@ test('G1：「同じ問題で作る」のあと「戻る」で自分の結果に
   await expect(page.locator('#challenge-result-score-title')).toHaveText('2/2問 正解');
   await page.goForward();
   await expect(page.getByTestId('creator-resume')).toContainText('もどる人');
+});
+
+test('「私のことも当ててみて」を押して何も答えずに戻り、もう一度押しても、確かめで止まらず1問目が開く', async ({ page, request }) => {
+  const { code } = await makeRoom(request);
+  await page.goto(`/challenge?room=${code}`);
+  await play(page, 'もう一度の人', 0);
+  await page.locator('[data-action="swap-roles"]').click();
+  await expect(page.locator('.challenge-hero h1')).toHaveText('もう一度の人さんのクイズを作成');
+  await page.goBack();
+  await page.locator('[data-action="swap-roles"]').click();
+  await expect(page.locator('.challenge-hero h1')).toHaveText('もう一度の人さんのクイズを作成');
+  await expect(page.locator('.challenge-q-number')).toHaveText('Q1/2');
 });
 
 test('G2：同じ端末で次の人が自分の名前で答えられ、前の人の結果と鍵は消えない', async ({ page, request }) => {
