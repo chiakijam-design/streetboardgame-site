@@ -11,7 +11,7 @@ import { submissionSourceMode } from '../../questions/question-language.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { QUESTION_COUNT, CREATOR_DRAFT_KEY, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState } from '../../../challenge_game.js';
-import { saveCurrentProgress, saveCreatorDraft, creatorDraft, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
+import { saveCurrentProgress, saveCreatorDraft, creatorDraft, draftHasWork, moveAddress, participantToken, saveManageRoom, removeStorage, replaceManageUrl } from '../storage.js';
 import { trackDailyResultAction } from '../analytics.js';
 import { showNameRequired } from '../views/common.js';
 import { personalStorage } from '../views/personal.js';
@@ -28,6 +28,8 @@ function startCreate() {
     return setState(renamed);
   }
   if (allCards.length < QUESTION_COUNT) return setState({ error: 'questions-unavailable' });
+  // 2026-12-22（見直し ③8）：途中まで答えた下書きがあるのに、確かめずに新しいクイズで上書きしない
+  if (draftHasWork(creatorDraft()) && !window.confirm(translateText('途中保存のクイズがあります。新しく作ると、途中保存は消えます。新しく作りますか？'))) return;
   const preferredPack = questionPackBySlug(preferredPackSlug, isEnglish);
   let packedCards = questionPackCards(allCards, preferredPackSlug, isEnglish, QUESTION_COUNT);
   // 2026-12-03 (Astra prev #1-11): as the pack page says, when some pack questions are under review, other public
@@ -359,7 +361,7 @@ function startRoleSwap() {
   };
   if (creatorDraft()) {
     pendingRoleSwap = next;
-    history.replaceState(null, '', `${languagePrefix}/challenge`);
+    moveAddress(`${languagePrefix}/challenge`, { push: true });
     setState({ ...next, mode: 'create', cards: [] });
     return;
   }
@@ -368,7 +370,8 @@ function startRoleSwap() {
 
 function beginRoleSwap(next) {
   pendingRoleSwap = null;
-  history.replaceState(null, '', `${languagePrefix}/challenge?role=swap`);
+  // 結果から直に来たときだけ履歴を足す（下書きを消してから続けるときは、もう足してある）
+  moveAddress(`${languagePrefix}/challenge?role=swap`, { push: Boolean(state.result) });
   saveCreatorDraft(next);
   setState(next);
 }

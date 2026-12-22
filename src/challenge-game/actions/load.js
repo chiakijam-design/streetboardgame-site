@@ -6,8 +6,9 @@ import { rememberShareArrival, sendShareFunnel } from '../../analytics/client-sh
 import { QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
 import { participantDraft, saveManageRoom, forgetManageRoom } from '../storage.js';
 import { stopResultFeedbackSequence } from '../views/result.js';
+import { refreshBoard } from '../views/board.js';
 
-export { loadRoom, loadManageRoom, loadRanking, loadResult };
+export { loadRoom, loadManageRoom, refreshManageRoom, loadRanking, loadResult };
 
 async function loadRoom() {
   setState({ loading: true, error: '' });
@@ -83,6 +84,18 @@ async function loadManageRoom() {
   } catch (error) {
     setState({ loading: false, mode: 'error', error: error.message });
   }
+}
+
+// 2026-12-22（見直し ③6）：「回答状況を更新」は画面を出したまま中身だけ取り直す（前は読み込み中の画面に替わり、
+// 見ていた位置が飛び、開いた詳細が全部閉じていた）。
+async function refreshManageRoom(button) {
+  if (button) button.disabled = true;
+  try {
+    await refreshBoard();
+  } catch (error) {
+    setState({ error: error.message });
+  }
+  document.querySelector('[data-action="refresh-manage"]')?.focus({ preventScroll: true });
 }
 
 async function loadRanking() {

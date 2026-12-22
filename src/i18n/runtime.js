@@ -33,6 +33,12 @@ export function protectUserCopy(values) {
   translator?.protect(values);
 }
 
+// 2026-12-22（見直し ③1）：この文の訳があるか（字のない「100」「♡」などは、訳がなくてもそのままでよい）
+export function hasTranslation(value) {
+  const raw = String(value ?? '');
+  return !isEnglish || !/\p{L}/u.test(raw) || Boolean(translator?.has(raw)) || translateText(raw) !== raw;
+}
+
 export function localizedAlert(message) { window.alert(translateText(message)); }
 export function localizedConfirm(message) { return window.confirm(translateText(message)); }
 
@@ -65,10 +71,11 @@ export function translateText(value) {
 // ("{0}問目、全10問", "{0}/10問 正解", the result image text). For a shorter quiz, translate the same sentence
 // with 10 and put the real total back into the one "10" of the translation. If that is not unambiguous, keep the source.
 function translateShortQuizCount(raw) {
-  const m = raw.match(/全(\d+)問|\/(\d+)問/);
+  // 2026-12-22（見直し B2）：途中保存の「Q1/3から再開できます」も、問題数によらず訳す
+  const m = raw.match(/全(\d+)問|\/(\d+)(?:問|から)/);
   const total = m && (m[1] || m[2]);
   if (!total || total === '10' || Number(total) > 10 || Number(total) < 1) return undefined;
-  const base = raw.replace(`全${total}問`, '全10問').replace(`/${total}問`, '/10問');
+  const base = raw.replace(`全${total}問`, '全10問').replace(`/${total}問`, '/10問').replace(`/${total}から`, '/10から');
   if (base === raw) return undefined;
   const translated = translateText(base);
   if (translated === base) return undefined;

@@ -4,14 +4,14 @@ import { currentLocale } from '../../i18n/runtime.js';
 import { trackAnalyticsEvent, trackGamePlay } from '../../analytics/events.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { AUTOMATIC_BOARD_POLICY, quizFeedbackSoundPlayer, state, setState } from '../../../challenge_game.js';
-import { saveCurrentProgress, saveCreatorDraft, saveParticipantDraft, participantDraftKey, participantToken, saveParticipantToken, removeStorage, pendingJoinKey, clearPendingJoin } from '../storage.js';
+import { saveCurrentProgress, saveCreatorDraft, saveParticipantDraft, participantDraftKey, participantToken, saveParticipantToken, keepEarlierParticipant, removeStorage, pendingJoinKey, clearPendingJoin } from '../storage.js';
 import { showNameRequired } from '../views/common.js';
 import { captureCreatorConsent, createChallengeRoom } from './creator.js';
 import { loadResult } from './load.js';
 import { answeredQuestionCount } from '../../challenge/length.js';
 import { cleanPlayerName } from '../../challenge/name.js';
 
-export { dailyResultAttempt, previousQuestion, answerQuestion, joinRoom, retryChallenge };
+export { dailyResultAttempt, previousQuestion, answerQuestion, joinRoom, retryChallenge, startNextPerson };
 
 let dailyResultAttempt = 0;
 
@@ -147,6 +147,8 @@ async function joinRoom() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'join-failed');
     clearPendingJoin(state.roomCode);
+    const earlierToken = participantToken(state.roomCode);
+    if (earlierToken && earlierToken !== data.participantToken) keepEarlierParticipant(state.roomCode, earlierToken);
     saveParticipantToken(state.roomCode, data.participantToken);
     sendShareFunnel('joined', currentLocale, state.roomCode);
     if (data.participant.submitted) {
@@ -176,6 +178,26 @@ async function joinRoom() {
   } catch (error) {
     setState({ loading: false, mode: 'join', error: error.message });
   }
+}
+
+// 2026-12-22（見直し G2）：1台のスマホを回して、次の人が自分の名前で参加する。前の人の名前・答え・結果は画面から外す。
+// 前の人の参加の鍵は、次の人が参加できたときに別の置き場へ移す（参加しないで開き直せば、今までどおり前の人の結果が開く）。
+async function startNextPerson() {
+  if (!state.result || state.loading) return;
+  setState({ loading: true, error: '' });
+  let room = state.room;
+  try {
+    const response = await fetch(`/api/challenge/rooms/${state.roomCode}`);
+    const data = await response.json();
+    if (response.ok) room = data.room;
+  } catch { /* つながらないときは、今の部屋の情報のまま名前の画面へ */ }
+  dailyResultAttempt += 1;
+  setState({
+    loading: false, answerPending: false, room, cards: room.cards, mode: 'join',
+    participantName: '', participantToken: '', answers: [], questionIndex: 0,
+    result: null, resultImageUrl: '', resultStoryUrl: '', resultImageBusy: false, resultImageError: '',
+  });
+  window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
 }
 
 async function retryChallenge() {

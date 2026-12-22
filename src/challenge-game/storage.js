@@ -8,7 +8,7 @@ import { CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_
 // 決めていたので、起動の最初に読むときだけ値がまだなく、30日を過ぎた記録も読んでいた。ここで先に決める。
 const MANAGE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
-export { saveCurrentProgress, saveCreatorDraft, creatorDraft, saveParticipantDraft, participantDraft, participantDraftKey, participantToken, saveParticipantToken, pendingJoinKey, clearPendingJoin, boardLaterItems, saveBoardLater, forgetBoardLater, saveManageRoom, forgetManageRoom, saveRecentChallenge, paintRecentChallengeSave, manageHistory, removeStorage, challengeUrl, manageUrl, replaceManageUrl };
+export { saveCurrentProgress, saveCreatorDraft, creatorDraft, saveParticipantDraft, participantDraft, participantDraftKey, participantToken, saveParticipantToken, keepEarlierParticipant, pendingJoinKey, clearPendingJoin, boardLaterItems, saveBoardLater, forgetBoardLater, saveManageRoom, forgetManageRoom, saveRecentChallenge, paintRecentChallengeSave, manageHistory, removeStorage, challengeUrl, manageUrl, replaceManageUrl, moveAddress, watchBrowserBack, draftHasWork };
 
 function saveCurrentProgress(patch) {
   if (state.mode === 'creator-answer' || state.mode === 'creator-edit') {
@@ -57,6 +57,11 @@ function creatorDraft() {
     : null;
 }
 
+// 2026-12-22（見直し ③7・③8）：1問も答えず、お題も直していない下書きは、確かめずに作り直してよい。
+function draftHasWork(draft) {
+  return Boolean(draft) && (draft.answers.some((answer) => Number.isInteger(answer)) || draft.cards.some((card) => card?.personalQuestion));
+}
+
 function saveParticipantDraft(value) {
   if (!state.roomCode) return;
   writeStorage(participantDraftKey(state.roomCode), {
@@ -96,6 +101,13 @@ function saveParticipantToken(code, token) {
       // The active game keeps its token in state even if neither store works.
     }
   }
+}
+
+// 2026-12-22（見直し G2）：この端末で別の人が参加したとき、前の人の参加の鍵は消さずに別の置き場へ移す（画面から開く入口は作らない）。
+function keepEarlierParticipant(code, token) {
+  const key = `watachan-challenge-earlier-tokens:${code}`;
+  const earlier = readStorage(key);
+  writeStorage(key, [token, ...(Array.isArray(earlier) ? earlier : [])].filter((item, index, list) => list.indexOf(item) === index).slice(0, 50));
 }
 
 // 2026-12-22（見直し ③11）：「挑戦する」を押したときに部屋ごとに1回だけ作る値。参加できたら消す。返事だけが途切れたときは、
@@ -233,8 +245,25 @@ function manageUrl(code) {
 }
 
 function replaceManageUrl(code, token) {
+  shownPage = pageOf(new URL(manageUrl(code), location.origin));
   if (typeof window.__WATACHAN_REPLACE_MANAGE_URL__ === 'function'
     && window.__WATACHAN_REPLACE_MANAGE_URL__(code, token, manageUrl(code))) return;
   const nextState = { ...(history.state || {}), [MANAGE_STATE_KEY]: { code, token } };
   history.replaceState(nextState, '', manageUrl(code));
+}
+
+// 2026-12-22（見直し G1）：結果から「同じ問題で作る」へ進むときは履歴を1つ足し、「戻る」で結果に戻れるようにする。
+// 画面はこのページの中で描きかえているので、戻る・進むで住所が変わったときは、その住所の画面を読み直して開く。
+// 見比べるのは道と部屋の番号だけ（計測の印などは、開いたあとに住所から外れることがある）。
+function pageOf(url) { return `${url.pathname}?room=${new URLSearchParams(url.search).get('room') || ''}`; }
+let shownPage = pageOf(location);
+function moveAddress(url, { push = false } = {}) {
+  if (push) history.pushState(null, '', url);
+  else history.replaceState(null, '', url);
+  shownPage = pageOf(new URL(url, location.origin));
+}
+function watchBrowserBack() {
+  window.addEventListener('popstate', () => {
+    if (pageOf(location) !== shownPage) location.reload(); // 「#」だけの移動はそのまま
+  });
 }

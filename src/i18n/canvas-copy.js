@@ -21,7 +21,7 @@ export function localizedCanvasContext(context, translate, direction = 'ltr') {
   });
 }
 
-export function collectProtectedUserCopy(state, sourceCards = []) {
+export function collectProtectedUserCopy(state, sourceCards = [], hasTranslation = null) {
   const values = [];
   const seen = new WeakSet();
   const sourceById = new Map(sourceCards.map((card) => [String(card.id), card]));
@@ -30,6 +30,11 @@ export function collectProtectedUserCopy(state, sourceCards = []) {
     seen.add(value);
     const custom = isCustomQuestionCopy(value);
     const source = sourceById.get(String(value.sourceId || value.id || ''));
+    // 2026-12-22（見直し ③1）：みんなのお題のように訳が一部の選択肢にしかないお題は、一部だけ訳さず、書いた人の文のまま出す
+    if (hasTranslation && typeof value.title === 'string' && Array.isArray(value.choices)) {
+      const texts = [value.title, ...value.choices].filter((text) => typeof text === 'string');
+      if (!texts.every((text) => hasTranslation(text))) values.push(...texts);
+    }
     for (const [key, item] of Object.entries(value)) {
       if (typeof item === 'string' && (/^(?:name|creatorName|participantName|hostName|subjectName|viewerName|playerName|displayName)$/.test(key)
         || inChat && /^(?:text|message|body|content)$/.test(key) || custom && ['title', 'text'].includes(key))) values.push(item);

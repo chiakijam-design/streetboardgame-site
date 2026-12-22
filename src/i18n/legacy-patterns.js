@@ -42,6 +42,8 @@ export function translatePattern(text) {
   if (match) return `${match[1]}’s result image`;
   match = text.match(/^(.+)さんの(.+)さん理解度、(\d+)\/10問正解、称号は(.+)$/);
   if (match) return `${match[1]} scored ${match[3]}/10 on ${match[2]}’s quiz and earned ${match[4]}.`;
+  match = text.match(/^(.+)さんの(.+)さん理解度、(\d+)\/(\d)問正解、称号は(.+)$/); // 2026-12-22（見直し ③3）：1〜9問のクイズの結果画像
+  if (match) return `${match[1]} scored ${match[3]}/${match[4]} on ${match[2]}’s quiz and earned ${match[5]}.`;
   match = text.match(/^(.+)さんの(.+)さん理解度、(.+)、称号は(.+)$/);
   if (match) return `${match[1]}’s ${match[2]} understanding result: ${match[3]}, title ${match[4]}.`;
   match = text.match(/^(.+)を正解に選ぶ$/);
@@ -62,5 +64,8 @@ export function translatePattern(text) {
   if (match) return `Close voting and go to Q${match[1]}`;
   match = text.match(/^Q(\d+)\/10から再開できます。この端末だけに保存されています。$/);
   if (match) return `Resume from Q${match[1]}/10. This draft is saved only on this device.`;
+  // 2026-12-22（見直し B2）：1〜9問のクイズの途中保存（上の「/10」の行は、訳のデータに残す文を選ぶ組み立ても見ているので残す）
+  match = text.match(/^Q(\d+)\/(\d)から再開できます。この端末だけに保存されています。$/);
+  if (match) return `Resume from Q${match[1]}/${match[2]}. This draft is saved only on this device.`;
   return text;
 }

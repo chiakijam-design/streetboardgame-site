@@ -25,7 +25,7 @@ function clientFunction(name) {
   return next<0?tail:tail.slice(0,next+1);
 }
 const code=['answerQuestion','createChallengeRoom','startRoleSwap','beginRoleSwap','deleteCreatorDraft','toCreatorDraftCard',
-  'finishConfirmationView','creatorDraft','resumeCreate','rankingView','understandingBoard','boardLaterView','boardLaterItems','saveBoardLater','forgetBoardLater','numberedCopy','manageUrl','replaceManageUrl','replaceUnavailableDraftCards','newCreateKey'].map(clientFunction).join('\n');
+  'finishConfirmationView','creatorDraft','draftHasWork','moveAddress','pageOf','resumeCreate','rankingView','understandingBoard','boardLaterView','boardLaterItems','saveBoardLater','forgetBoardLater','numberedCopy','manageUrl','replaceManageUrl','replaceUnavailableDraftCards','newCreateKey'].map(clientFunction).join('\n');
 const cards=Array.from({length:10},(_,i)=>({id:`T${i}`,sourceId:`T${i}`,title:`Topic ${i}`,choices:['A','B','C','D','E']}));
 function harness() {
   const values=new Map(),kv={async get(key,options={}){const v=values.get(key);return v?options.type==='json'?JSON.parse(v):v:null;},async put(key,v){values.set(key,String(v));}};
@@ -37,7 +37,8 @@ function harness() {
     captureCreatorConsent(){},trackGamePlay(){},trackDailyResultAction(){},sendShareFunnel(){},rememberShareArrival(){},
     changedQuestionCandidates:()=>[],saveManageRoom(){},removeStorage:key=>saved.delete(key),
     readStorage:key=>saved.get(key),saveCreatorDraft:v=>saved.set('draft',structuredClone(v)),
-    history:{state:null,url:'',replaceState(next,_,url){this.state=next;this.url=url;}},setState:patch=>Object.assign(context.state,patch),
+    shownPage:'',location:{origin:'https://local.test'},URL,URLSearchParams,
+    history:{state:null,url:'',pushed:[],pushState(next,_,url){this.pushed.push(url);this.replaceState(next,_,url);},replaceState(next,_,url){this.state=next;this.url=url;}},setState:patch=>Object.assign(context.state,patch),
     challengeUrl:code=>`https://local.test/challenge?room=${code}`,
     async fetch(path,options){requests++;return handleChallengeApi(new Request('https://local.test'+path,options),{CHALLENGE_KV:kv},path);},
   };
@@ -79,6 +80,8 @@ test('role swap with an unfinished draft shows the resume / delete choice; delet
   c.state.result={participant:{name:'Local player'},answers:cards.slice(0,3).map(card=>({card,correct:4,selected:2}))};
   c.startRoleSwap();assert.equal(c.state.mode,'create');assert.equal(h.saved.get('draft').creatorName,'Old maker','old draft kept');
   c.deleteCreatorDraft();assert.equal(c.state.mode,'creator-edit');assert.equal(c.state.cards.length,3);assert.equal(h.saved.get('draft').creatorName,'Local player');
+  // 2026-12-22（見直し G1）：結果から離れるときに履歴を1つだけ足す（「戻る」で結果に戻れる・二重に足さない）
+  assert.deepEqual(c.history.pushed,['/challenge']);assert.equal(c.history.url,'/challenge?role=swap');
   h.saved.set('draft',structuredClone(old));c.state.result={participant:{name:'P2'},answers:cards.slice(0,2).map(card=>({card,correct:4,selected:2}))};
   c.startRoleSwap();c.resumeCreate();assert.equal(c.state.creatorName,'Old maker','resume keeps the old quiz');assert.equal(c.pendingRoleSwap,null);
 });

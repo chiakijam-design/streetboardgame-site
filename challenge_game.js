@@ -37,7 +37,7 @@ import './src/ads/placement-policy.js';
 import './src/i18n/display-copy.js';
 import './src/challenge/insights.js';
 import './src/challenge/result.js';
-import { isEnglish, localizeDom, currentLocale, translateText, protectUserCopy, localizedAlert } from './src/i18n/runtime.js';
+import { isEnglish, localizeDom, currentLocale, translateText, protectUserCopy, hasTranslation, localizedAlert } from './src/i18n/runtime.js';
 import { questionReportCopy } from './src/i18n/question-report-copy.js';
 import { catalogLanguagesFor } from './src/questions/question-language.js';
 import { stripLocalePrefix } from './src/i18n/locales.js';
@@ -47,7 +47,7 @@ import './src/analytics/client-daily-actions.js';
 import './src/analytics/client-share-funnel.js';
 import './src/analytics/client-share-actions.js';
 import './src/platform/qr-loader.js';
-import { creatorDraft, participantToken, paintRecentChallengeSave, manageHistory, replaceManageUrl } from './src/challenge-game/storage.js';
+import { creatorDraft, draftHasWork, saveCreatorDraft, watchBrowserBack, participantToken, paintRecentChallengeSave, manageHistory, replaceManageUrl } from './src/challenge-game/storage.js';
 import { setScreenTitle } from './src/challenge-game/copy.js';
 import { currentAdCandidate, scheduleDailyReportView, trackCurrentCreatorQuestionShown } from './src/challenge-game/analytics.js';
 import { prepareResultImage } from './src/challenge-game/result-image.js';
@@ -92,7 +92,8 @@ const preferredPackSlug = currentUrl.searchParams.get('pack')?.trim() || '';
 const quickStart = readCreatorQuickStart('challenge');
 // 2026-11-21 (Codex review #6): when a draft already exists, starting from the home page shows the
 // start screen (with "resume" and "start a new one") instead of silently replacing the draft.
-const quickStartHasDraft = Boolean(quickStart && creatorDraft());
+// 2026-12-22：1問も答えていない下書きは、置きかえてよいのでそのまま作り始める。
+const quickStartHasDraft = Boolean(quickStart && draftHasWork(creatorDraft()));
 const hashManageToken = new URLSearchParams(location.hash.slice(1)).get('manage') || '';
 const entryManageState = history.state?.[MANAGE_STATE_KEY];
 const historyManageToken = entryManageState?.code === roomCode && /^[a-f0-9]{48}$/i.test(entryManageState.token || '') ? entryManageState.token : '';
@@ -179,6 +180,7 @@ function render() {
   const openPeople = sameView && state.mode === 'manage'
     ? new Set([...app.querySelectorAll('[data-participant-details][open]')].map((detail) => detail.dataset.participantDetails))
     : null;
+  const openCounts = Boolean(openPeople && app.querySelector('.challenge-all-distributions')?.open);
   // 2026-11-30：開いた「ほかの方法」は、同じ画面の描き直しでは開いたままにする。
   const shareMoreOpen = Boolean(sameView && app.querySelector('[data-result-share-more]')?.open);
   // 2026-12-09（本人）：答え終わって結果画面に入ったときは、答えていたときの位置（下の方）のままにせず、
@@ -189,7 +191,7 @@ function render() {
     state.resultDetailsOpen = app.querySelector('.challenge-result-details')?.open ?? state.resultDetailsOpen;
   }
   app.dataset.viewKey = viewKey;
-  protectUserCopy([...collectProtectedUserCopy(state, allCards), ...state.cards.filter(card => card.personalQuestion).flatMap(card => [card.title, ...card.choices])]);
+  protectUserCopy([...collectProtectedUserCopy(state, allCards, hasTranslation), ...state.cards.filter(card => card.personalQuestion).flatMap(card => [card.title, ...card.choices])]);
   document.documentElement.dataset.challengeMode = state.mode;
   const questionViewportKey = !state.editingQuestion
     && ['creator-edit', 'creator-answer', 'participant-answer'].includes(state.mode)
@@ -212,6 +214,7 @@ function render() {
   if (openPeople) app.querySelectorAll('[data-participant-details]').forEach((detail) => {
     detail.open = openPeople.has(detail.dataset.participantDetails);
   });
+  if (openCounts) app.querySelectorAll('.challenge-all-distributions').forEach((detail) => { detail.open = true; });
   const answerOwner = state.mode === 'participant-answer' ? app.querySelector('[data-testid="participant-answer-owner"]') : null;
   if (answerOwner) answerOwner.textContent = participantAnswerOwnerText(currentLocale, state.room?.creatorName);
   if (state.mode === 'creator-edit' && (state.personalView || state.editingQuestion || state.cards[state.questionIndex]?.personalQuestion)) {
@@ -328,6 +331,7 @@ async function bootChallenge() {
   }
   if (quickStart && state.mode === 'creator-edit') {
     state.cards = pickChallengeCards(allCards, QUESTION_COUNT).map(toCreatorDraftCard);
+    saveCreatorDraft(state); // 2026-12-22（見直し ③7）：1問も答えないうちに読み直しても「途中から再開」できるように
   }
   startChallengeMode();
 }
@@ -351,4 +355,5 @@ function startChallengeMode() {
 }
 
 localizeDom(document);
+watchBrowserBack();
 bootChallenge();
