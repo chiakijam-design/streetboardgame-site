@@ -15,11 +15,7 @@ export default {
     talk: 'Depois de revelar as respostas',
     talkLead: 'Quando os pontos aparecerem, uma pergunta a mais deixa o papo rendendo:',
     steps: 'Como usar este pacote',
-    stepsList: [
-      'Toque em "Criar um quiz com este pacote" e digite um nome de exibição (até 12 caracteres).',
-      'As perguntas do pacote aparecem uma por uma. Escolha a sua resposta em cada uma. Dá para terminar com qualquer quantidade entre 1 e 10 perguntas.',
-      'Mande o link de convite ou mostre o QR code. Até 50 pessoas podem responder o mesmo quiz.',
-    ],
+    stepsShort: 'Toque no botão, digite um nome e escolha suas respostas: vale terminar com 1 a 10 perguntas. Em [como jogar](/pt/challenge-guide) está cada passo.',
     related: 'Outros pacotes',
     allPacks: 'Ver todos os pacotes e perguntas →',
     otherLanguages: 'Outros idiomas',

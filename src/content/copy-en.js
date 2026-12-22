@@ -15,11 +15,7 @@ export default {
     talk: 'After the reveal',
     talkLead: 'Once the scores are in, a follow-up question keeps the conversation going:',
     steps: 'How to use this pack',
-    stepsList: [
-      'Tap "Make a quiz with this pack" and enter a display name (up to 12 characters).',
-      'The pack questions appear one by one. Pick your own answer for each. You can finish with anything from 1 to 10 questions.',
-      'Send the invite link or show the QR code. Up to 50 people can answer one quiz.',
-    ],
+    stepsShort: 'Tap the button, enter a name and pick your own answers: any number from 1 to 10 questions works. The [how-to-play page](/en/challenge-guide) shows every step.',
     related: 'More packs',
     allPacks: 'See every pack and question →',
     otherLanguages: 'Other languages',

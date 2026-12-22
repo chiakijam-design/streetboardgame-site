@@ -15,11 +15,7 @@ export default {
     talk: 'Después de ver las respuestas',
     talkLead: 'Cuando salgan los puntajes, una pregunta extra mantiene viva la conversación:',
     steps: 'Cómo usar este paquete',
-    stepsList: [
-      'Toca «Crear un quiz con este paquete» y escribe un nombre para mostrar (hasta 12 caracteres).',
-      'Las preguntas del paquete salen una por una. Elige tu propia respuesta en cada una. Puedes terminar con entre 1 y 10 preguntas.',
-      'Comparte el enlace de invitación o el código QR. Hasta 50 personas pueden responder el mismo quiz.',
-    ],
+    stepsShort: 'Toca el botón, escribe un nombre y elige tus respuestas: puedes terminar con entre 1 y 10 preguntas. En [cómo jugar](/es/challenge-guide) está cada paso.',
     related: 'Otros paquetes',
     allPacks: 'Ver todos los paquetes y preguntas →',
     otherLanguages: 'Otros idiomas',

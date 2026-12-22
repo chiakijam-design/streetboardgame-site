@@ -20,8 +20,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 50433,
-        "sha256": "d6a5bf1131efc3191358c69535e15f047a930bc1cbbcc077ba30c48b2d646997",
+        "length": 52415,
+        "sha256": "5707951f707bd206a368f65a1797073eee2857a23d885025748df7414e77475a",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -48,8 +48,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 76389,
-        "sha256": "0414783ad21ae24cc7c6471fa243c541296f3208ad14e21cd9e5e6fc1f7c4bc6",
+        "length": 77717,
+        "sha256": "8be433fb016b04a128884dd2190e525de2b04905103f0437777315315ed634f5",
         "lang": "ja",
         "title": "友だちに出す自分クイズを作る｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge",
@@ -132,8 +132,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 35872,
-        "sha256": "cadb4ca61c379e599d074c2e14b1b5fb3b6d2c0faffb0fac58c4570704777ced",
+        "length": 36284,
+        "sha256": "ef6e96f8c5d70ff6b6141e5a0306ad8c2dde17c6989485843a37c9b4b59e96fa",
         "lang": "ja",
         "title": "わたし理解度診断とは？友達に答えを当ててもらう無料クイズの紹介",
         "canonical": "https://www.streetboardgame.com/about",
@@ -160,8 +160,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 30805,
-        "sha256": "a02d3e0e41f0ea2cad8bae59fc4ae3c5cfe5f52289832550901bd99812fe1928",
+        "length": 31217,
+        "sha256": "2395aa59003d0172af2d80866f82c52f5e6f68c33b84358a6c2d1922679ad4e8",
         "lang": "ja",
         "title": "製品版｜私のこと、ちゃんと分かってるよね？",
         "canonical": "https://www.streetboardgame.com/product",
@@ -244,8 +244,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 51795,
-        "sha256": "2337d4164caadeff6dd1dd234ad5573b7b406c3cc1a07d1da9f28fb894ce4b96",
+        "length": 52207,
+        "sha256": "6669febc7ac62f17d69093578abe34da9a176eabc63f55c4e0f3c120f3356ef8",
         "lang": "en",
         "title": "Know Me Quiz | Free Quiz Maker for Friends",
         "canonical": "https://www.streetboardgame.com/en/",
@@ -272,8 +272,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 74957,
-        "sha256": "52f4284d4b633d8d6e62d98883add95203884e2a9b01b232726581600c7c3d29",
+        "length": 75369,
+        "sha256": "594ed759882bed611ff6e2af448dd21057c4953a33cf065a0a56f75934123772",
         "lang": "en",
         "title": "Make a quiz about yourself for your friends | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge",
@@ -384,8 +384,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 79055,
-        "sha256": "33bbe45c534d70553d97720ac73dc33f66b678ec847ee10b9ee41ba9025c1db7",
+        "length": 79467,
+        "sha256": "a330a963e83bb95675490777d7cbbc864f57333e3dd40a92bfdc001e89f37e67",
         "lang": "en",
         "title": "Friend Quiz Questions: 9 Free 10-Question Packs | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library",
@@ -440,8 +440,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 36886,
-        "sha256": "ab5322eb2ed0be4fe694f092491e5c6020a8f2540ec8f49527978d475ef44a64",
+        "length": 37298,
+        "sha256": "d873514428d771a71a5ca8651f26749a7c1766a79169a0dc6539d7686203b930",
         "lang": "en",
         "title": "What Is the Know Me Quiz? A Free Quiz Your Friends Answer About You",
         "canonical": "https://www.streetboardgame.com/en/about",
@@ -468,8 +468,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 31422,
-        "sha256": "16f9654bc5c3ca769909d30bb3e6b42cb37374162e98c95a9c1d10bb1cf18421",
+        "length": 31834,
+        "sha256": "92a055da583bf01689bbd75bbd69e096134ff62cdae2de5f8225d739fe46d97b",
         "lang": "en",
         "title": "Card game edition | How well do you know me?",
         "canonical": "https://www.streetboardgame.com/en/product",
@@ -496,8 +496,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 50868,
-        "sha256": "5391243058be62f5097ab6bb39404199ac4638e7fcaef034765b0085be1ce98c",
+        "length": 51280,
+        "sha256": "a8de1fe77dd40d1fc7db8aa9c2a7ce9e491516cf3da0d9639931da973d670b7e",
         "lang": "es",
         "title": "Know Me Quiz | Crea un quiz gratis para tus amigos",
         "canonical": "https://www.streetboardgame.com/es/",
@@ -524,8 +524,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 75228,
-        "sha256": "76b57077fa576c41da48bb4a7331e3e97a28e5fb8427b8349ef8bb2fa3fb14b0",
+        "length": 75640,
+        "sha256": "925f6214c65ed3ad23a79b3bb45aba6cb0cf7ec576536818f30a7ac5ca65c4cd",
         "lang": "es",
         "title": "Crea un cuestionario sobre ti para tus amigos | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge",
@@ -552,8 +552,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 79691,
-        "sha256": "492bc756558f0590dff789f277f97a0487da2beb13a4171899282afc25b71e6c",
+        "length": 80103,
+        "sha256": "dc04dfce1eca6cb9e2e673f243920ae6d1a69b15ac4dc156fad39a9a391bdc04",
         "lang": "es",
         "title": "Preguntas para un quiz de amigos: 9 paquetes de 10 | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library",
@@ -608,8 +608,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 37420,
-        "sha256": "6cfd92d923b98651a9b390c26ea1e193c2f527bc672b2ea930ffdd0bcc1f2b0d",
+        "length": 37832,
+        "sha256": "8f5986418fee657e14b9e07a4845e8d0932e2f1f605845b9366693de41391e6a",
         "lang": "es",
         "title": "¿Qué es este quiz? El quiz gratis en el que tus amigos adivinan tus respuestas",
         "canonical": "https://www.streetboardgame.com/es/about",
@@ -636,8 +636,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 31730,
-        "sha256": "96afc400b039f0e095650ef41b41938f6770ca2b6f12996d5cba16d252743de9",
+        "length": 32142,
+        "sha256": "f0ca3efa97bdea8528f0c38fe5f1db1a859a39b57cc797545afb1c8ec75c99c6",
         "lang": "es",
         "title": "Edición comercial | ¿Seguro que me conoces bien?",
         "canonical": "https://www.streetboardgame.com/es/product",
@@ -664,8 +664,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 50902,
-        "sha256": "4fdf24bbeb00e1750fadd463642d3b994db8d12d8053c0b754668d95ed78e6ba",
+        "length": 51314,
+        "sha256": "aaf26c594c1995c50b2749fde6d9027430c1ae4e860eac5400b2b2d51ff267b4",
         "lang": "pt",
         "title": "Know Me Quiz | Crie um quiz grátis para seus amigos",
         "canonical": "https://www.streetboardgame.com/pt/",
@@ -692,8 +692,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 75234,
-        "sha256": "c387d5b16b386eb557204113f4f09bb89ce957c31f209ab5d77b699461a26af1",
+        "length": 75646,
+        "sha256": "5a4745110814ca0c3b934c808a26e030f27a0d8a2c28638dbed01bceb10e49b1",
         "lang": "pt",
         "title": "Crie um quiz sobre você para seus amigos | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge",
@@ -720,8 +720,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 79888,
-        "sha256": "7916424998f432a594442cd35e04848e25e74b15e7bee103de47e8921d819763",
+        "length": 80300,
+        "sha256": "5a09dd7d3de92f9231e43ced5100b44b551b8fe4267385be3e41a2c12b61a6fc",
         "lang": "pt",
         "title": "Perguntas para quiz de amigos: 9 pacotes de 10 | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library",
@@ -776,8 +776,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 37147,
-        "sha256": "05bced3ac1af628ecd177b6f26c269be38857243a028cb5944cd2eecd6c6e5f9",
+        "length": 37559,
+        "sha256": "c69c611167866f21f9d6e06ca4f4e1494803ea58cbe28cfcabe0ac23e546969f",
         "lang": "pt",
         "title": "O que é este quiz? O quiz grátis em que seus amigos adivinham suas respostas",
         "canonical": "https://www.streetboardgame.com/pt/about",
@@ -804,8 +804,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 31418,
-        "sha256": "5364fc42862a17d6a209538ba1a479fc4fcc111fa1030f1ce1aa7a03652ba7dc",
+        "length": 31830,
+        "sha256": "d1f3aabc1912a257afced8057f82405654c3b0ea0f3775105318cc9d20136c32",
         "lang": "pt",
         "title": "Edição de cartas | Você me conhece bem mesmo, né?",
         "canonical": "https://www.streetboardgame.com/pt/product",
@@ -832,8 +832,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 16905,
-        "sha256": "bbb4055f56bbd20dd09f593900d7e4eed95ba0aac72b25f634c55c4da4f049f1",
+        "length": 21410,
+        "sha256": "4eead1dda921b63dfa81f6dc5f0e588b7e537113d85e03862a00e69e68632334",
         "lang": "ja",
         "title": "初対面でも答えやすい10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/easy-first-meeting",
@@ -860,8 +860,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 16898,
-        "sha256": "b3e1206e5e64109794d475779eef546fbf8c34195590b3c3fff3266c49bc7cdd",
+        "length": 20687,
+        "sha256": "3a0ab9c9d3bab256702bace9ae3c5891ccc282bb4cf86681ac58801fb608c455",
         "lang": "ja",
         "title": "学校・放課後の10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/school-after-school",
@@ -888,8 +888,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 16825,
-        "sha256": "2206cfa649f79812bb78291dd076ca862cd93ddbb2f864ee9308447cbc0be70b",
+        "length": 21356,
+        "sha256": "0826e1e24ae4ac8c13177f022082d7e2a915f498bb47ec4e3c571c43dff100dc",
         "lang": "ja",
         "title": "食べものの好み10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/food-preferences",
@@ -916,8 +916,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 16641,
-        "sha256": "6f156bc19f4f301fec64a6fd66fcb4faa90324c16f8079868237efdeed68cd04",
+        "length": 20089,
+        "sha256": "816c6c2b53bfac508b8f984003ce2ed6a46aea4d6a432978948db05e7a3f26f5",
         "lang": "ja",
         "title": "わたしのトリセツ10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/my-manual",
@@ -944,8 +944,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 16857,
-        "sha256": "ddd7a62fdf85b399927cd1611f83069486c71a8a1610c52e4a92c5f5f11f1376",
+        "length": 20785,
+        "sha256": "b1cda7ac8cf1ffb6dc6dce42625ba7154d446d3ee2d86018c6783ff85ae9773c",
         "lang": "ja",
         "title": "意外な一面が分かる10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/unexpected-side",
@@ -972,8 +972,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 16759,
-        "sha256": "6adccdd10b581fe1ca25db3b742b1ca627b09595573a16850585bad485faba1c",
+        "length": 19681,
+        "sha256": "66fd5dcea168f0e6a018464424c243ed0b7ca1185b382a22156bc7a71759a4ac",
         "lang": "ja",
         "title": "休日とおでかけの10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/holiday-outings",
@@ -1000,8 +1000,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17053,
-        "sha256": "dbe70d57c6c39fbebae15e9a5d6f84cb4289b43bcc77a8c0a26bd30d1ddfffcb",
+        "length": 21396,
+        "sha256": "b945e2febfe6a9830bf0f11a8a6b06a6a8ff7a6d4bc5242c1f1e7267204c56c7",
         "lang": "ja",
         "title": "スマホ・SNS・推しの10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/smartphone-social-fandom",
@@ -1028,8 +1028,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 16625,
-        "sha256": "10f1484da27f61db31958c5e2e59aa07dbe78e99ecf4a2827b68504bfe532103",
+        "length": 20527,
+        "sha256": "47a8fab1d6393e09cde9adc55f31b868fb551d4b514dc3fc3a40745dbe1816a6",
         "lang": "ja",
         "title": "価値観と未来の10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/values-future",
@@ -1056,8 +1056,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 16671,
-        "sha256": "cea2baddd312332e16176c1c768b5e77a2d99b7289538bba797019c3b8109985",
+        "length": 21204,
+        "sha256": "975e70f11b190dee5a6cb9e18ef4cc0f80d32cdac532c5c4acc3f37503637762",
         "lang": "ja",
         "title": "思い出と昔の自分10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/memories-past",
@@ -1084,8 +1084,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17681,
-        "sha256": "1eb27e718f3f431a456bc6003b94ffc1280fc20cdf45d017a7d8b05508ddb382",
+        "length": 19444,
+        "sha256": "82f22f6b9aaa04e53117afa4bef5e7209eac7fe17d72488104a7a6c561faea24",
         "lang": "en",
         "title": "10 easy questions for new friends | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library/easy-first-meeting",
@@ -1112,8 +1112,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17972,
-        "sha256": "b528657d14851fec970c056f8e76b9de9216616f0b20779ece448d9d2f3eab65",
+        "length": 19616,
+        "sha256": "ecede63645a9cbd6fc779dcc7e1c4b5cd60b192ed1edeaabe1a376a9768f1ac8",
         "lang": "en",
         "title": "10 school and after-school questions | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library/school-after-school",
@@ -1140,8 +1140,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17609,
-        "sha256": "0775a292cc65399dfe42a14f55b1365a58155ff6f902be0b77517c41bb6c8378",
+        "length": 19313,
+        "sha256": "d6a8bf89ac45d85d36ff1e6c643ed6df8ab885f40782446db06104e3a01cc819",
         "lang": "en",
         "title": "10 questions about food preferences | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library/food-preferences",
@@ -1168,8 +1168,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17484,
-        "sha256": "d4e1ba5541239e8954d0884f3c179897831acdbf98fd474e9c997c6bab6f1820",
+        "length": 19203,
+        "sha256": "abd89fe03ff656950cf2f1042e15faceffd1962903eaf10add4817fda642d372",
         "lang": "en",
         "title": "10 questions for my personal manual | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library/my-manual",
@@ -1196,8 +1196,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17815,
-        "sha256": "dffc7b83b04f6f4db295aa9bc39496453da9d164baaf130314adaed4936b6ad7",
+        "length": 19484,
+        "sha256": "c114a200d5cd4c1b39ea5e0506edd2897eb76115de3f5105cce3bb523a215fc2",
         "lang": "en",
         "title": "10 questions that reveal a surprising side | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library/unexpected-side",
@@ -1224,8 +1224,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17729,
-        "sha256": "385adf24fd783cd7852ffb6e3a41a5a2798184314c0a2e64c96967d66fd86a3f",
+        "length": 19373,
+        "sha256": "c2a7f41f0972d6aa5067433421e0bee91e7b2b8f0276e1563361fa2ac3909e77",
         "lang": "en",
         "title": "10 questions about days off and outings | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library/holiday-outings",
@@ -1252,8 +1252,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18169,
-        "sha256": "f31d71a3e22b624cd010cc88cf83e7779221b571ed975b7aa54f5893f8ab4257",
+        "length": 19733,
+        "sha256": "62eb8706455ddaf5624f1bd81d24b976861d0e90ca7c3294c3da4637ac8d73b3",
         "lang": "en",
         "title": "10 questions about phones, social media, and fandoms | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library/smartphone-social-fandom",
@@ -1280,8 +1280,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17557,
-        "sha256": "073497325773871d69f1e0ed45c08ef6cae6596d63bacdeb1d10089a300eb0ed",
+        "length": 19187,
+        "sha256": "7f724c387c934e724af969c67806fc2a684b4626ff9b6f00b3915266c30b073e",
         "lang": "en",
         "title": "10 questions about values and the future | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library/values-future",
@@ -1308,8 +1308,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17781,
-        "sha256": "124572eae4fb127cc78e048004b2802c1d6d3afb948511e96a9d256712aa0225",
+        "length": 19417,
+        "sha256": "4fe4fd2703b4510b726523350f93a11a7f28127960b297c541bbde07b60e1594",
         "lang": "en",
         "title": "10 questions about memories and my younger self | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library/memories-past",
@@ -1336,8 +1336,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18026,
-        "sha256": "3a41bb05aefb690af0b71c5349f72656d1fe2d3e49b6d58e2f3047cbd4c922a8",
+        "length": 19720,
+        "sha256": "7c2db3e7adc193991cf41f76163a46aa28be9ece6c1fd025b3212a81367e70e7",
         "lang": "es",
         "title": "10 preguntas fáciles para nuevos amigos | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library/easy-first-meeting",
@@ -1364,8 +1364,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18430,
-        "sha256": "ded3f571f8b70ace49e12c43b364d82208d981096fd60ecfbe40f5d4a3dcaafe",
+        "length": 20030,
+        "sha256": "f2ef1817974b93ddf2ce77c05b7c1c382fdd3924b90b9cabf3c789e6aa61d2ac",
         "lang": "es",
         "title": "10 preguntas sobre la escuela y después de clase | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library/school-after-school",
@@ -1392,8 +1392,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17854,
-        "sha256": "e1c05ff4bd499027b7e1c08c6550d9c2250dbe756a1e3cf0f15e28bded807cf9",
+        "length": 19511,
+        "sha256": "b24ea1b353eb1d79a4a125f962ccce01cf02417df9aab658f79396cfd42e4e30",
         "lang": "es",
         "title": "10 preguntas sobre gustos culinarios | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library/food-preferences",
@@ -1420,8 +1420,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17783,
-        "sha256": "bc7f5169db22684b5b9c3fb6d3d933c98a0601627c3ee2f62e88203f18399a90",
+        "length": 19385,
+        "sha256": "61c42793bf1428304da413b559fa32db348d12c26619ee529190291ea37d577a",
         "lang": "es",
         "title": "10 preguntas para mi manual personal | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library/my-manual",
@@ -1448,8 +1448,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18144,
-        "sha256": "02ded3b1b0e13c28747f0ef1e9272cbf0437fa55fa0a050cf48c45a4000ec5f1",
+        "length": 19751,
+        "sha256": "693188e462b3cb230a2e1e10ffb4714607b81c84a7c2012eba5a2c9753f7b932",
         "lang": "es",
         "title": "10 preguntas para descubrir una faceta sorprendente | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library/unexpected-side",
@@ -1476,8 +1476,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18016,
-        "sha256": "8577986c229fc33351934fc523a8a176c49b1c174b442f017ea5c1e6aaf5f0c4",
+        "length": 19558,
+        "sha256": "90401f7dc871a4ff07264749a4f9d48376d6547f2c9214d71bcfc224b6cebbb0",
         "lang": "es",
         "title": "10 preguntas sobre días libres y salidas | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library/holiday-outings",
@@ -1504,8 +1504,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18652,
-        "sha256": "d52f4b466c0453423779d5df8021af3d1aee13d67302dab2255d89e5ed1ec656",
+        "length": 20179,
+        "sha256": "dd239e50c7e81d7a2a5f2ee5763cd7fa166290627c87bd30ad867b58693ebd1f",
         "lang": "es",
         "title": "10 preguntas sobre celulares, redes sociales y aficiones | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library/smartphone-social-fandom",
@@ -1532,8 +1532,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17892,
-        "sha256": "ed26c1a93902dc00e0ef57a1bd7572b94ecaad4a0b352455f0ab2ed3a79c99f0",
+        "length": 19492,
+        "sha256": "1a080934d47bd828c5dee9a7ac4a4e492e5f6199fce0c1345904b3a009a2ff34",
         "lang": "es",
         "title": "10 preguntas sobre valores y el futuro | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library/values-future",
@@ -1560,8 +1560,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18083,
-        "sha256": "f0b16e3b3b47954d9ba24360f069990fbbec7cc04de969e46369b826cafcf5c7",
+        "length": 19712,
+        "sha256": "ed3ab739a2b7d3607147945c25336fb33e477dea1df6a512c515285e1c871ad0",
         "lang": "es",
         "title": "10 preguntas sobre recuerdos y mi yo de antes | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library/memories-past",
@@ -1588,8 +1588,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18191,
-        "sha256": "56a3a8636c47b4c456e238128f480d11ca5ad7d3b53a556feaae2ef2d28bd2a9",
+        "length": 19889,
+        "sha256": "9720fab2e56ac0d2f3119596f23f4dc230627e78b7e73331f98be27a16a68de6",
         "lang": "pt",
         "title": "10 perguntas fáceis para novos amigos | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library/easy-first-meeting",
@@ -1616,8 +1616,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18517,
-        "sha256": "796ed8956e7bbac55bc59b6e38d7d50539e09aff67b3d3a5c87ad0f85361dc2a",
+        "length": 20121,
+        "sha256": "517119419c705c9383029fbf0d1cd383fa0ca0b80312f8d3d7874ce3b1053010",
         "lang": "pt",
         "title": "10 perguntas sobre a escola e depois das aulas | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library/school-after-school",
@@ -1644,8 +1644,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18085,
-        "sha256": "680303e9ef7ffdf0d3181477189cdb4e2c1491206d4836382eff5128cdf4fa0e",
+        "length": 19696,
+        "sha256": "8c465abca65abef03ec1ae84648562d2684626920f518ef1d2845f0aa4096bee",
         "lang": "pt",
         "title": "10 perguntas sobre preferências alimentares | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library/food-preferences",
@@ -1672,8 +1672,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17990,
-        "sha256": "9acbf2565b949784b1f2b9c1e794696d3a9adab8dd9db51bc2792973a942b8dc",
+        "length": 19554,
+        "sha256": "b5d33954ad7c765c3b08ec55976862bafa0bebaca1bd0504d944c35835a4fc1d",
         "lang": "pt",
         "title": "10 perguntas para o meu manual pessoal | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library/my-manual",
@@ -1700,8 +1700,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18253,
-        "sha256": "93c9e92dcb2f0f117cade98102482620c40836e65784559fbd3968041bc6a3b1",
+        "length": 19832,
+        "sha256": "b6d9b13a6aa836687d3c4e44f5c3f9c762d8d71e3fa3ed938917e983c91c12b1",
         "lang": "pt",
         "title": "10 perguntas que revelam um lado surpreendente | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library/unexpected-side",
@@ -1728,8 +1728,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18195,
-        "sha256": "3be2ace711f2628a2f3a222ffb4774da52259b608e737a5349d55da075512f1c",
+        "length": 19702,
+        "sha256": "8003dbce956efd8f80f93fa0e76cdcc7041c242e76a040bbd0c9d15a7b396d25",
         "lang": "pt",
         "title": "10 perguntas sobre dias de folga e passeios | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library/holiday-outings",
@@ -1756,8 +1756,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18746,
-        "sha256": "52c703a1ac6d69be22dcae293b2b6908d800500988c9b8829a63c9d852da1e91",
+        "length": 20291,
+        "sha256": "8b3ac5d88588d86ce9f9da1c15110fb61a4b3caded2e25a3f65c8d52cf2da1b2",
         "lang": "pt",
         "title": "10 perguntas sobre celulares, redes sociais e interesses | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library/smartphone-social-fandom",
@@ -1784,8 +1784,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18076,
-        "sha256": "d5c20a84e91a7a37638f43cd1a40deb997aa0708becadc4cf1ab2c87831f2bca",
+        "length": 19634,
+        "sha256": "f463eea9b3c0143048cfacc544a4692ef6a188e487a6a5b62c4b167ddb2128d4",
         "lang": "pt",
         "title": "10 perguntas sobre valores e o futuro | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library/values-future",
@@ -1812,8 +1812,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18254,
-        "sha256": "0c3e245e8798315d4a18cb9d39ef94f338b6cbdf22101907c416909c32927cf9",
+        "length": 19837,
+        "sha256": "645c22bf4c0243476797867c931b1562cdcbbdbb0885be8b7c3df28c55b450ab",
         "lang": "pt",
         "title": "10 perguntas sobre memórias e o meu eu de antes | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library/memories-past",
@@ -2288,8 +2288,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 12908,
-        "sha256": "bf51ca33c2c8dc7a39d14f54aa2a0fb615d5711468f6d0e1a43dc597129562ca",
+        "length": 13320,
+        "sha256": "78ac5bb10f70235bcc806e7be64ff41d1933e0dd2ca6b0bba8ebdd431707dcd5",
         "lang": "en",
         "title": "Guides: question ideas and ways to play | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/guide/",
@@ -2316,8 +2316,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 23610,
-        "sha256": "7673931d743d364b90a2f28585177e7cc1a15d4a59bc262c1c02cd8dd43cf3ca",
+        "length": 24022,
+        "sha256": "ffba0ee615fdef5e59057cf5454fb42972ccefa00eed0f909f398bc6c0335380",
         "lang": "en",
         "title": "40 “How Well Do You Know Me?” Questions for Friends",
         "canonical": "https://www.streetboardgame.com/en/guide/how-well-do-you-know-me-questions",
@@ -2344,8 +2344,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21181,
-        "sha256": "07637b8ce2eb23559d1d1537af47818d8d90a4eb9ae92e7960e92487b7e84443",
+        "length": 21593,
+        "sha256": "9a59145de46694f74e89243940c709b54b893b4b466d2dbf6eb53d0f427790ff",
         "lang": "en",
         "title": "How Well Do You Know Me? Quiz Ideas for Friends, Couples and Coworkers",
         "canonical": "https://www.streetboardgame.com/en/guide/quiz-ideas-for-friends-couples-coworkers",
@@ -2372,8 +2372,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21077,
-        "sha256": "e7f0baf21f497fac6c759d037bebbad8213bbd7ca20364d9068d05597730cd5d",
+        "length": 21489,
+        "sha256": "cef2d480f906823c8019513eafe48aa6b93f6013253f0c61c5c1d35c89ab06db",
         "lang": "en",
         "title": "After the Reveal: What to Talk About Once Friends See Your Quiz Answers",
         "canonical": "https://www.streetboardgame.com/en/guide/after-the-reveal-conversation-ideas",
@@ -2400,8 +2400,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 13149,
-        "sha256": "4bed8d315f6cfc73232e92701ec5c53af5551ef5d10aa2cae740f13d9c3d9318",
+        "length": 13561,
+        "sha256": "bfa2040d5af728170ccf11f8fa1abeecb4301e61113ff9660e74ae1f21fb4697",
         "lang": "es",
         "title": "Guías: ideas de preguntas y formas de jugar | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/guide/",
@@ -2428,8 +2428,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 23970,
-        "sha256": "6640ed9d3e8501bc56cd5f54ae5504c2c95bf8179634cec3391029709f91480b",
+        "length": 24382,
+        "sha256": "11c9959c64b87b126d0d40043972d0b8991c4ec53ab80b5e9d9ca0e8e3618215",
         "lang": "es",
         "title": "40 preguntas de “¿Cuánto me conoces?” para tus amigos",
         "canonical": "https://www.streetboardgame.com/es/guide/preguntas-cuanto-me-conoces",
@@ -2456,8 +2456,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21507,
-        "sha256": "2a3cca804cd697c1504faca433e3c2340ae1a8f068f607bc1e11f12ff3f8efe3",
+        "length": 21919,
+        "sha256": "2abdee98ba9d45e4d63ad9c5fceae8ea8fe3f67ffd668a422edf8320f876b42d",
         "lang": "es",
         "title": "¿Cuánto me conoces? Ideas para jugar con amigos, pareja y compañeros",
         "canonical": "https://www.streetboardgame.com/es/guide/preguntas-para-amigos-pareja-companeros",
@@ -2484,8 +2484,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 13109,
-        "sha256": "b1333b196ac1c02b0cc5a3667745470241577e8e483d22a92066d8565e45e546",
+        "length": 13521,
+        "sha256": "bfc100258e16c4e7907aff2da5c2bb8cfb3f77a43fe909af7dee4fb02a1233b3",
         "lang": "pt",
         "title": "Guias: ideias de perguntas e jeitos de jogar | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/guide/",
@@ -2512,8 +2512,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 24353,
-        "sha256": "192844df782e2fd53021ab056ffb183d54964fbeabb508fb30f222ff8c3ef6da",
+        "length": 24765,
+        "sha256": "02a4dae1550b2d26c18d8176423c18570efa2b47c2e16424a60da52259ac11f2",
         "lang": "pt",
         "title": "40 perguntas de “Quanto você me conhece?” para mandar aos amigos",
         "canonical": "https://www.streetboardgame.com/pt/guide/perguntas-quanto-voce-me-conhece",
@@ -2540,8 +2540,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21526,
-        "sha256": "41d88e38a93defc72b9f39d3b1c408816be8969ca06c198bb0ca56a0c097e9d1",
+        "length": 21938,
+        "sha256": "1b066b7e97f76df1bbff105abfa83782f95ff872fbfe3649f485bacaa66ccd5d",
         "lang": "pt",
         "title": "Quanto você me conhece? Ideias para jogar com amigos, casal e colegas",
         "canonical": "https://www.streetboardgame.com/pt/guide/perguntas-para-amigos-casal-colegas",
@@ -3484,8 +3484,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 76389,
-        "sha256": "0414783ad21ae24cc7c6471fa243c541296f3208ad14e21cd9e5e6fc1f7c4bc6",
+        "length": 77717,
+        "sha256": "8be433fb016b04a128884dd2190e525de2b04905103f0437777315315ed634f5",
         "lang": "ja",
         "title": "友だちに出す自分クイズを作る｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge",
@@ -4185,8 +4185,8 @@
         "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
-        "length": 74640,
-        "sha256": "d8898233c1860963d56a2ff93c267e6e075cdc0048bb351e7b28fb17a756f06e",
+        "length": 75052,
+        "sha256": "6a92c86661a62b35b2d4e3830221a0d79f33415b2f2a86fbde9434fde397c45c",
         "lang": "en",
         "title": "テスト太郎&#39;s challenge | How well do you know me?",
         "canonical": "https://www.streetboardgame.com/en/challenge",
@@ -4214,8 +4214,8 @@
         "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
-        "length": 74674,
-        "sha256": "c60dbff99824b3c7756e56c880d548b0bd07969f0e39b64435d5fa7d580c4c75",
+        "length": 75086,
+        "sha256": "0136512a276c6c9a80500934580b31a7ddc9b877ae599296da6c8c54bda2bc91",
         "lang": "en",
         "title": "Make a quiz about yourself for your friends | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge",
@@ -4726,8 +4726,8 @@
         "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
-        "length": 76341,
-        "sha256": "e80603f935e375daac746e0924c4873b5aac0df83fdb145624ada3e50a5c2fb4",
+        "length": 77669,
+        "sha256": "703a1c2881b9a8a53883d17af0fd1bdc0aee16bb76387d05597f2dc22b118b1e",
         "lang": "ja",
         "title": "テスト太郎さんからの挑戦｜私のこと、ちゃんと分かってるよね？",
         "canonical": "https://www.streetboardgame.com/challenge",
@@ -4755,8 +4755,8 @@
         "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
-        "length": 76350,
-        "sha256": "3a579b7ba5de6a789573d31c316d637de0799bb346d9cd4d020dbe47f079432b",
+        "length": 77678,
+        "sha256": "bdc45615a4a03a882f736e8cd24bb41cd37dcb7398aa879b137e39af8c328c1c",
         "lang": "ja",
         "title": "友だちに出す自分クイズを作る｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge",
@@ -4784,8 +4784,8 @@
         "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
-        "length": 76137,
-        "sha256": "47e1d0f2fc6faf3f9981bb5613129710c56bee2e6875dbef53efe7dffa2216c0",
+        "length": 77465,
+        "sha256": "e38f94ac71f5a07defba458fc1ce7aedec35fbc250dc0c6b8964928a53c7f065",
         "lang": "ja",
         "title": "友だちに出す自分クイズを作る｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge",
@@ -5125,8 +5125,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 35872,
-        "sha256": "cadb4ca61c379e599d074c2e14b1b5fb3b6d2c0faffb0fac58c4570704777ced",
+        "length": 36284,
+        "sha256": "ef6e96f8c5d70ff6b6141e5a0306ad8c2dde17c6989485843a37c9b4b59e96fa",
         "lang": "ja",
         "title": "わたし理解度診断とは？友達に答えを当ててもらう無料クイズの紹介",
         "canonical": "https://www.streetboardgame.com/about",
@@ -5284,7 +5284,7 @@
       },
       "body": {
         "length": 11483,
-        "sha256": "15ccf7d1dcd70f8759451cc59c5dc67e4b05f4d5ba3e6ed2cf30abbc9b61e65e"
+        "sha256": "3c06e7e8dff7b9423e76aa843199c7f96bdbe8cc6a59456714c85b187a1824ca"
       }
     },
     "GET /ads.txt": {
@@ -5683,8 +5683,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 50433,
-        "sha256": "d6a5bf1131efc3191358c69535e15f047a930bc1cbbcc077ba30c48b2d646997",
+        "length": 52415,
+        "sha256": "5707951f707bd206a368f65a1797073eee2857a23d885025748df7414e77475a",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -5711,8 +5711,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 50433,
-        "sha256": "d6a5bf1131efc3191358c69535e15f047a930bc1cbbcc077ba30c48b2d646997",
+        "length": 52415,
+        "sha256": "5707951f707bd206a368f65a1797073eee2857a23d885025748df7414e77475a",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -5739,8 +5739,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 50437,
-        "sha256": "42bfb6d190d42f1dcf43a63a0e6f03e75d549e4cc09e8ef31024b37ef4b53256",
+        "length": 52419,
+        "sha256": "09ca12eaa8441fed712286b0bb49787c156bb5bdd001c2d7c6da50dc8ec93dc4",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -5767,8 +5767,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 50432,
-        "sha256": "8ddace521589c06253d3091dd8053f4c2b10b9e4a237ff11d7b17c47c97cbe7f",
+        "length": 52414,
+        "sha256": "c7fadfe7b2ce2b4eb8096b679fe7cbadaa24aadc90270c9b5fcdabb43dbb5985",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -5795,8 +5795,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 50432,
-        "sha256": "8ddace521589c06253d3091dd8053f4c2b10b9e4a237ff11d7b17c47c97cbe7f",
+        "length": 52414,
+        "sha256": "c7fadfe7b2ce2b4eb8096b679fe7cbadaa24aadc90270c9b5fcdabb43dbb5985",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -5823,8 +5823,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 76393,
-        "sha256": "ff430e2409bccff91bd010147c11c6545d52986e05a0fd59f19227f4246daf02",
+        "length": 77721,
+        "sha256": "5e371b6ed1fc88c8cae8983bfe54abcfe1ac7fcef82932423d44ac28a9d8278e",
         "lang": "ja",
         "title": "友だちに出す自分クイズを作る｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge",
@@ -5851,8 +5851,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 76388,
-        "sha256": "c5354f136f147b7372563766c648a38399b57664a65ba4613ec5898c82f1b439",
+        "length": 77716,
+        "sha256": "ec3cfa1ae648babe586bcf723a6203b34d2a64b9cebfeee0974150ac6b60d24a",
         "lang": "ja",
         "title": "友だちに出す自分クイズを作る｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge",
@@ -5879,8 +5879,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 74956,
-        "sha256": "eeb88c633849c6eb6ffe0671c585fddc5105920cfd3fe6d9123ffcaf98d65337",
+        "length": 75368,
+        "sha256": "dd6d4ca9bfde360df6872e0fef155ca20ce402575c8e3324ded5df81062def12",
         "lang": "en",
         "title": "Make a quiz about yourself for your friends | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge",
@@ -6374,8 +6374,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 76389,
-        "sha256": "0414783ad21ae24cc7c6471fa243c541296f3208ad14e21cd9e5e6fc1f7c4bc6",
+        "length": 77717,
+        "sha256": "8be433fb016b04a128884dd2190e525de2b04905103f0437777315315ed634f5",
         "lang": "ja",
         "title": "友だちに出す自分クイズを作る｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge",

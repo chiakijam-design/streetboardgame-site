@@ -9,6 +9,7 @@
 // - /challenge: a panel under the game, shown only on the first (name) screen
 // - /challenge/library/<pack>: one page per 10-question pack
 // `data-native-copy` keeps the browser-side translator away from this text.
+import { PACK_NOTES, PACK_STATS, PACK_STATS_PERIOD } from './pack-notes.js';
 import { PACK_QUESTIONS } from '../generated/pack-questions.js';
 import { questionPacks } from '../challenge/packs.js';
 import { resultSocialUrl, tagShareUrl } from '../platform/resultShare.js';
@@ -105,14 +106,39 @@ function packTitle(slug, locale) {
 
 // 2026-12-03 (Astra #2-1): an example question links to the quiz maker of the same language with that question first
 // (/<locale>/challenge?question=ID; the maker already puts a public question given in the URL first).
+// 2026-12-22：日本語の選択肢は、1つの選択肢の途中で改行しない（前は最後の行が1文字だけになることがあった）。
+function choiceList(choices, copy, locale) {
+  const separator = copy.ui.choiceSeparator;
+  if (locale !== 'ja') return choices.map(escapeHtml).join(separator);
+  const parts = choices.map((choice, index) => choice + (index < choices.length - 1 ? separator : ''));
+  // 最後の選択肢が1〜2文字のときは、1つ前と一緒に折る
+  if (parts.length > 1 && [...parts.at(-1)].length <= 3 && [...parts.at(-2)].length <= 12) parts.push(parts.splice(-2).join(''));
+  return parts.map((part) => `<span style="display:inline-block">${escapeHtml(part)}</span>`).join('');
+}
+
 function questionList(questions, copy, locale = '') {
   const maker = (id) => `${locale && locale !== 'ja' ? '/' + locale : ''}/challenge?question=${encodeURIComponent(id)}`;
-  return `<ol class="wata-guide__questions">${questions.map((question) => `<li${question.id ? ` data-qid="${escapeHtml(question.id)}"` : ''}><b>${question.id ? `<a href="${escapeHtml(maker(question.id))}">${escapeHtml(question.title)}</a>` : escapeHtml(question.title)}</b><span>${escapeHtml(copy.ui.choices)}${question.choices.map(escapeHtml).join(copy.ui.choiceSeparator)}</span></li>`).join('')}</ol>`;
+  return `<ol class="wata-guide__questions">${questions.map((question) => `<li${question.id ? ` data-qid="${escapeHtml(question.id)}"` : ''}><b>${question.id ? `<a href="${escapeHtml(maker(question.id))}">${keepJaTail(escapeHtml(question.title), locale)}</a>` : keepJaTail(escapeHtml(question.title), locale)}</b><span>${escapeHtml(copy.ui.choices)}${choiceList(question.choices, copy, locale)}</span></li>`).join('')}</ol>`;
+}
+
+// 2026-12-22（見直し G4）：10問パックのページだけ、お題ごとのひとことと、実際の答えの割れ方を足す。
+function packQuestionList(questions, copy, locale) {
+  const parts = questionList(questions, copy, locale).split('</li>');
+  return parts.map((part, index) => {
+    const question = questions[index];
+    if (!question) return part;
+    const note = PACK_NOTES[locale]?.[question.id];
+    const stats = locale === 'ja' ? PACK_STATS[question.id] : null;
+    const top = (stats?.[0] || []).filter(([choice]) => question.choices.includes(choice));
+    return part
+      + (stats ? `<span class="wata-guide__stats">${top.length ? `出題者の答え：${top.map(([choice, share], order) => `<span style="display:inline-block">${escapeHtml(choice)} ${share}%${order < top.length - 1 ? '・' : ''}</span>`).join('')}　` : ''}<span style="white-space:nowrap">当てた人：${stats[1]}%</span></span>` : '')
+      + (note ? `<span class="wata-guide__note">${keepJaTail(escapeHtml(note), locale)}</span>` : '') + '</li>';
+  }).join('');
 }
 
 function packLinks(locale, slugs = PACK_SLUGS) {
   const copy = SEARCH_COPY[locale];
-  return `<ul class="wata-guide__packs">${slugs.map((slug) => `<li><a href="${packPagePath(slug, locale)}">${escapeHtml(packTitle(slug, locale))}</a><span>${escapeHtml(copy.packs[slug].summary)}</span></li>`).join('')}</ul>`;
+  return `<ul class="wata-guide__packs">${slugs.map((slug) => `<li><a href="${packPagePath(slug, locale)}">${escapeHtml(packTitle(slug, locale))}</a><span>${keepJaTail(escapeHtml(copy.packs[slug].summary), locale)}</span></li>`).join('')}</ul>`;
 }
 
 // 2026-12-18：日本語の文は、スマホで最後の行が1〜2文字にならないよう、最後の4文字を折らない。
@@ -148,8 +174,9 @@ const SHARED_STYLE = '.wata-guide{text-align:start;font-family:inherit;font-weig
   + '.wata-guide h2{margin:0 0 10px;font-size:19px;line-height:1.45;font-weight:900;text-wrap:balance}'
   + '.wata-guide p{margin:0 0 10px;font-size:14px}.wata-guide ul,.wata-guide ol{margin:0 0 10px;padding-inline-start:1.3em;font-size:14px}.wata-guide li{margin:5px 0}'
   + '.wata-guide a{color:#B81745;font-weight:800;text-underline-offset:3px}'
-  + '.wata-guide__questions li b{display:block}.wata-guide__questions li span{display:block;font-size:13px;color:#5b4b52}'
-  + '.wata-guide__packs{list-style:none;padding:0!important}.wata-guide__packs li{padding:8px 0;border-top:1px dashed #c6b4bd}.wata-guide__packs a{display:inline-flex;align-items:center;min-height:32px}.wata-guide__packs span{display:block;font-size:13px;color:#5b4b52}'
+  + '.wata-guide__questions li b{display:block}.wata-guide__questions li>span{display:block;font-size:13px;color:#5b4b52}'
+  + '.wata-guide__questions li>.wata-guide__stats{margin-top:2px;color:#9E1239;font-weight:800;font-variant-numeric:tabular-nums}.wata-guide__questions li>.wata-guide__note{margin:2px 0 10px;font-size:14px;color:#1A1A1A}.wata-guide .wata-guide__source{font-size:12px;color:#5b4b52}'
+  + '.wata-guide__packs{list-style:none;padding:0!important}.wata-guide__packs li{padding:8px 0;border-top:1px dashed #c6b4bd}.wata-guide__packs a{display:inline-flex;align-items:center;min-height:32px}.wata-guide__packs span{display:block;font-size:13px;color:#5b4b52}.wata-guide .wata-guide__label{display:inline;font-size:14px;color:inherit}.wata-guide__packs li span span{display:inline;color:inherit}'
   + '.wata-guide__faq{margin:0}.wata-guide__faq dt{margin-top:12px;font-size:14px;font-weight:900}.wata-guide__faq dd{margin:4px 0 0;font-size:14px}'
   + '.wata-guide__cta a{display:inline-flex;align-items:center;min-height:44px}';
 
@@ -174,6 +201,22 @@ export function guideLinksJa(heading = '<h2>読みもの</h2>') {
     // 2026-12-18：スマホで最後の行が1〜2文字にならないよう、題の最後の4文字は折らない
     + GUIDE_LINKS_JA.map(([href, label]) => `<li><a href="${href}">${escapeHtml(label.slice(0, -4))}<span style="white-space:nowrap">${escapeHtml(label.slice(-4))}</span></a></li>`).join('')
     + '<li><a href="/guide/">読みもの一覧</a></li></ul>';
+}
+
+// 2026-12-22（見直し G4）：10問パックのページには、そのパックに合う4本だけを、すすめる理由つきで出す（前は全ページに同じ一覧を出していた）。
+const PACK_GUIDES_JA = Object.freeze({
+  'easy-first-meeting': [['first-meeting-questions', '初対面で盛り上がる質問の選び方', 'クラス替えや新しい職場で使うときに'], ['conversation-starter-questions', '会話のきっかけになる質問60', 'クイズにせず、口で聞きたいときに'], ['team-icebreaker-quiz', '職場・チームのアイスブレイクに使う自分クイズ', '朝会や新メンバーの紹介に'], ['how-well-do-you-know-me-quiz', '「私のことどれだけ知ってる？」クイズとは', '相手に遊びの説明をするときに']],
+  'school-after-school': [['question-order', '3問・5問・10問の使い分けと、問題の並べ方', 'クラスのグループに何問送るか迷ったら'], ['birthday-farewell-party', '誕生日・送別会・歓迎会で使う「主役のクイズ」', 'お別れ会や卒業の集まりに'], ['no-answers-troubleshooting', '答えてもらえない・盛り上がらないときの見直し方', 'グループで流されてしまったら'], ['friend-quiz-how-to', '友達クイズの作り方', 'はじめて作る人の手順']],
+  'food-preferences': [['self-quiz-questions', '自分クイズの問題例50', '食べもの以外のジャンルも混ぜたいときに'], ['choices-writing', '5つの選択肢の作り方', '自分の好物が選択肢にないときに'], ['family-quiz-questions', '家族・親子で遊ぶ理解度クイズ', '食卓の話から家族の話へ'], ['couple-quiz-questions', 'カップル・夫婦で遊ぶ理解度クイズ', '一緒に食べる回数が多い二人に']],
+  'my-manual': [['kind-questions-and-answer-check', 'みんなが楽しめる質問の選び方と、答え合わせのコツ', '気持ちの話をやさしく返すために'], ['quiz-score-meaning', '理解度クイズは何点なら高い？', '低い点が出て気になったときに'], ['couple-quiz-questions', 'カップル・夫婦で遊ぶ理解度クイズ', 'パートナーとトリセツを交換するときに'], ['online-long-distance', '離れている友だちと遊ぶ理解度クイズ', '通話しながら答え合わせをするときに']],
+  'unexpected-side': [['quiz-score-meaning', '理解度クイズは何点なら高い？', '外れやすいパックなので、点数の見方を先に'], ['choices-writing', '5つの選択肢の作り方', '自分だけの「意外な答え」を足すときに'], ['birthday-farewell-party', '誕生日・送別会・歓迎会で使う「主役のクイズ」', '主役の意外な一面をみんなで当てるときに'], ['kind-questions-and-answer-check', 'みんなが楽しめる質問の選び方と、答え合わせのコツ', '印象の話で相手を傷つけないために']],
+  'holiday-outings': [['couple-quiz-questions', 'カップル・夫婦で遊ぶ理解度クイズ', '次のデートの行き先を決める前に'], ['family-quiz-questions', '家族・親子で遊ぶ理解度クイズ', '帰省や家族旅行の計画に'], ['conversation-starter-questions', '会話のきっかけになる質問60', '移動中の車や電車で'], ['team-icebreaker-quiz', '職場・チームのアイスブレイクに使う自分クイズ', '連休明けの朝会の話題に']],
+  'smartphone-social-fandom': [['online-long-distance', '離れている友だちと遊ぶ理解度クイズ', 'SNSで知り合った友だちと遊ぶときに'], ['friend-quiz-how-to', '友達クイズの作り方', 'URLの送り方とひとことの例'], ['no-answers-troubleshooting', '答えてもらえない・盛り上がらないときの見直し方', '既読のまま返ってこないときに'], ['self-quiz-questions', '自分クイズの問題例50', '推しの問題を自分で書き足すときに']],
+  'values-future': [['question-order', '3問・5問・10問の使い分けと、問題の並べ方', '重めのお題をどこに置くか'], ['kind-questions-and-answer-check', 'みんなが楽しめる質問の選び方と、答え合わせのコツ', 'お金や将来の話をするときの気づかい'], ['couple-quiz-questions', 'カップル・夫婦で遊ぶ理解度クイズ', '二人のこれからを話すきっかけに'], ['quiz-score-meaning', '理解度クイズは何点なら高い？', '価値観が合わないと感じたときに']],
+  'memories-past': [['family-quiz-questions', '家族・親子で遊ぶ理解度クイズ', '子どものころを知っている家族へ'], ['online-long-distance', '離れている友だちと遊ぶ理解度クイズ', '遠くに引っ越した幼なじみと'], ['birthday-farewell-party', '誕生日・送別会・歓迎会で使う「主役のクイズ」', '同窓会や誕生日の余興に'], ['conversation-starter-questions', '会話のきっかけになる質問60', '思い出話をもう少し続けたいときに']],
+});
+function packGuidesJa(slug) {
+  return `<ul class="wata-guide__packs wata-guide__reading" data-guide-links>${PACK_GUIDES_JA[slug].map(([key, label, when]) => `<li><a href="/guide/${key}"><span class="wata-guide__label">${keepJaTail(escapeHtml(label), 'ja')}</span></a><span>${keepJaTail(escapeHtml(when), 'ja')}</span></li>`).join('')}</ul><p><a href="/guide/">読みもの一覧 →</a></p>`;
 }
 
 // Top page: one card per section, styled like the name form above it, on a
@@ -402,14 +445,15 @@ export function renderPackPage(slug, locale, questions = null) {
     + `<section class="pack-hero"><p class="eyebrow">${escapeHtml(ui.packEyebrow)}</p><h1>${escapeHtml(pack.title)}</h1><p>${text(pack.lead)}</p>`
     + `<a class="pack-create" href="${createPath}">${escapeHtml(ui.create)} ▶</a></section>`
     + card(ui.about, pack.body.map((item) => `<p>${text(item)}</p>`).join(''))
-    + card(ui.questions, `<p>${text(ui.questionsLead)}</p>${questionList(questions || PACK_QUESTIONS[slug][locale], copy, locale)}`)
+    + card(ui.questions, `<p>${text(ui.questionsLead)}</p>${packQuestionList(questions || PACK_QUESTIONS[slug][locale], copy, locale)}`
+      + (locale === 'ja' ? `<p class="wata-guide__source">${text(`％は、${PACK_STATS_PERIOD}に作られたクイズの集計です。出題者の答えが30件以上、答えた人が50人以上あるお題だけに、多かった答えを出しています。だれが何を選んだかは出していません。`)}</p>` : ''))
     + card(ui.scenes, list(pack.scenes))
     + card(ui.tips, list(pack.tips))
     + card(ui.talk, `<p>${text(ui.talkLead)}</p>${list(pack.talk)}`)
-    + card(ui.steps, `<ol class="wata-guide__steps">${ui.stepsList.map((item) => `<li>${text(item)}</li>`).join('')}</ol><p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(ui.create)} ▶</a></p>`)
+    + card(ui.steps, `<p>${text(ui.stepsShort)}</p><p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(ui.create)} ▶</a></p>`)
     + card(PACK_SEND_COPY[locale] || PACK_SEND_COPY.en, packSendLinks(pack.title, url, slug, locale))
     + card(ui.related, packLinks(locale, RELATED_PACKS[slug]) + `<p><a href="${libraryPath}">${escapeHtml(ui.allPacks)}</a></p>`)
-    + (locale === 'ja' ? card('読みもの', guideLinksJa('')) : '')
+    + (locale === 'ja' ? card('このパックと一緒に読むなら', packGuidesJa(slug)) : '')
     + (INTL_GUIDES[locale] ? card(INTL_GUIDES[locale].label, intlGuideLinks(locale, '')) : '')
     + `<p class="pack-langs">${escapeHtml(ui.otherLanguages)}: ${languages}</p>`
     + `<footer class="pack-footer">${ui.footer.map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join('')}<p>${escapeHtml(ui.footnote)}</p></footer>`
