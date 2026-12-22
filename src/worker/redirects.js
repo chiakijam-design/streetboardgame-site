@@ -58,6 +58,18 @@ export function htmlAliasRedirect(url, rawPath) {
   if (bareLocale && bareLocale[1] !== 'ja' && PUBLIC_LOCALES.includes(bareLocale[1])) {
     return Response.redirect(url.origin + rawPath + '/' + url.search, 301);
   }
+  // 2026-12-22（見直し ③19）：読みものの住所の「/」なし・index.html は、307（一時的）でなく 301 で正しい住所へ
+  if (rawPath === '/guide' || rawPath === '/guide/index' || rawPath === '/guide/index.html') {
+    return Response.redirect(url.origin + '/guide/' + url.search, 301);
+  }
+  const guideHtml = /^(\/guide\/[a-z0-9-]+)(?:\.html|\/)$/.exec(rawPath);
+  if (guideHtml) return Response.redirect(url.origin + guideHtml[1] + url.search, 301);
+  // 2026-12-22（見直し ③18）：言語の印の大文字・小文字がちがう住所（/EN/・/zh-hans/challenge）を正しい住所へ
+  const first = /^\/([A-Za-z]{2}(?:-[A-Za-z]{2,4})?)(\/.*)?$/.exec(rawPath);
+  if (first && !PUBLIC_LOCALES.includes(first[1])) {
+    const locale = PUBLIC_LOCALES.find((item) => item.toLowerCase() === first[1].toLowerCase());
+    if (locale) return Response.redirect(url.origin + (locale === 'ja' ? '' : '/' + locale) + (first[2] || '/') + url.search, 301);
+  }
   if (cleanHtmlPaths[rawPath]) {
     return Response.redirect(url.origin + cleanHtmlPaths[rawPath] + url.search, 301);
   }

@@ -40,7 +40,7 @@ import './src/challenge/result.js';
 import { isEnglish, localizeDom, currentLocale, translateText, protectUserCopy, hasTranslation, localizedAlert } from './src/i18n/runtime.js';
 import { questionReportCopy } from './src/i18n/question-report-copy.js';
 import { catalogLanguagesFor } from './src/questions/question-language.js';
-import { stripLocalePrefix } from './src/i18n/locales.js';
+import { stripLocalePrefix, SEARCH_INDEXED_LOCALES } from './src/i18n/locales.js';
 import { collectProtectedUserCopy } from './src/i18n/canvas-copy.js';
 import './src/analytics/events.js';
 import './src/analytics/client-daily-actions.js';
@@ -340,7 +340,8 @@ async function bootChallenge() {
 
 function startChallengeMode() {
   if (state.mode === 'library') {
-  setScreenTitle('10-question packs | How well do you know me?', '人気の10問パック｜わたし理解度診断｜私のこと、ちゃんと分かってるよね？');
+  // 2026-12-22（見直し ③20）：検索に出す4言語の題は、最初の HTML の題（SEARCH_META）をそのまま使う
+  if (!SEARCH_INDEXED_LOCALES.includes(currentLocale)) setScreenTitle('10-question packs | How well do you know me?', '人気の10問パック｜わたし理解度診断｜私のこと、ちゃんと分かってるよね？');
   render();
   scheduleLibraryTrends();
   } else if (state.mode === 'ranking') {

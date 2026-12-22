@@ -3,7 +3,7 @@ import { infoPageMarkup, infoPageFontStyles } from '../generated/info-pages.js';
 import { INFO_PAGES } from './info-pages.js';
 import { applySeoMeta } from './page-meta.js';
 import { templateUnavailable } from './challenge-pages.js';
-import { injectInfoCopy } from '../content/search-copy.js';
+import { applySearchMeta, injectInfoCopy } from '../content/search-copy.js';
 
 // 説明ページ（トップの組み立てに中身と SEO の印を入れる）
 export async function infoPageResponse(request, env, url, rawPath, path) {
@@ -37,7 +37,7 @@ export async function infoPageResponse(request, env, url, rawPath, path) {
     }
     // 2026-12-05（本人 OK）：HEAD には本文を付けない（ほかの段と同じ）
     // 2026-12-18（本人 OK）：About・製品版には、書き下ろしの説明を画面の下に足す（src/content/info-copy.js）
-    return new Response(request.method === 'HEAD' ? null : injectInfoCopy(applySeoMeta(rendered, pageMap[path]), 'ja', path), {
+    return new Response(request.method === 'HEAD' ? null : injectInfoCopy(applySearchMeta(applySeoMeta(rendered, pageMap[path]), 'ja', path), 'ja', path), {
       status: 200,
       headers,
     });

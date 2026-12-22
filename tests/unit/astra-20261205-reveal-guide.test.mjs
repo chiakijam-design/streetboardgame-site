@@ -53,7 +53,7 @@ test('30：英語の一覧・ほかの英語の記事・英語のトップから
   assert.ok(renderHomeCopy('en').includes(link), 'home');
   for (const locale of ['es', 'pt']) assert.ok(!renderIntlGuide(locale, null).includes('after-the-reveal'), locale);
   const sitemap = await readFile(new URL('sitemap.xml', root), 'utf8');
-  assert.ok(sitemap.includes(`<loc>${ORIGIN + PATH}</loc>\n    <lastmod>2026-12-05</lastmod>`), 'sitemap');
+  assert.ok(sitemap.includes(`<loc>${ORIGIN + PATH}</loc>\n    <lastmod>2026-12-22</lastmod>`), 'sitemap'); // 2026-12-22：著者を運営者の名前にした
   const llms = await readFile(new URL('llms.txt', root), 'utf8');
   assert.ok(llms.includes(ORIGIN + PATH));
   assert.equal(pvPublicPath(PATH, ['en', 'es', 'pt']), '/guide/after-the-reveal-conversation-ideas');

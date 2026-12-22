@@ -9,6 +9,21 @@ const EN = {
   label: 'Guides',
   indexTitle: 'Guides: question ideas and ways to play | Know Me Quiz',
   indexDescription: 'Question ideas for a “how well do you know me” quiz, and how to play it with new friends, best friends, partners, coworkers and family.',
+  // 2026-12-22 (review ③21): the index used to be a bare list of links.
+  indexParts: [
+    { h: 'Which guide should you read first?', ul: [
+      'You have the link open but no idea what to ask: start with [40 questions grouped by theme](/en/guide/how-well-do-you-know-me-questions) and copy the ones that sound like you.',
+      'You know who will answer, but not what fits them: read [ideas for friends, couples and coworkers](/en/guide/quiz-ideas-for-friends-couples-coworkers).',
+      'Your friends have already answered: go to [what to talk about after the reveal](/en/guide/after-the-reveal-conversation-ideas).',
+    ] },
+    { h: 'How many questions should you use?', p: ['A quiz can have anything from 1 to 10 questions, and the right number depends on where you send it.'], ul: [
+      '3 questions: a busy group chat, or people who have never seen this kind of quiz. It is over before anyone gets bored.',
+      '5 questions: the easy default. Three light ones, one that shows a habit, one you expect most people to miss.',
+      '10 questions: close friends, family or a partner — people who will want to argue about the results.',
+    ] },
+    { h: 'Three example questions to try', p: ['Each one opens the quiz maker with that question first. You can change the wording and the choices before you answer.'],
+      examples: [['easy-first-meeting', 0], ['my-manual', 0], ['memories-past', 0]] },
+  ],
   indexLead: 'Short guides for making a quiz about yourself that your friends will enjoy answering — and that gives you something to talk about afterwards.',
   back: 'All guides',
   playNow: 'Make your quiz',
@@ -181,6 +196,24 @@ const ES = {
   label: 'Guías',
   indexTitle: 'Guías: ideas de preguntas y formas de jugar | ¿Cuánto me conoces?',
   indexDescription: 'Ideas de preguntas para un cuestionario de “¿cuánto me conoces?” y cómo jugarlo con amigos nuevos, mejores amigos, pareja, compañeros de trabajo y familia.',
+  indexParts: [
+    { h: '¿Por qué guía empezar?', ul: [
+      'Quieres hacer el quiz, pero no se te ocurre qué preguntar: abre las [40 preguntas ordenadas por tema](/es/guide/preguntas-cuanto-me-conoces) y quédate con las que de verdad hablan de ti.',
+      'Ya sabes a quién se lo vas a mandar y dudas de qué le va bien a ese grupo: lee las [ideas para amigos, pareja y compañeros](/es/guide/preguntas-para-amigos-pareja-companeros). También dice qué temas es mejor dejar fuera.',
+    ] },
+    { h: '¿Cuántas preguntas poner?', p: ['Puedes hacer un quiz de 1 a 10 preguntas. No hace falta llegar a diez: depende de dónde lo mandes y de quién vaya a responder.'], ul: [
+      '3 preguntas: para un grupo de WhatsApp con mucho movimiento o para gente que nunca ha jugado. Se termina antes de que alguien se distraiga.',
+      '5 preguntas: lo más cómodo para empezar. Pon tres fáciles, una sobre una costumbre tuya y otra que creas que casi todos van a fallar.',
+      '10 preguntas: para la familia, la pareja o los amigos de siempre, que querrán discutir cada resultado.',
+    ] },
+    { h: 'Tres preguntas para probar ahora', p: ['Cada una abre el creador con esa pregunta en primer lugar. Antes de responder puedes cambiar el texto y las cinco opciones.'],
+      examples: [['easy-first-meeting', 0], ['my-manual', 0], ['memories-past', 0]] },
+    { h: 'Antes de mandar el enlace', ul: [
+      'Di cuántas preguntas son: “son solo 5” anima más que un enlace sin explicación.',
+      'Manda el enlace para participar, no el del organizador: con ese segundo enlace se ven las respuestas de todos.',
+      'No pongas nombres completos, escuelas ni direcciones en las preguntas. El enlace se puede reenviar a otras personas.',
+    ], after: ['El quiz y los datos de quienes participan se borran automáticamente a los 30 días. Si quieres guardar el resultado, descarga la imagen.'] },
+  ],
   indexLead: 'Guías cortas para crear un cuestionario sobre ti que tus amigos disfruten responder y que deje tema de conversación para después.',
   back: 'Todas las guías',
   playNow: 'Crea tu cuestionario',
@@ -259,6 +292,24 @@ const PT = {
   label: 'Guias',
   indexTitle: 'Guias: ideias de perguntas e jeitos de jogar | Quanto você me conhece?',
   indexDescription: 'Ideias de perguntas para um quiz de “quanto você me conhece?” e como jogar com amigos novos, melhores amigos, casal, colegas e família.',
+  indexParts: [
+    { h: 'Por qual guia começar?', ul: [
+      'Você quer fazer o quiz, mas não sabe o que perguntar: veja as [40 perguntas separadas por tema](/pt/guide/perguntas-quanto-voce-me-conhece) e escolha as que têm a sua cara.',
+      'Você já sabe para quem vai mandar, mas não o que combina com essas pessoas: leia as [ideias para amigos, casais e colegas](/pt/guide/perguntas-para-amigos-casal-colegas). Lá também estão os assuntos que é melhor evitar.',
+    ] },
+    { h: 'Quantas perguntas usar?', p: ['O quiz pode ter de 1 a 10 perguntas. Você não precisa chegar a dez: pense em onde vai mandar o link e em quem vai responder.'], ul: [
+      '3 perguntas: boas para um grupo de WhatsApp agitado ou para quem nunca jogou. Acaba antes de alguém se distrair.',
+      '5 perguntas: o jeito mais tranquilo de começar. Três fáceis, uma sobre uma mania sua e uma que você acha que quase todo mundo vai errar.',
+      '10 perguntas: para a família, o namorado ou a namorada e os amigos de muitos anos, que vão querer discutir cada resposta.',
+    ] },
+    { h: 'Três perguntas para testar agora', p: ['Cada uma abre o criador com aquela pergunta em primeiro lugar. Antes de responder, você pode mudar o texto e as cinco opções.'],
+      examples: [['easy-first-meeting', 0], ['my-manual', 0], ['memories-past', 0]] },
+    { h: 'Antes de mandar o link', ul: [
+      'Conte quantas perguntas são: “são só 5” convence mais do que um link sem explicação.',
+      'Mande o link de participação, não o do organizador: com o segundo dá para ver as respostas de todo mundo.',
+      'Não coloque nome completo, escola nem endereço nas perguntas. O link pode ser repassado para outras pessoas.',
+    ], after: ['O quiz e os dados de quem participou são apagados automaticamente depois de 30 dias. Para guardar o resultado, baixe a imagem.'] },
+  ],
   indexLead: 'Guias curtos para criar um quiz sobre você que seus amigos gostem de responder — e que rende assunto depois.',
   back: 'Todos os guias',
   playNow: 'Crie seu quiz',
