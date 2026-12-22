@@ -244,8 +244,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 52207,
-        "sha256": "6669febc7ac62f17d69093578abe34da9a176eabc63f55c4e0f3c120f3356ef8",
+        "length": 52225,
+        "sha256": "2f12ac4fb1737a8be049294ee73cdda902d2261a9e3d5562335ecbe7694bbf9b",
         "lang": "en",
         "title": "Know Me Quiz | Free Quiz Maker for Friends",
         "canonical": "https://www.streetboardgame.com/en/",
@@ -272,8 +272,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 75369,
-        "sha256": "594ed759882bed611ff6e2af448dd21057c4953a33cf065a0a56f75934123772",
+        "length": 75387,
+        "sha256": "5e40dd2a6d92bb9cbf059beb0734d0835480087215d7c3f173ff6de6ddd238ed",
         "lang": "en",
         "title": "Make a quiz about yourself for your friends | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge",
@@ -384,8 +384,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 79467,
-        "sha256": "a330a963e83bb95675490777d7cbbc864f57333e3dd40a92bfdc001e89f37e67",
+        "length": 79485,
+        "sha256": "1cdf7d9c9f0e57eec556db7276f90ca91069b29d5d6d637c1989a7c49eb61929",
         "lang": "en",
         "title": "Friend Quiz Questions: 9 Free 10-Question Packs | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge/library",
@@ -440,8 +440,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 37298,
-        "sha256": "d873514428d771a71a5ca8651f26749a7c1766a79169a0dc6539d7686203b930",
+        "length": 37316,
+        "sha256": "494cc00e8da5b13cdb032a2a009a2948b1a001cd5027842c4315bc6ee1d4492e",
         "lang": "en",
         "title": "What Is the Know Me Quiz? A Free Quiz Your Friends Answer About You",
         "canonical": "https://www.streetboardgame.com/en/about",
@@ -468,8 +468,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 31834,
-        "sha256": "92a055da583bf01689bbd75bbd69e096134ff62cdae2de5f8225d739fe46d97b",
+        "length": 31852,
+        "sha256": "dd2c0e514922290760d332a30a980c260d2d7b8c8b2e22a6001ce9c10b7f36e8",
         "lang": "en",
         "title": "Card game edition | How well do you know me?",
         "canonical": "https://www.streetboardgame.com/en/product",
@@ -496,8 +496,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 51280,
-        "sha256": "a8de1fe77dd40d1fc7db8aa9c2a7ce9e491516cf3da0d9639931da973d670b7e",
+        "length": 51298,
+        "sha256": "2f9d893297cc31410464ff68ac0f7ab858e7a82cf16f462a79e7a76f3d1ec6b8",
         "lang": "es",
         "title": "Know Me Quiz | Crea un quiz gratis para tus amigos",
         "canonical": "https://www.streetboardgame.com/es/",
@@ -524,8 +524,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 75640,
-        "sha256": "925f6214c65ed3ad23a79b3bb45aba6cb0cf7ec576536818f30a7ac5ca65c4cd",
+        "length": 75658,
+        "sha256": "d8ed0e62f564cf5ef5beb0032a2ac7428f7a9fe1c008f862a91293c788137cac",
         "lang": "es",
         "title": "Crea un cuestionario sobre ti para tus amigos | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge",
@@ -552,8 +552,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 80103,
-        "sha256": "dc04dfce1eca6cb9e2e673f243920ae6d1a69b15ac4dc156fad39a9a391bdc04",
+        "length": 80121,
+        "sha256": "f50df84f11c576e4f6898dcd0308601843000cf6d0176240aa3e7450c4b520bd",
         "lang": "es",
         "title": "Preguntas para un quiz de amigos: 9 paquetes de 10 | ¿Cuánto me conoces?",
         "canonical": "https://www.streetboardgame.com/es/challenge/library",
@@ -608,8 +608,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 37832,
-        "sha256": "8f5986418fee657e14b9e07a4845e8d0932e2f1f605845b9366693de41391e6a",
+        "length": 37850,
+        "sha256": "8f2d080323612f143c240e16015bf4ce33a276ba07b3e3385823bfe5f37eea08",
         "lang": "es",
         "title": "¿Qué es este quiz? El quiz gratis en el que tus amigos adivinan tus respuestas",
         "canonical": "https://www.streetboardgame.com/es/about",
@@ -636,8 +636,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 32142,
-        "sha256": "f0ca3efa97bdea8528f0c38fe5f1db1a859a39b57cc797545afb1c8ec75c99c6",
+        "length": 32160,
+        "sha256": "38137305644aae07b8882c2a3c480f2624ce573b257b9481cd0fffa99e8b7084",
         "lang": "es",
         "title": "Edición comercial | ¿Seguro que me conoces bien?",
         "canonical": "https://www.streetboardgame.com/es/product",
@@ -664,8 +664,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 51314,
-        "sha256": "aaf26c594c1995c50b2749fde6d9027430c1ae4e860eac5400b2b2d51ff267b4",
+        "length": 51332,
+        "sha256": "e941a62332d79a1e36d19b8a1071b23f510381a3b5f3811189d7d7f07ae2f15a",
         "lang": "pt",
         "title": "Know Me Quiz | Crie um quiz grátis para seus amigos",
         "canonical": "https://www.streetboardgame.com/pt/",
@@ -692,8 +692,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 75646,
-        "sha256": "5a4745110814ca0c3b934c808a26e030f27a0d8a2c28638dbed01bceb10e49b1",
+        "length": 75664,
+        "sha256": "df107360d5146a0c2f77899148aa7f7e99eb3832852461aadd19626f71cb9552",
         "lang": "pt",
         "title": "Crie um quiz sobre você para seus amigos | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge",
@@ -720,8 +720,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 80300,
-        "sha256": "5a09dd7d3de92f9231e43ced5100b44b551b8fe4267385be3e41a2c12b61a6fc",
+        "length": 80318,
+        "sha256": "82d87607433f63388cfc516de1e64a2b8653e681c5ba432d498884825565bbf8",
         "lang": "pt",
         "title": "Perguntas para quiz de amigos: 9 pacotes de 10 | Quanto você me conhece?",
         "canonical": "https://www.streetboardgame.com/pt/challenge/library",
@@ -776,8 +776,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 37559,
-        "sha256": "c69c611167866f21f9d6e06ca4f4e1494803ea58cbe28cfcabe0ac23e546969f",
+        "length": 37577,
+        "sha256": "6a0dfef7b5c8c359e1b808abc3425adda72a4bb8e8f880029c19467c21c14284",
         "lang": "pt",
         "title": "O que é este quiz? O quiz grátis em que seus amigos adivinham suas respostas",
         "canonical": "https://www.streetboardgame.com/pt/about",
@@ -804,8 +804,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 31830,
-        "sha256": "d1f3aabc1912a257afced8057f82405654c3b0ea0f3775105318cc9d20136c32",
+        "length": 31848,
+        "sha256": "a9dfc49c379058ed5c0b182dbadf37ae4a5df81bbb34cbd3983a7c39acf3346b",
         "lang": "pt",
         "title": "Edição de cartas | Você me conhece bem mesmo, né?",
         "canonical": "https://www.streetboardgame.com/pt/product",
@@ -4185,8 +4185,8 @@
         "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
-        "length": 75052,
-        "sha256": "6a92c86661a62b35b2d4e3830221a0d79f33415b2f2a86fbde9434fde397c45c",
+        "length": 75070,
+        "sha256": "aca620c1540049251504e40efcc67bea933d243217f2e447f8b8ee1608316b19",
         "lang": "en",
         "title": "テスト太郎&#39;s challenge | How well do you know me?",
         "canonical": "https://www.streetboardgame.com/en/challenge",
@@ -4214,8 +4214,8 @@
         "x-robots-tag": "noindex, nofollow, noarchive"
       },
       "body": {
-        "length": 75086,
-        "sha256": "0136512a276c6c9a80500934580b31a7ddc9b877ae599296da6c8c54bda2bc91",
+        "length": 75104,
+        "sha256": "49e8aa04f45a949496f9583e0fb38bbd9e9e75604e256ad9296b56983c60ffae",
         "lang": "en",
         "title": "Make a quiz about yourself for your friends | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge",
@@ -5879,8 +5879,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 75368,
-        "sha256": "dd6d4ca9bfde360df6872e0fef155ca20ce402575c8e3324ded5df81062def12",
+        "length": 75386,
+        "sha256": "2b22d43c7d8efe9e67f19318b743817c013c4f30b3f2f13b2bba2185e88fef3e",
         "lang": "en",
         "title": "Make a quiz about yourself for your friends | Know Me Quiz",
         "canonical": "https://www.streetboardgame.com/en/challenge",
