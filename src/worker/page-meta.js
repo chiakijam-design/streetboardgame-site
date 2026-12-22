@@ -186,7 +186,7 @@ function buildStructuredData(page) {
       name: 'わたし理解度診断',
       alternateName: '私のこと、ちゃんと分かってるよね？',
       inLanguage: 'ja',
-      description: '当てるより、話すための1〜10問。先に自分が回答し、できたURLを送ると最大50人が挑戦できます。',
+      description: '当てるより、話すための1〜10問。先に自分が回答し、できたURLを送ると最大500人が挑戦できます。',
       publisher: {
         '@id': organizationId,
       },

@@ -3,12 +3,12 @@
 import { currentLocale } from '../../i18n/runtime.js';
 import { trackAnalyticsEvent } from '../../analytics/events.js';
 import { rememberShareArrival, sendShareFunnel } from '../../analytics/client-share-funnel.js';
-import { QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
+import { PARTICIPANTS_STEP, QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
 import { participantDraft, saveManageRoom, forgetManageRoom } from '../storage.js';
 import { stopResultFeedbackSequence } from '../views/result.js';
-import { refreshBoard } from '../views/board.js';
+import { boardPatch, participantHeaders, refreshBoard } from '../views/board.js';
 
-export { loadRoom, loadManageRoom, refreshManageRoom, loadRanking, loadResult };
+export { loadRoom, loadManageRoom, refreshManageRoom, showMoreParticipants, loadRanking, loadResult };
 
 async function loadRoom() {
   setState({ loading: true, error: '' });
@@ -26,7 +26,7 @@ async function loadRoom() {
     if (resultResponse.ok) {
       const result = await resultResponse.json();
       // 2026-11-21 (Codex review #14): a restored result shows the answer review open, as right after finishing.
-      setState({ result, ranking: result.board || [], mode: 'result', resultDetailsOpen: true });
+      setState({ result, ...boardPatch(result.board, result), mode: 'result', resultDetailsOpen: true });
       return;
     }
     const resumeResponse = await fetch(`/api/challenge/rooms/${roomCode}/join`, {
@@ -78,7 +78,7 @@ async function loadManageRoom() {
       room: data.room,
       cards: data.room.cards,
       participants: data.participants || [],
-      ranking: data.board || [],
+      ...boardPatch(data.board, data),
       mode: 'manage',
     });
   } catch (error) {
@@ -97,7 +97,10 @@ async function refreshManageRoom(button) {
   } catch (error) {
     setState({ error: error.message });
   }
-  const next = document.querySelector('[data-action="refresh-manage"]');
+  keepPlaceAt(document.querySelector('[data-action="refresh-manage"]'), top);
+}
+
+function keepPlaceAt(next, top) {
   next?.focus({ preventScroll: true });
   const keepPlace = () => {
     const moved = next && top !== undefined ? next.getBoundingClientRect().top - top : 0;
@@ -107,17 +110,26 @@ async function refreshManageRoom(button) {
   requestAnimationFrame(keepPlace);
 }
 
+// 2026-12-22：参加者の回答は100人ずつ出す（500人分をいっぺんに描くとスマホで重い）。人数と割合は全員分のまま。
+function showMoreParticipants(button) {
+  const shown = state.participantsShown;
+  const top = button?.getBoundingClientRect().top;
+  setState({ participantsShown: shown + PARTICIPANTS_STEP });
+  // 押したボタンの場所に、続きの1人目が来る
+  keepPlaceAt(document.querySelectorAll('[data-participant-details] summary')[shown], top);
+}
+
 async function loadRanking() {
   if (!state.roomCode) return setState({ loading: false, mode: 'error', error: 'room-not-found' });
   setState({ loading: true, error: '' });
   try {
-    const response = await fetch(`/api/challenge/rooms/${state.roomCode}/ranking`);
+    const response = await fetch(`/api/challenge/rooms/${state.roomCode}/ranking`, participantHeaders());
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'room-not-found');
     setState({
       loading: false,
       room: data.room,
-      ranking: data.participants || [],
+      ...boardPatch(data.participants, data),
       mode: 'ranking',
     });
   } catch (error) {
@@ -145,7 +157,7 @@ async function loadResult(token = state.participantToken) {
     answerPending: false,
     result: data,
     resultDetailsOpen: true,
-    ranking: data.board || [],
+    ...boardPatch(data.board, data),
     resultImageUrl: '',
     resultStoryUrl: '',
     resultImageBusy: false,

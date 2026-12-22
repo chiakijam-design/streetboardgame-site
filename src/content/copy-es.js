@@ -48,7 +48,7 @@ export default {
       h: 'Se juega en tres pasos',
       ol: [
         'Responde tu propio quiz. Escribe un nombre y te saldrán preguntas de una en una, cada una con cinco opciones. Salta las que no te gusten, cámbialas o escribe las tuyas. Puede tener de 1 a 10 preguntas.',
-        'Comparte el enlace. Recibes un enlace de invitación y un código QR. Pégalo en cualquier chat o deja que lo escaneen. Hasta 50 personas pueden responder el mismo quiz.',
+        'Comparte el enlace. Recibes un enlace de invitación y un código QR. Pégalo en cualquier chat o deja que lo escaneen. Hasta 500 personas pueden responder el mismo quiz.',
         'Comparen y conversen. Cada jugador ve su puntaje y la revisión pregunta por pregunta. Los nombres y puntajes aparecen en la tabla del quiz.',
       ],
     },
@@ -78,7 +78,7 @@ export default {
       faq: [
         ['¿Es gratis?', 'Sí. Crear un quiz y responderlo es gratis.'],
         ['¿Mis amigos necesitan cuenta o aplicación?', 'No. Abren el enlace en el navegador, escriben un nombre para mostrar y listo.'],
-        ['¿Cuántas personas pueden responder?', 'Hasta 50 personas por quiz.'],
+        ['¿Cuántas personas pueden responder?', 'Hasta 500 personas por quiz.'],
         ['¿Cuántas preguntas conviene poner?', 'De 1 a 10. Para alguien que acabas de conocer, de 3 a 5 se sienten ligeras. Para tus mejores amigos, ve por las 10.'],
         ['¿Se puede volver a intentar?', 'Sí, desde el mismo dispositivo. La tabla guarda el mejor puntaje.'],
         ['¿Puedo escribir mis propias preguntas?', 'Sí. Escribes la pregunta y las cinco opciones. Los detalles están en la [página de cómo jugar](/es/challenge-guide).'],
@@ -129,7 +129,7 @@ export default {
         ['¿Qué pasa si cierro la página a la mitad?', 'Tu avance se guarda en este dispositivo. Vuelve a abrir la página en el mismo dispositivo para seguir donde te quedaste.'],
         ['¿Cuánto dura el enlace de organizador?', 'Se guarda en este dispositivo y deja de funcionar a los 30 días. Muestra las respuestas de todos, así que no lo compartas.'],
         ['¿Los jugadores tienen que instalar algo?', 'No. Funciona en el navegador de cualquier celular o computadora.'],
-        ['¿Hay límite de jugadores?', 'Hasta 50 personas pueden responder un mismo quiz.'],
+        ['¿Hay límite de jugadores?', 'Hasta 500 personas pueden responder un mismo quiz.'],
         ['¿Qué pasa con las preguntas que escribo?', 'Si dejas activada la opción para compartir, tu pregunta puede llegarnos como sugerencia y, después de editarla, sumarse a la biblioteca para otros jugadores. Si prefieres que no, desactívala al crearla.'],
       ],
       after: ['Encontrarás más detalles en la [página de cómo jugar](/es/challenge-guide).'],

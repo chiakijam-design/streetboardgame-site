@@ -293,6 +293,8 @@ async function createChallengeRoom(answers) {
       manageToken: data.manageToken,
       participants: [],
       ranking: [],
+      rankingTotal: 0,
+      rankingSelf: null,
       mode: 'manage',
       finishCount: 0,
       createKey: '',

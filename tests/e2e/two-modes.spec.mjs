@@ -245,7 +245,7 @@ test('トップ下部から挑戦モードの説明を読み、10問クイズ作
   await trial.getByRole('button', { name: '別の答えで試す' }).click();
   await trial.getByRole('button', { name: '山', exact: true }).click();
   await expect(trial.getByText('ハズレ', { exact: true })).toBeVisible();
-  await expect(page.getByText('あなたの答えを、最大50人が予想します', { exact: true })).toBeVisible();
+  await expect(page.getByText('あなたの答えを、最大500人が予想します', { exact: true })).toBeVisible();
   await expect(page.getByTestId('challenge-guide-hero')).toBeVisible();
   await expect(page.getByText('PLAY SCENE', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'こんな人におすすめ' })).toBeVisible();

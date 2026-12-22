@@ -35,7 +35,7 @@ const EN = {
       description: '40 ready-to-use questions for a quiz about yourself, grouped by theme, with tips for picking good questions and talking after the answers are revealed.',
       lead: 'Not sure what to ask? Here are 40 questions from our own question packs, grouped by theme. Each one has five answer choices, so friends can guess even if they have never asked you before.',
       parts: [
-        { h: 'How the quiz works', p: ['You choose 1 to 10 questions and answer them first. Then you send the link, and up to 50 friends try to guess your answers. Nobody needs an account or an app.', 'The fun part is not the score. It is the moment someone says “Wait, you would really pick that?” — so pick questions you are happy to explain.'] },
+        { h: 'How the quiz works', p: ['You choose 1 to 10 questions and answer them first. Then you send the link, and up to 500 friends try to guess your answers. Nobody needs an account or an app.', 'The fun part is not the score. It is the moment someone says “Wait, you would really pick that?” — so pick questions you are happy to explain.'] },
         { h: 'Easy questions to start with', p: ['Light, everyday questions work well at the beginning of a quiz. Everyone can guess, and nobody feels tested.'],
           examples: [['easy-first-meeting', 0], ['easy-first-meeting', 3], ['easy-first-meeting', 7], ['easy-first-meeting', 8], ['easy-first-meeting', 9], ['food-preferences', 0], ['food-preferences', 1], ['food-preferences', 2]] },
         { h: 'Questions that show your personality', p: ['These are harder to guess, and the answers often surprise people who think they know you well.'],
@@ -90,7 +90,7 @@ const EN = {
         ] },
         { h: 'Common questions', faq: [
           ['Do my friends need an account?', 'No. They open the link, enter a nickname and answer. Nothing to install.'],
-          ['How many people can answer?', 'Up to 50 people can answer one quiz.'],
+          ['How many people can answer?', 'Up to 500 people can answer one quiz.'],
           ['Can I write my own question?', 'Yes. You can use questions from the packs or write your own with five choices.'],
         ] },
         { h: 'Pick a pack for your group', p: ['Each pack below is ten questions on one theme. Choose the one that fits the people you are sending it to.'], packs: true },
@@ -185,7 +185,7 @@ const EN = {
           ['Can people see each other’s answers?', 'Each person sees their own answers and which ones were right. Once three or more people have finished, the result also shows how everyone’s guesses were split for each question, without names.'],
           ['What if someone does not want to talk about an answer?', 'Let it go. The quiz is there to start conversations, not to make anyone explain themselves. Move on to the next surprising answer.'],
           ['How long does a quiz stay open?', 'A quiz and its answers are deleted 30 days after it is made, so friends have time to answer at their own pace.'],
-          ['How many people can answer?', 'Up to 50 people can answer one quiz.'],
+          ['How many people can answer?', 'Up to 500 people can answer one quiz.'],
         ] },
       ],
     },
@@ -225,7 +225,7 @@ const ES = {
       description: '40 preguntas listas para un cuestionario sobre ti, por temas, con consejos para elegirlas bien y conversar después de ver las respuestas.',
       lead: '¿No sabes qué preguntar? Aquí tienes 40 preguntas de nuestros propios paquetes, ordenadas por tema. Cada una tiene cinco opciones, así tus amigos pueden adivinar aunque nunca te lo hayan preguntado.',
       parts: [
-        { h: 'Cómo funciona', p: ['Eliges de 1 a 10 preguntas y las respondes primero. Luego envías el enlace y hasta 50 amigos intentan adivinar tus respuestas. Nadie necesita cuenta ni aplicación.', 'Lo divertido no es la puntuación, sino el momento en que alguien dice “¿En serio elegirías eso?”. Elige preguntas que te guste explicar.'] },
+        { h: 'Cómo funciona', p: ['Eliges de 1 a 10 preguntas y las respondes primero. Luego envías el enlace y hasta 500 amigos intentan adivinar tus respuestas. Nadie necesita cuenta ni aplicación.', 'Lo divertido no es la puntuación, sino el momento en que alguien dice “¿En serio elegirías eso?”. Elige preguntas que te guste explicar.'] },
         { h: 'Preguntas fáciles para empezar', p: ['Las preguntas ligeras y cotidianas funcionan bien al principio. Todos pueden adivinar y nadie se siente examinado.'],
           examples: [['easy-first-meeting', 0], ['easy-first-meeting', 3], ['easy-first-meeting', 7], ['easy-first-meeting', 8], ['easy-first-meeting', 9], ['food-preferences', 0], ['food-preferences', 1], ['food-preferences', 2]] },
         { h: 'Preguntas que muestran tu personalidad', p: ['Son más difíciles de adivinar, y las respuestas suelen sorprender incluso a quienes creen conocerte bien.'],
@@ -279,7 +279,7 @@ const ES = {
         ] },
         { h: 'Preguntas frecuentes', faq: [
           ['¿Mis amigos necesitan una cuenta?', 'No. Abren el enlace, escriben un apodo y responden. No hay nada que instalar.'],
-          ['¿Cuántas personas pueden responder?', 'Hasta 50 personas pueden responder un mismo cuestionario.'],
+          ['¿Cuántas personas pueden responder?', 'Hasta 500 personas pueden responder un mismo cuestionario.'],
           ['¿Puedo escribir mis propias preguntas?', 'Sí. Puedes usar preguntas de los paquetes o escribir las tuyas con cinco opciones.'],
         ] },
         { h: 'Elige un paquete para tu grupo', p: ['Cada paquete tiene diez preguntas sobre un tema. Elige el que mejor encaje con las personas a las que lo vas a enviar.'], packs: true },
@@ -321,7 +321,7 @@ const PT = {
       description: '40 perguntas prontas para um quiz sobre você, separadas por tema, com dicas para escolher boas perguntas e conversar depois que as respostas aparecem.',
       lead: 'Não sabe o que perguntar? Aqui estão 40 perguntas dos nossos próprios pacotes, separadas por tema. Cada uma tem cinco opções, então seus amigos conseguem chutar mesmo sem nunca ter perguntado isso a você.',
       parts: [
-        { h: 'Como funciona', p: ['Você escolhe de 1 a 10 perguntas e responde primeiro. Depois manda o link, e até 50 amigos tentam adivinhar suas respostas. Ninguém precisa de conta nem de aplicativo.', 'A graça não é a pontuação, e sim o momento em que alguém diz “Sério que você escolheria isso?”. Escolha perguntas que você goste de explicar.'] },
+        { h: 'Como funciona', p: ['Você escolhe de 1 a 10 perguntas e responde primeiro. Depois manda o link, e até 500 amigos tentam adivinhar suas respostas. Ninguém precisa de conta nem de aplicativo.', 'A graça não é a pontuação, e sim o momento em que alguém diz “Sério que você escolheria isso?”. Escolha perguntas que você goste de explicar.'] },
         { h: 'Perguntas fáceis para começar', p: ['Perguntas leves do dia a dia funcionam bem no começo do quiz. Todo mundo consegue chutar e ninguém se sente numa prova.'],
           examples: [['easy-first-meeting', 0], ['easy-first-meeting', 3], ['easy-first-meeting', 7], ['easy-first-meeting', 8], ['easy-first-meeting', 9], ['food-preferences', 0], ['food-preferences', 1], ['food-preferences', 2]] },
         { h: 'Perguntas que mostram sua personalidade', p: ['São mais difíceis de acertar, e as respostas costumam surpreender até quem acha que conhece você bem.'],
@@ -375,7 +375,7 @@ const PT = {
         ] },
         { h: 'Perguntas frequentes', faq: [
           ['Meus amigos precisam de conta?', 'Não. Eles abrem o link, digitam um apelido e respondem. Não precisa instalar nada.'],
-          ['Quantas pessoas podem responder?', 'Até 50 pessoas podem responder o mesmo quiz.'],
+          ['Quantas pessoas podem responder?', 'Até 500 pessoas podem responder o mesmo quiz.'],
           ['Posso escrever minhas próprias perguntas?', 'Sim. Você pode usar perguntas dos pacotes ou escrever as suas com cinco opções.'],
         ] },
         { h: 'Escolha um pacote para o seu grupo', p: ['Cada pacote tem dez perguntas sobre um tema. Escolha o que combina com as pessoas para quem você vai mandar.'], packs: true },

@@ -101,6 +101,29 @@ export function readRankedChallengeParticipants(db, code, limit) {
     `).bind(code, limit).all();
 }
 
+// 2026-12-22：順位に載っている人の数と、ある人より上にいる人の数（並び順は readRankedChallengeParticipants と同じ）。
+// 載せる行数より人が多い部屋でだけ読む。
+export function countRankedChallengeParticipants(db, code, score, firstAt, participantId) {
+  return db.prepare(`
+      SELECT COUNT(*) AS total, SUM(CASE
+        WHEN COALESCE(board_best_score, score) <> ?1 THEN COALESCE(board_best_score, score) > ?1
+        WHEN COALESCE(board_first_at, ranking_consent_at) <> ?2 THEN COALESCE(board_first_at, ranking_consent_at) < ?2
+        ELSE participant_id < ?3 END) AS ahead
+      FROM challenge_participants
+      WHERE room_code = ?4 AND ranking_consent_at IS NOT NULL AND COALESCE(board_best_score, score) IS NOT NULL
+    `).bind(score, firstAt, participantId, code).first();
+}
+
+// 2026-12-22：答えの割合に使う列だけ（名前や鍵は読まない）。一度でも答え終えた人の全員分。
+export function readChallengeAnswerRows(db, code) {
+  return db.prepare(`
+      SELECT answers_json, completed_at, first_completed_at
+      FROM challenge_participants
+      WHERE room_code = ? AND (completed_at IS NOT NULL OR first_completed_at IS NOT NULL)
+      ORDER BY completed_at IS NULL, score DESC, completed_at ASC, created_at ASC
+    `).bind(code).all();
+}
+
 export function readManagedChallengeParticipants(db, code, limit) {
   return db.prepare(`
       SELECT participant_id, name, answers_json, score, created_at, completed_at, first_completed_at, ranking_consent_at, board_auto, board_best_score, board_first_at, board_best_at

@@ -24,7 +24,7 @@ test('public policy pages preserve the new notice and legacy privacy in every lo
 });
 // 2026-11-15 (owner decision): the /challenge description describes the page itself.
 // The automatic-publication notice stays visible on the page and in the policies above.
-const CHALLENGE_DESCRIPTION_ID='mc3a427298a734f';
+const CHALLENGE_DESCRIPTION_ID='m56c9dc4eb6cbff';
 test('localized challenge structured descriptions use the translated page description',()=>{
  for(const locale of TARGET_LOCALES.filter(l=>l!=='ja')){
    const expected=JSON.parse(readFileSync(new URL('../../src/i18n/catalogs/'+locale+'.json',import.meta.url),'utf8')).messages[CHALLENGE_DESCRIPTION_ID];

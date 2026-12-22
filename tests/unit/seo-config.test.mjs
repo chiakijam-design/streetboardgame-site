@@ -65,10 +65,10 @@ test('sitemapは正規URL・正確な更新日だけを掲載する', async () =
   assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/challenge/library'), '2026-12-22'); // 2026-12-22（見直し ③20）：題・説明を書き直した
   // 2026-11-27 (Codex review 11/26 #2-5): the creator and guide titles now say what the page is for.
   for (const updatedUrl of [
-    'https://www.streetboardgame.com/challenge',
     'https://www.streetboardgame.com/challenge-guide',
     'https://www.streetboardgame.com/en/challenge-guide',
   ]) assert.equal(lastModifiedByUrl.get(updatedUrl), '2026-11-27', updatedUrl);
+  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/challenge'), '2026-12-22'); // 2026-12-22：参加の上限を500人に
   // 2026-12-05（F1 Gemini 13）：英語のクイズ作成ページに英語の読みもののリンクを足した
   assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/en/challenge'), '2026-12-22');
   // Search-indexed locales only: ja (no prefix), en, es and pt (2026-11-15).

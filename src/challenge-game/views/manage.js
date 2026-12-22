@@ -4,6 +4,7 @@ import { personalQuestionCopy } from '../../i18n/personal-question-copy.js';
 import { jaPhraseHtml, jaPhraseLabel } from '../../i18n/question-consent-copy.js';
 import { challengeCopy } from '../../i18n/challenge-copy.js';
 import { nextQuizCopy } from '../../i18n/next-quiz-copy.js';
+import { boardLimitCopy } from '../../i18n/board-limit-copy.js';
 import { resultShareMarkup, RESULT_SHARE_PRIMARY } from '../../platform/resultShare.js';
 import { INVITE_SHARE_LABELS } from '../../platform/inviteShare.js';
 import { buildQuestionConversationInsights } from '../../challenge/insights.js';
@@ -76,8 +77,9 @@ function manageView() {
       <h2>参加者の回答</h2>
       ${state.participants.length ? `
         <div class="challenge-participant-list">
-          ${state.participants.map((participant) => participantDetail(participant, room.cards)).join('')}
+          ${state.participants.slice(0, state.participantsShown).map((participant) => participantDetail(participant, room.cards)).join('')}
         </div>
+        ${state.participants.length > state.participantsShown ? `<button type="button" class="challenge-secondary" data-action="more-participants">${escapeHtml(boardLimitCopy(currentLocale, 'more', { rest: state.participants.length - state.participantsShown }))}</button>` : ''}
       ` : '<p class="challenge-empty">まだ参加者はいません。挑戦用URLを送って待ちましょう。</p>'}
       ${roomHasSpace(room) ? `<button type="button" class="challenge-primary" data-action="jump-invite-share">${escapeHtml(challengeCopy(currentLocale, 'send'))}<span aria-hidden="true">↑</span></button>` : ''}
       <a class="challenge-secondary" href="${languagePrefix}/challenge/library" data-testid="other-themes">${escapeHtml(nextQuizCopy(currentLocale, 'themes'))}</a>

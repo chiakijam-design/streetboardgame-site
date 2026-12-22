@@ -3,8 +3,8 @@
   "status": "public-fixed-source-only",
   "entries": [
     {
-      "id": "m43d0b79662c1b3",
-      "source": "クイズを作る人向けに、参加URLで最大50人へ出題する通常版と、視聴者と同時回答するライブ配信版を提供する無料ゲームサイトです。",
+      "id": "ma5aa7668411877",
+      "source": "クイズを作る人向けに、参加URLで最大500人へ出題する通常版と、視聴者と同時回答するライブ配信版を提供する無料ゲームサイトです。",
       "contexts": [
         "/:structured"
       ]
@@ -39,8 +39,8 @@
       ]
     },
     {
-      "id": "m7ee0e070e828df",
-      "source": "当てるより、話すための10問。自分で選択・作成した10問へ先に回答し、参加URLを受け取った最大50人に自分の答えを予想してもらう通常版です。",
+      "id": "meeb74f1e974a95",
+      "source": "当てるより、話すための10問。自分で選択・作成した10問へ先に回答し、参加URLを受け取った最大500人に自分の答えを予想してもらう通常版です。",
       "contexts": [
         "/:structured"
       ]
@@ -118,8 +118,8 @@
       ]
     },
     {
-      "id": "m1d669ffaa727a7",
-      "source": "自分の10問を最大50人へ出題する通常版と、視聴者と同時回答するライブ配信版を公開する無料クイズサイトです。",
+      "id": "m1ec0e0448e5977",
+      "source": "自分の10問を最大500人へ出題する通常版と、視聴者と同時回答するライブ配信版を公開する無料クイズサイトです。",
       "contexts": [
         "/challenge-guide:structured",
         "/about:structured",
@@ -143,8 +143,8 @@
       ]
     },
     {
-      "id": "m018de5b5851a95",
-      "source": "自分が先に答えた10問をみんなに予想してもらう無料クイズ。専用URLを送るだけで最大50人が挑戦でき、答え合わせと任意の理解度ボードを楽しめます。",
+      "id": "m5c6e1ac938aef6",
+      "source": "自分が先に答えた10問をみんなに予想してもらう無料クイズ。専用URLを送るだけで最大500人が挑戦でき、答え合わせと任意の理解度ボードを楽しめます。",
       "contexts": [
         "/challenge-guide:structured",
         "/challenge-guide:metadata"
@@ -165,8 +165,8 @@
       ]
     },
     {
-      "id": "m6ead6c8d6c8c5c",
-      "source": "1つのクイズに最大50人まで挑戦できます。",
+      "id": "maf71dd63b5a2ba",
+      "source": "1つのクイズに最大500人まで挑戦できます。",
       "contexts": [
         "/challenge-guide:structured"
       ]
@@ -203,8 +203,8 @@
       ]
     },
     {
-      "id": "m22a9cbf78937bb",
-      "source": "「わたし理解度診断」は、自分の10問を最大50人に予想してもらう通常版と、視聴者と同時回答するLIVE版を公開する無料ゲームサイトです。",
+      "id": "m7f3731892628cf",
+      "source": "「わたし理解度診断」は、自分の10問を最大500人に予想してもらう通常版と、視聴者と同時回答するLIVE版を公開する無料ゲームサイトです。",
       "contexts": [
         "/about:structured",
         "/about:metadata"
@@ -399,8 +399,8 @@
       ]
     },
     {
-      "id": "ma08e79877fac12",
-      "source": "How well do you know me? Create a free 10-question quiz for up to 50 players.",
+      "id": "mfad685a2effaf9",
+      "source": "How well do you know me? Create a free 10-question quiz for up to 500 players.",
       "contexts": [
         "/en/:metadata"
       ]
@@ -421,8 +421,8 @@
       ]
     },
     {
-      "id": "mb08f8880269108",
-      "source": "Create a free 10-question quiz, share one link, and see how well up to 50 friends know your answers.",
+      "id": "m4ececd5da339e5",
+      "source": "Create a free 10-question quiz, share one link, and see how well up to 500 friends know your answers.",
       "contexts": [
         "/en/challenge:structured",
         "/en/challenge:metadata"
@@ -918,8 +918,8 @@
       ]
     },
     {
-      "id": "mc3a427298a734f",
-      "source": "友達はあなたのことをどれだけ分かってる？1〜10問を選んで先に自分が答え、できたURLを送ると最大50人が挑戦できます。登録不要・無料。",
+      "id": "m56c9dc4eb6cbff",
+      "source": "友達はあなたのことをどれだけ分かってる？1〜10問を選んで先に自分が答え、できたURLを送ると最大500人が挑戦できます。登録不要・無料。",
       "contexts": [
         "2026-11-15:page-descriptions"
       ]
@@ -1107,8 +1107,8 @@
       ]
     },
     {
-      "id": "m5dc9419e8597c8",
-      "source": "当てるより、話すための1〜10問。自分で選択・作成した1〜10問へ先に回答し、参加URLを受け取った最大50人に自分の答えを予想してもらうクイズです。",
+      "id": "m9f6345507b95e7",
+      "source": "当てるより、話すための1〜10問。自分で選択・作成した1〜10問へ先に回答し、参加URLを受け取った最大500人に自分の答えを予想してもらうクイズです。",
       "contexts": [
         "2026-11-15:site-name"
       ]
