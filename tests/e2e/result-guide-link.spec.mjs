@@ -47,8 +47,8 @@ for (const width of [1280, 375, 320]) {
     await expect(line).toContainText('Why did you pick that one?');
     const link = line.getByRole('link', { name: 'What to talk about after the reveal' });
     await expect(link).toHaveAttribute('href', '/en/guide/after-the-reveal-conversation-ideas');
-    // 日本語と同じ場所：答え合わせレポートの中
-    expect(await line.evaluate((e) => !!e.closest('[data-testid="challenge-ai-review"]'))).toBe(true);
+    // 日本語と同じ場所：シェアの下の「みんなの答え」の欄の中（2026-12-22 本人の決定：作る入口より上に足さない）
+    expect(await line.evaluate((e) => !!e.closest('[data-testid="challenge-result-crowd-panel"]'))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     expect(await line.evaluate((e) => e.getBoundingClientRect().right <= document.documentElement.clientWidth)).toBe(true);
     expect(await line.evaluate(shortLines)).toEqual([]);

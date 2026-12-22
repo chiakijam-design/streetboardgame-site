@@ -173,7 +173,7 @@ function createStartView() {
   return shell(
     'わたし理解度診断',
     'みんなに挑戦してもらうクイズを作る',
-    startCopy.intro,
+    startCopy.intro.replace('1〜10問', '1〜\u206010問'), // 「1〜」と「10問」の間で折らない（2026-12-22）
     `<nav class="challenge-feature-nav" aria-label="挑戦モードのメニュー">
       <a href="/challenge/library">お題ライブラリ</a>
       ${historyItems.length === 1 ? `<a href="${manageUrl(historyItems[0].code)}">主催者用回答管理</a>` : ''}
