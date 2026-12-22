@@ -12,6 +12,10 @@ export function getQuizFeedbackTonePlan(isCorrect) {
   return isCorrect ? CORRECT_TONE_PLAN : INCORRECT_TONE_PLAN;
 }
 
+// 2026-12-22（見直し B1）：音の準備（resume）が返事をしない端末では、この時間であきらめる。
+// あとから準備が終わっても、前の問題の音をまとめて鳴らさない。
+export const SOUND_READY_LIMIT_MS = 300;
+
 export function createQuizFeedbackSoundPlayer({
   AudioContextRef = globalThis.AudioContext || globalThis.webkitAudioContext,
 } = {}) {
@@ -30,8 +34,16 @@ export function createQuizFeedbackSoundPlayer({
     }
   }
 
+  async function readyInTime() {
+    let timer = 0;
+    const limit = new Promise((resolve) => { timer = setTimeout(() => resolve(false), SOUND_READY_LIMIT_MS); });
+    const ready = await Promise.race([prime(), limit]);
+    clearTimeout(timer);
+    return ready;
+  }
+
   async function play(isCorrect) {
-    if (!await prime() || !context) return false;
+    if (!await readyInTime() || !context) return false;
     const baseTime = context.currentTime + 0.01;
 
     try {
