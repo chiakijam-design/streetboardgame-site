@@ -73,7 +73,7 @@ test('③6：「回答状況を更新」で、見ている位置と開いた詳�
   await expect(page.locator('[data-participant-details]')).toHaveCount(4);
   await expect(page.locator('[data-participant-details][open]')).toHaveCount(3);
   await expect(page.locator('.challenge-all-distributions')).toHaveAttribute('open', '');
-  expect(Math.abs(await button.evaluate((element) => element.getBoundingClientRect().top) - before)).toBeLessThanOrEqual(2);
+  await expect.poll(async () => Math.abs(await button.evaluate((element) => element.getBoundingClientRect().top) - before)).toBeLessThanOrEqual(2);
   await expect(button).toBeEnabled();
 });
 
