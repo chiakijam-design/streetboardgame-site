@@ -30,13 +30,13 @@ const HOME_PAGE_TITLES = Object.freeze({
   pt: 'Know Me Quiz | Crie um quiz grátis para seus amigos',
 });
 // 2026-12-22（見直し G3・③20）：検索の結果に出る題と説明。検索に出す4言語だけの書き下ろしで、翻訳データは通さない。
-// ほかの30言語は noindex なので、今までの文のまま。数字（1〜10問・50人・パック9つ・10問）は画面の決まりと同じ。
+// ほかの30言語は noindex なので、今までの文のまま。数字（1〜10問・500人・パック9つ・10問）は画面の決まりと同じ。
 export const SEARCH_META = Object.freeze({
   '/': Object.freeze({
-    ja: [HOME_PAGE_TITLES.ja, '友達クイズを無料で作れます。自分のことを1〜10問出題し、URLを送るだけで最大50人が答えを予想。登録・アプリ不要、結果は画像でシェアできます。'],
-    en: [HOME_PAGE_TITLES.en, 'Make a free friend quiz about yourself. Pick 1–10 questions and share the link, and up to 50 friends guess your answers. No sign-up, no app.'],
-    es: [HOME_PAGE_TITLES.es, 'Crea gratis un quiz de amigos sobre ti. Elige de 1 a 10 preguntas, comparte el enlace y hasta 50 amigos adivinan tus respuestas. Sin registro ni app.'],
-    pt: [HOME_PAGE_TITLES.pt, 'Crie grátis um quiz de amigos sobre você. Escolha de 1 a 10 perguntas, compartilhe o link e até 50 amigos adivinham suas respostas. Sem cadastro nem app.'],
+    ja: [HOME_PAGE_TITLES.ja, '友達クイズを無料で作れます。自分のことを1〜10問出題し、URLを送るだけで最大500人が答えを予想。登録・アプリ不要、結果は画像でシェアできます。'],
+    en: [HOME_PAGE_TITLES.en, 'Make a free friend quiz about yourself. Pick 1–10 questions and share the link, and up to 500 friends guess your answers. No sign-up, no app.'],
+    es: [HOME_PAGE_TITLES.es, 'Crea gratis un quiz de amigos sobre ti. Elige de 1 a 10 preguntas, comparte el enlace y hasta 500 amigos adivinan tus respuestas. Sin registro ni app.'],
+    pt: [HOME_PAGE_TITLES.pt, 'Crie grátis um quiz de amigos sobre você. Escolha de 1 a 10 perguntas, compartilhe o link e até 500 amigos adivinham suas respostas. Sem cadastro nem app.'],
   }),
   '/challenge/library': Object.freeze({
     ja: ['友達クイズの問題・お題一覧｜無料の10問パック｜わたし理解度診断', '友達クイズにそのまま使える問題とお題の一覧。初対面・学校・食べもの・休日・価値観・思い出など、9つの10問パックから選べます。無料・登録不要で、問題も選択肢も書きかえられます。'],

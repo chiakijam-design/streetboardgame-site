@@ -87,7 +87,7 @@ W1 で `_worker.js` は 961行 → 約100行（入口と段の順番だけ）に
 | 振り分け・エラーの形（500 の traceId・429 の retry-after） | 23〜118行 | challenge・daily-actions-rate-limit | 画面から（KV） | 全手順 |
 | 作る | 120〜156行 | challenge・challenge-length・challenge-client-flow | creator-action-order・challenge-early-finish ほか | 問題なし・空の問題文・答えの数・壊れた JSON・非公開のお題・3問 |
 | 部屋を読む・管理・ボードを読む | 158〜202行 | challenge・challenge-auto-board | management-privacy・board-design | 鍵なし・違う鍵・ない部屋 |
-| 参加 | 204〜259行 | challenge・challenge-auto-board | challenge-storage・i18n | 名前なし・戻る・自動ボードを後から選ぶ・満員（51人目） |
+| 参加 | 204〜259行 | challenge・challenge-auto-board | challenge-storage・i18n | 名前なし・戻る・自動ボードを後から選ぶ・満員（D1 は501人目・手元の KV は51人目） |
 | 答える・まとめて送る | 327〜431行 | challenge・challenge-client-flow・challenge-length | challenge-early-finish・perfect-result | 範囲外・順番飛ばし・同じ答え・変えようとする・途中の結果 |
 | ボードに載せる・外す・やり直す | 261〜325行 | challenge・challenge-auto-board | challenge-auto-board | 自動は外せない・やり直し中も前の点が残る・いちばん良い点のまま |
 | 操作の数・共有ボタン・共有から来た数 | 433〜509行・1188行〜 | daily-actions-rate-limit・share-actions・codex-growth-20261127 | analytics-game-events | 外のサイト・大きすぎる・1分に13回目→429 |

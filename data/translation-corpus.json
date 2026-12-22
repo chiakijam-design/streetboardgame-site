@@ -4,7 +4,7 @@
   "aliases": {
     "私のこと、ちゃんと分かってるよね？": "How well do you know me?",
     "わたし理解度診断｜通常版": "Know Me Quiz | Standard",
-    "当てるより、話すための10問。先に自分が回答し、できたURLを送ると最大50人が挑戦できます。": "10 questions made for conversation. Answer first, then share the link so up to 50 friends can play.",
+    "当てるより、話すための10問。先に自分が回答し、できたURLを送ると最大500人が挑戦できます。": "10 questions made for conversation. Answer first, then share the link so up to 500 friends can play.",
     "トップへ": "Home",
     "トップへ戻る": "Back to home",
     "戻る": "Back",
@@ -69,7 +69,7 @@
     "参加URLを送る": "Send the join URL",
     "配信で参加方法を案内": "Share how to join on stream",
     "視聴者と同時回答": "Answer together with viewers",
-    "先に自分が10問に回答。できたURLを送ると、最大50人があなたの答え当てに挑戦できます。": "Answer 10 questions first, then share the link so up to 50 friends can guess your answers.",
+    "先に自分が10問に回答。できたURLを送ると、最大500人があなたの答え当てに挑戦できます。": "Answer 10 questions first, then share the link so up to 500 friends can guess your answers.",
     "挑戦モードのメニュー": "Challenge menu",
     "人気のお題ライブラリ": "Popular question library",
     "テーマを選ぶだけで、10問をまとめてクイズにできます。": "Choose a theme and start with a complete set of 10 questions.",
@@ -401,7 +401,7 @@
     "6桁の参加コードを入力してください。": "Enter the 6-digit join code.",
     "配信者名を入力してください。": "Enter the streamer name.",
     "結果カードに表示する名前を入力してください。": "Enter the name to show on your result card.",
-    "このクイズは上限の50人に達しました。": "This quiz has reached its 50-player limit.",
+    "このクイズは上限の500人に達しました。": "This quiz has reached its 500-player limit.",
     "クイズが見つからないか、有効期限が切れています。": "This quiz was not found or has expired.",
     "問題データを読み込めませんでした。": "The question data could not be loaded.",
     "10問すべての問題文と5つの選択肢を入力してください。": "Complete all 10 questions and all five choices.",
@@ -1480,8 +1480,8 @@
       ]
     },
     {
-      "id": "mdb60dd8397eacc",
-      "source": "10 questions · up to 50",
+      "id": "m8cb50a0deccf2a",
+      "source": "10 questions · up to 500",
       "contexts": [
         "en/index.html:body"
       ]
@@ -1537,8 +1537,8 @@
       ]
     },
     {
-      "id": "m07f3dc1ef09c38",
-      "source": "10 questions made for conversation. Answer first, then share the link so up to 50 friends can play.",
+      "id": "mc117a7660af581",
+      "source": "10 questions made for conversation. Answer first, then share the link so up to 500 friends can play.",
       "contexts": [
         "legacy-ui-ja",
         "legacy-ui-en",
@@ -1649,8 +1649,8 @@
       ]
     },
     {
-      "id": "mc15b13de601085",
-      "source": "10問・最大50人",
+      "id": "mf5de82bb9412ee",
+      "source": "10問・最大500人",
       "contexts": [
         "index.html:body",
         "prototype_app.jsx"
@@ -1974,15 +1974,15 @@
       ]
     },
     {
-      "id": "mcf27b9bacbaf50",
-      "source": "1つのクイズには最大50人まで参加できます。回答する人はアプリのインストールや会員登録をしなくても、届いたURLを開くだけで遊べます。",
+      "id": "m5eb3292d98a541",
+      "source": "1つのクイズには最大500人まで参加できます。回答する人はアプリのインストールや会員登録をしなくても、届いたURLを開くだけで遊べます。",
       "contexts": [
         "prototype_app.jsx"
       ]
     },
     {
-      "id": "meeedcc4dc3f6fa",
-      "source": "1つの理解度診断へ最大50人まで参加できます。回答する人は、届いた参加URLから自分のスマホで10問へ回答します。",
+      "id": "m8874f69b91c68c",
+      "source": "1つの理解度診断へ最大500人まで参加できます。回答する人は、届いた参加URLから自分のスマホで10問へ回答します。",
       "contexts": [
         "prototype_app.jsx"
       ]
@@ -3362,8 +3362,8 @@
       ]
     },
     {
-      "id": "mdb1bb1b33cf04b",
-      "source": "Answer 10 questions first, then share the link so up to 50 friends can guess your answers.",
+      "id": "m51795a4c6bbc0b",
+      "source": "Answer 10 questions first, then share the link so up to 500 friends can guess your answers.",
       "contexts": [
         "legacy-ui-ja",
         "legacy-ui-en"
@@ -10405,8 +10405,8 @@
       ]
     },
     {
-      "id": "ma1c4d8311b6d35",
-      "source": "This quiz has reached its 50-player limit.",
+      "id": "m3a76350c0091b7",
+      "source": "This quiz has reached its 500-player limit.",
       "contexts": [
         "legacy-ui-ja",
         "legacy-ui-en",
@@ -15541,8 +15541,8 @@
       ]
     },
     {
-      "id": "m221757da6fbb3e",
-      "source": "最大50人が予想します",
+      "id": "m5c08f419977309",
+      "source": "最大500人が予想します",
       "contexts": [
         "prototype_app.jsx"
       ]
@@ -22834,8 +22834,8 @@
       ]
     },
     {
-      "id": "mb00b62cddc3776",
-      "source": "1〜10問・最大50人",
+      "id": "m7a8c698f1e96ca",
+      "source": "1〜10問・最大500人",
       "contexts": [
         "prototype_app.jsx"
       ]
@@ -22848,8 +22848,8 @@
       ]
     },
     {
-      "id": "med88c94e822e01",
-      "source": "1つの理解度診断へ最大50人まで参加できます。回答する人は、届いた参加URLから自分のスマホで1〜10問へ回答します。",
+      "id": "mec455ad1174ec8",
+      "source": "1つの理解度診断へ最大500人まで参加できます。回答する人は、届いた参加URLから自分のスマホで1〜10問へ回答します。",
       "contexts": [
         "prototype_app.jsx"
       ]

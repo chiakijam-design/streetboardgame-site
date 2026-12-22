@@ -48,7 +48,7 @@ export default {
       h: 'Three steps to play',
       ol: [
         'Answer your own quiz. Enter a name and questions appear one at a time, each with five choices. Skip the ones you do not like, rewrite them, or add your own. Anything from 1 to 10 questions works.',
-        'Share the link. You get an invite link and a QR code. Paste the link into any chat app or let people scan the code. Up to 50 people can answer the same quiz.',
+        'Share the link. You get an invite link and a QR code. Paste the link into any chat app or let people scan the code. Up to 500 people can answer the same quiz.',
         'Compare and talk. Each player sees their score and a question-by-question review. Names and scores appear on the quiz leaderboard.',
       ],
     },
@@ -78,7 +78,7 @@ export default {
       faq: [
         ['Is it free?', 'Yes. Making a quiz and answering one are both free.'],
         ['Do my friends need an account or an app?', 'No. They open the link in their browser, type a display name and start.'],
-        ['How many people can answer?', 'Up to 50 people per quiz.'],
+        ['How many people can answer?', 'Up to 500 people per quiz.'],
         ['How many questions should I use?', 'Anything from 1 to 10. For people you have just met, 3 to 5 questions feels light. For close friends, go for all 10.'],
         ['Can someone try again?', 'Yes, from the same device. The leaderboard keeps their best score.'],
         ['Can I write my own questions?', 'Yes. Write the question and five choices yourself. The [how-to-play page](/en/challenge-guide) has the details.'],
@@ -129,7 +129,7 @@ export default {
         ['What if I close the page halfway through?', 'Your progress is saved on this device. Open the page again on the same device to pick up where you left off.'],
         ['How long does the organizer link work?', 'It is stored on this device and stops working after 30 days. It shows everyone\'s answers, so do not share it.'],
         ['Do players need to install anything?', 'No. Any phone or computer browser works.'],
-        ['Is there a limit on players?', 'Up to 50 people can answer one quiz.'],
+        ['Is there a limit on players?', 'Up to 500 people can answer one quiz.'],
         ['What happens to questions I write?', 'If you leave the sharing setting on, your question may be sent to us as a suggestion and, after editing, added to the library for other players. Turn the setting off when you create it if you would rather keep it private.'],
       ],
       after: ['More detail is on the [how-to-play page](/en/challenge-guide).'],

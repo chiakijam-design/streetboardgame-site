@@ -173,7 +173,7 @@ export function TopPage() {
       <nav aria-label="ゲームシリーズの紹介ページ" style={{ padding: '4px 24px 0', position: 'relative', zIndex: 1 }}>
         <h2 id="top-guide-links-title" style={{ margin: '0 0 10px', color: theme.white, fontSize: 14 }}>まずはどんなゲームか知りたい</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 10 }}>
-          <ModeLink href="/challenge-guide" icon="📣" title="みんなに挑戦してもらう" note="1〜10問・最大50人" />
+          <ModeLink href="/challenge-guide" icon="📣" title="みんなに挑戦してもらう" note="1〜10問・最大500人" />
           <ModeLink href="/challenge/library" icon="📚" title="人気の10問パック" note="お題ライブラリ" />
         </div>
       </nav>
@@ -285,7 +285,7 @@ export function ChallengeGuide() {
     },
     {
       question: '何人まで挑戦できますか？',
-      answer: '1つの理解度診断へ最大50人まで参加できます。回答する人は、届いた参加URLから自分のスマホで1〜10問へ回答します。',
+      answer: '1つの理解度診断へ最大500人まで参加できます。回答する人は、届いた参加URLから自分のスマホで1〜10問へ回答します。',
     },
     {
       question: '無料で遊べますか？',
@@ -335,7 +335,7 @@ export function ChallengeGuide() {
         'Instagram用にリンクをコピーする、ストーリー用の文章と画像を保存する',
         '招待画像を保存して、グループに送る',
       ],
-      after: ['1つのクイズには最大50人まで参加できます。回答する人はアプリのインストールや会員登録をしなくても、届いたURLを開くだけで遊べます。'],
+      after: ['1つのクイズには最大500人まで参加できます。回答する人はアプリのインストールや会員登録をしなくても、届いたURLを開くだけで遊べます。'],
     },
     {
       id: 'guide-player-title',
@@ -472,7 +472,7 @@ export function ChallengeGuide() {
         <section data-testid="challenge-guide-intro" style={guideCardStyle()}>
           <span style={aboutLabelStyle(theme.cyan)}>クイズ</span>
           <h2 style={{ margin: '12px 0 0', color: theme.pinkDeep, fontSize: 22, lineHeight: 1.5 }}>
-            あなたの答えを、<br />最大50人が予想します
+            あなたの答えを、<br />最大500人が予想します
           </h2>
           <p style={paragraph()}>
             出題者が1〜10問を選び、自分の正解を先に登録して、発行された参加URLをみんなへ送る「わたし理解度診断」です。

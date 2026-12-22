@@ -129,7 +129,7 @@
             ],
             "participantCount": 0,
             "completedParticipants": 0,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "full": false,
             "expiresAt": 1798988407000
           }
@@ -190,7 +190,7 @@
             ],
             "participantCount": 0,
             "completedParticipants": 0,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "full": false,
             "expiresAt": 1798988407000
           }
@@ -287,7 +287,7 @@
             ],
             "participantCount": 0,
             "completedParticipants": 0,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "full": false,
             "expiresAt": 1798988407000
           },
@@ -309,7 +309,7 @@
             "creatorName": "出す人のながーい名前です",
             "questionCount": 3,
             "completedParticipants": 0,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "expiresAt": 1798988407000
           },
           "participants": []
@@ -693,7 +693,7 @@
             }
           ],
           "completedParticipants": 2,
-          "maxParticipants": 50,
+          "maxParticipants": 500,
           "answers": [
             {
               "card": {
@@ -872,7 +872,7 @@
             }
           ],
           "completedParticipants": 3,
-          "maxParticipants": 50,
+          "maxParticipants": 500,
           "answers": [
             {
               "card": {
@@ -995,7 +995,7 @@
             }
           ],
           "completedParticipants": 3,
-          "maxParticipants": 50,
+          "maxParticipants": 500,
           "answers": [
             {
               "card": {
@@ -1109,7 +1109,7 @@
             ],
             "participantCount": 3,
             "completedParticipants": 3,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "full": false,
             "expiresAt": 1798988407000
           }
@@ -1129,7 +1129,7 @@
             "creatorName": "出す人のながーい名前です",
             "questionCount": 3,
             "completedParticipants": 3,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "expiresAt": 1798988407000
           },
           "participants": [
@@ -1262,7 +1262,7 @@
             "creatorName": "出す人のながーい名前です",
             "questionCount": 3,
             "completedParticipants": 3,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "expiresAt": 1798988407000
           },
           "participants": [
@@ -1355,7 +1355,7 @@
             "creatorName": "出す人のながーい名前です",
             "questionCount": 3,
             "completedParticipants": 2,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "expiresAt": 1798988407000
           },
           "participants": [
@@ -1432,7 +1432,7 @@
             "creatorName": "出す人のながーい名前です",
             "questionCount": 3,
             "completedParticipants": 2,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "expiresAt": 1798988407000
           },
           "participants": [
@@ -1728,7 +1728,7 @@
             ],
             "participantCount": 3,
             "completedParticipants": 2,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "full": false,
             "expiresAt": 1798988407000
           },
@@ -1854,11 +1854,11 @@
         }
       },
       {
-        "step": "参加：50人まで入れた数",
-        "joined": 50
+        "step": "参加：500人まで入れた数",
+        "joined": 500
       },
       {
-        "step": "参加：51人目",
+        "step": "参加：満員の次の1人",
         "request": "POST /api/challenge/rooms/<room#2>/join",
         "status": 409,
         "headers": {
@@ -1867,7 +1867,7 @@
         },
         "body": {
           "error": "room-full",
-          "maxParticipants": 50
+          "maxParticipants": 500
         }
       },
       {
@@ -1897,9 +1897,9 @@
                 ]
               }
             ],
-            "participantCount": 50,
+            "participantCount": 500,
             "completedParticipants": 0,
-            "maxParticipants": 50,
+            "maxParticipants": 500,
             "full": true,
             "expiresAt": 1798988495000
           }
@@ -2004,7 +2004,7 @@
           "first_completed_at": 1796396439000
         },
         {
-          "note": "満員の部屋の参加者 50 人は省略"
+          "note": "満員の部屋の参加者 500 人は省略"
         }
       ],
       "challenge_question_stats": [
@@ -2022,7 +2022,7 @@
           "day": "2026-12-05",
           "mode": "challenge",
           "metric": "participants_joined",
-          "count": 53
+          "count": 503
         },
         {
           "day": "2026-12-05",
@@ -3954,7 +3954,7 @@
         "joined": 50
       },
       {
-        "step": "参加：51人目",
+        "step": "参加：満員の次の1人",
         "request": "POST /api/challenge/rooms/<room#2>/join",
         "status": 409,
         "headers": {

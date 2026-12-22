@@ -3,6 +3,7 @@
 import { boardCopy } from '../../i18n/challenge-board-copy.js';
 import { challengeCopy } from '../../i18n/challenge-copy.js';
 import { nextQuizCopy } from '../../i18n/next-quiz-copy.js';
+import { boardLimitCopy } from '../../i18n/board-limit-copy.js';
 import { tagShareUrl } from '../../platform/resultShare.js';
 import { languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
@@ -10,7 +11,25 @@ import { boardLaterItems, challengeUrl } from '../storage.js';
 import { escapeHtml } from '../copy.js';
 import { shell, errorView } from './common.js';
 
-export { understandingBoard, refreshBoard, rankingView, boardLaterListView };
+export { understandingBoard, boardPatch, participantHeaders, refreshBoard, rankingView, boardLaterListView };
+
+// 2026-12-22（参加の上限を500人に）：サーバーが返す順位を画面の状態に入れる形にする。順位は上位100人までで、
+// それより多いときだけ、全体の人数（boardTotal）と、下にいる本人の順位（boardSelf）が付く。
+function boardPatch(rows, data) {
+  return { ranking: rows || [], rankingTotal: Number(data.boardTotal) || 0, rankingSelf: data.boardSelf || null };
+}
+
+function boardRow(p, rank, count) {
+  return `<li><span class="challenge-board-rank" aria-hidden="true">${String(rank).padStart(2, '0')}</span><b data-user-copy>${escapeHtml(p.name)}</b><strong class="challenge-board-score"><span>${p.score}</span><span class="challenge-board-denominator">/${count}</span></strong></li>`;
+}
+
+function boardRestView(shown, count) {
+  if (!(state.rankingTotal > shown)) return '';
+  const self = state.rankingSelf;
+  return `<p class="challenge-note challenge-board-note" data-testid="board-shown">${escapeHtml(boardLimitCopy(currentLocale, 'shown', { shown, total: state.rankingTotal }))}</p>
+    ${self ? `<div data-testid="board-self"><h3 class="challenge-board-self-title">${escapeHtml(boardLimitCopy(currentLocale, 'self'))}</h3>
+      <ol class="challenge-ranking-list" role="list" start="${Number(self.rank)}">${boardRow(self, Number(self.rank), count)}</ol></div>` : ''}`;
+}
 
 function understandingBoard(participants, count) {
   const completed = state.mode === 'result' ? state.result?.completedParticipants : state.room?.completedParticipants;
@@ -20,8 +39,13 @@ function understandingBoard(participants, count) {
       <button class="challenge-secondary challenge-board-refresh" data-action="refresh-board" aria-label="理解度ボードを更新" title="理解度ボードを更新"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.8-1L20 9M4 15l2.1 3A7 7 0 0 0 17.9 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="challenge-board-control-label">理解度ボードを更新</span></button>
     </div>
     <p class="challenge-note challenge-board-note">${escapeHtml(boardCopy(currentLocale, 'rule'))}</p>
-    ${participants.length ? `<ol class="challenge-ranking-list" role="list">${participants.map((p, index) => `<li><span class="challenge-board-rank" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span><b>${escapeHtml(p.name)}</b><strong class="challenge-board-score"><span>${p.score}</span><span class="challenge-board-denominator">/${count}</span></strong></li>`).join('')}</ol>` : !completed ? `<p class="challenge-empty" data-testid="board-first-friend-prompt">${escapeHtml(challengeCopy(currentLocale, 'first'))}</p>` : '<p class="challenge-empty">理解度ボードに載せた回答者はまだいません。</p>'}
+    ${participants.length ? `<ol class="challenge-ranking-list" role="list">${participants.map((p, index) => boardRow(p, index + 1, count)).join('')}</ol>${boardRestView(participants.length, count)}` : !completed ? `<p class="challenge-empty" data-testid="board-first-friend-prompt">${escapeHtml(challengeCopy(currentLocale, 'first'))}</p>` : '<p class="challenge-empty">理解度ボードに載せた回答者はまだいません。</p>'}
   </section>`;
+}
+
+// 答えた端末から見るときは、100位より下でも自分の順位が分かるように、参加の鍵を付けて読む。
+function participantHeaders() {
+  return state.participantToken ? { headers: { 'x-challenge-participant-token': state.participantToken } } : undefined;
 }
 
 async function refreshBoard() {
@@ -29,13 +53,13 @@ async function refreshBoard() {
   // 2026-12-05（F1 Codex 04）：主催者の画面では、ボードと一緒に参加人数・参加者の一覧も同じ時点の値に更新する
   // （前は回答済みの人数だけが新しくなり「1人回答済み／0人参加」と出ることがあった）。
   if (mode === 'manage' && state.manageToken) return refreshManageBoard(roomCode, state.manageToken);
-  const response = await fetch(`/api/challenge/rooms/${roomCode}/ranking`);
+  const response = await fetch(`/api/challenge/rooms/${roomCode}/ranking`, participantHeaders());
   const data = await response.json();
   if (state.roomCode !== roomCode || state.mode !== mode) return;
   if (!response.ok) throw new Error(data.error || 'room-not-found');
   // 2026-12-03 (Astra #1-7): a successful refresh also updates the finished count (used by the empty-board text) and clears an earlier refresh error
   const completed = Number(data.room?.completedParticipants);
-  const patch = { ranking: data.participants || [], error: '' };
+  const patch = { ...boardPatch(data.participants, data), error: '' };
   if (Number.isFinite(completed)) {
     if (state.room) patch.room = { ...state.room, completedParticipants: completed };
     if (state.mode === 'result' && state.result) patch.result = { ...state.result, completedParticipants: completed };
@@ -53,7 +77,7 @@ async function refreshManageBoard(roomCode, manageToken) {
   setState({
     room: data.room,
     participants: data.participants || [],
-    ranking: data.board || [],
+    ...boardPatch(data.board, data),
     error: '',
   });
 }

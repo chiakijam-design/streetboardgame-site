@@ -79,7 +79,7 @@ function resultShareText({ includeUrl = true } = {}) {
 function errorMessage(code) {
   return ({
     'name-required': '名前を入力してください。',
-    'room-full': 'このクイズは上限の50人に達しました。',
+    'room-full': 'このクイズは上限の500人に達しました。',
     'room-not-found': 'クイズが見つからないか、有効期限が切れています。',
     'questions-unavailable': '問題データを読み込めませんでした。',
     'question-catalog-unavailable': '問題データを読み込めませんでした。', // 2026-11-22（Gemini 見直し32）：汎用の通信エラーにしない

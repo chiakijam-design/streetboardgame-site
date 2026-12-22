@@ -194,15 +194,16 @@ async function scenario(env, clock, { d1, hiddenId, libraryCard }) {
   await call('違う方法', 'PUT', room);
   await call('部屋のコードの形が違う', 'GET', '/api/challenge/rooms/abc');
 
-  // 50人まで。51人目は 409。
+  // D1 は500人、KV は50人まで。次の1人は 409（2026-12-22 本人の指示で 50→500）。
+  const limit = d1 ? 500 : 50;
   const second = await call('作る：満員を試す部屋', 'POST', '/api/challenge/rooms', { body: { creatorName: '満員', cards: customCards(1), answers: [0] }, record: false });
   let joined = 0;
-  for (let i = 0; i < 50; i += 1) {
+  for (let i = 0; i < limit; i += 1) {
     const r = await call('参加：満員まで', 'POST', `/api/challenge/rooms/${second.json.code}/join`, { body: { name: `人${i}` }, record: false });
     if (r.status === 201) joined += 1;
   }
-  runner.steps.push({ step: '参加：50人まで入れた数', joined });
-  await call('参加：51人目', 'POST', `/api/challenge/rooms/${second.json.code}/join`, { body: { name: '51人目' } });
+  runner.steps.push({ step: `参加：${limit}人まで入れた数`, joined });
+  await call('参加：満員の次の1人', 'POST', `/api/challenge/rooms/${second.json.code}/join`, { body: { name: '次の1人' } });
   await call('部屋を読む：満員', 'GET', `/api/challenge/rooms/${second.json.code}`);
 
   // 30日たつと読めない。
@@ -239,7 +240,7 @@ test('クイズ API の応答と D1 の中身が golden（tests/golden/challenge
     const d1Tables = {};
     for (const [table, order] of Object.entries(tables)) {
       let rows = dumpTable(sqlite, table, order);
-      // 満員を試す部屋の50人は数だけにする。
+      // 満員を試す部屋の人は数だけにする。
       if (table === 'challenge_participants') rows = rows.filter((row) => !/^人\d+$/.test(row.name)).concat([{ note: `満員の部屋の参加者 ${sqlite.prepare("SELECT COUNT(*) AS n FROM challenge_participants WHERE name LIKE '人%'").get().n} 人は省略` }]);
       rows = d1Runner.mask(rows);
       if (table === 'rate_limits') rows.sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)));

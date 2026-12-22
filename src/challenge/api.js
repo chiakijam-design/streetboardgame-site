@@ -11,11 +11,18 @@ import { MAX_QUIZ_QUESTIONS, AUTOMATIC_BOARD_POLICY } from './contract.js';
 import { hiddenQuestionIds } from '../questions/hidden-public.js';
 import { ENGLISH_LIBRARY_CARDS, LIBRARY_CATALOG } from '../generated/library-catalog.js';
 import { insertChallengeRoomRow, readChallengeRoomRow } from '../db/challenge-rooms.js';
-import { completionBoardUpdate, enableChallengeParticipantAutoBoard, insertChallengeParticipantRow, readChallengeParticipantRow, saveChallengeParticipantAnswersRow, saveChallengeParticipantProgressRow, saveChallengeRankingRegistrationRow, removeChallengeRankingRegistrationRow, resetChallengeParticipantAttemptRow, countChallengeParticipants, readRankedChallengeParticipants, readManagedChallengeParticipants } from '../db/challenge-participants.js';
+import { completionBoardUpdate, enableChallengeParticipantAutoBoard, insertChallengeParticipantRow, readChallengeParticipantRow, saveChallengeParticipantAnswersRow, saveChallengeParticipantProgressRow, saveChallengeRankingRegistrationRow, removeChallengeRankingRegistrationRow, resetChallengeParticipantAttemptRow, countChallengeParticipants, readRankedChallengeParticipants, countRankedChallengeParticipants, readChallengeAnswerRows, readManagedChallengeParticipants } from '../db/challenge-participants.js';
 import { readQuestionCatalogRowsForPlays } from '../db/question-catalog.js';
 import { recordChallengeQuestionPlays, readPopularChallengeQuestionRows } from '../db/challenge-question-stats.js';
 
-export const CHALLENGE_MAX_PARTICIPANTS = 50;
+// 2026-12-22（本人の指示「適切な上限に変えて」・500は担当が決めた数）：1つのクイズに参加できるのは500人まで（前は50人）。途中でやめた人も数える。
+export const CHALLENGE_MAX_PARTICIPANTS = 500;
+// D1 がないとき（手元の試し用サーバーなど）の KV は、全員を1つの記録に入れて毎回書き直すので、50人のまま。
+export const CHALLENGE_KV_MAX_PARTICIPANTS = 50;
+// 順位の画面に載せる行数と、作った人の画面に返す行数。参加の上限とは別に決める。
+export const CHALLENGE_BOARD_ROWS = 100;
+const CHALLENGE_MANAGED_ROWS = 500;
+const participantLimit = (env) => (env.REMOTE_DB ? CHALLENGE_MAX_PARTICIPANTS : CHALLENGE_KV_MAX_PARTICIPANTS);
 // Respondents see per-question choice counts only when this many people have finished,
 // so a single person's answer cannot be read from the totals.
 export const ANSWER_STATS_MINIMUM = 3;
@@ -55,7 +62,7 @@ export async function handleChallengeApi(request, env, path) {
 
     const rankingMatch = path.match(/^\/api\/challenge\/rooms\/([A-Z2-9]{8})\/ranking$/);
     if (rankingMatch && request.method === 'GET') {
-      return await getRanking(env, rankingMatch[1]);
+      return await getRanking(request, env, rankingMatch[1]);
     }
     if (rankingMatch && request.method === 'POST') {
       await enforceChallengeRateLimit(env, request.headers.get('CF-Connecting-IP'), 'ranking', CHALLENGE_PLAY_LIMITS.ranking);
@@ -161,7 +168,7 @@ async function createRoom(request, env) {
     const retry = await retryableRoomIdentity(env, createKey);
     if (await insertRoom(env, retry.code, { ...room, manageToken: retry.manageToken })) {
       await recordQuestionSelections(env, cards, 'challenge', now).catch(() => false);
-      return jsonResponse({ code: retry.code, manageToken: retry.manageToken, room: publicRoom(retry.code, room, 0, 0) }, 201);
+      return jsonResponse({ code: retry.code, manageToken: retry.manageToken, room: publicRoom(env, retry.code, room, 0, 0) }, 201);
     }
     const existing = await readRoom(env, retry.code);
     if (existing && await tokenMatches(retry.manageToken, existing.manageTokenHash || existing.manageToken)
@@ -169,7 +176,7 @@ async function createRoom(request, env) {
       && JSON.stringify(comparableCards(existing.cards)) === JSON.stringify(comparableCards(cards))
       && JSON.stringify(existing.answerKey) === JSON.stringify(answerKey)) {
       const counts = await participantCounts(env, retry.code, existing);
-      return jsonResponse({ code: retry.code, manageToken: retry.manageToken, room: publicRoom(retry.code, existing, counts.total, counts.completed) }, 201);
+      return jsonResponse({ code: retry.code, manageToken: retry.manageToken, room: publicRoom(env, retry.code, existing, counts.total, counts.completed) }, 201);
     }
   }
 
@@ -180,7 +187,7 @@ async function createRoom(request, env) {
       return jsonResponse({
         code,
         manageToken: room.manageToken,
-        room: publicRoom(code, room, 0, 0),
+        room: publicRoom(env, code, room, 0, 0),
       }, 201);
     }
   }
@@ -197,7 +204,7 @@ async function getPublicRoom(env, code) {
   const record = await readRoom(env, code);
   if (!record) return jsonResponse({ error: 'room-not-found' }, 404);
   const counts = await participantCounts(env, code, record);
-  return jsonResponse({ room: publicRoom(code, record, counts.total, counts.completed) });
+  return jsonResponse({ room: publicRoom(env, code, record, counts.total, counts.completed) });
 }
 
 async function getManageRoom(request, env, code) {
@@ -209,28 +216,32 @@ async function getManageRoom(request, env, code) {
   }
   const counts = await participantCounts(env, code, record);
   const participants = await managedParticipants(env, code, record);
+  const ranked = await rankedBoard(env, code, record);
   return jsonResponse({
-    room: publicRoom(code, record, counts.total, counts.completed),
+    room: publicRoom(env, code, record, counts.total, counts.completed),
     participants,
-    board: await rankedParticipants(env, code, record),
+    board: ranked.rows,
+    ...ranked.more,
   });
 }
 
-async function getRanking(env, code) {
+async function getRanking(request, env, code) {
   const record = await readRoom(env, code);
   if (!record) return jsonResponse({ error: 'room-not-found' }, 404);
   const counts = await participantCounts(env, code, record);
-  const participants = await rankedParticipants(env, code, record);
+  const token = headerToken(request, 'x-challenge-participant-token');
+  const ranked = await rankedBoard(env, code, record, () => (token ? readParticipant(env, code, token, record) : null));
   return jsonResponse({
     room: {
       code,
       creatorName: record.creatorName,
       questionCount: record.cards.length,
       completedParticipants: counts.completed,
-      maxParticipants: CHALLENGE_MAX_PARTICIPANTS,
+      maxParticipants: participantLimit(env),
       expiresAt: record.expiresAt,
     },
-    participants,
+    participants: ranked.rows,
+    ...ranked.more,
   });
 }
 
@@ -302,7 +313,7 @@ async function joinRoom(request, env, code) {
     if (!joined) throw error;
     return jsonResponse({ participantToken, participant: publicParticipant(joined) }, 201);
   }
-  if (!inserted) return jsonResponse({ error: 'room-full', maxParticipants: CHALLENGE_MAX_PARTICIPANTS }, 409);
+  if (!inserted) return jsonResponse({ error: 'room-full', maxParticipants: participantLimit(env) }, 409);
   return jsonResponse({
     participantToken,
     participant: publicParticipant(participant),
@@ -574,15 +585,17 @@ async function getResult(request, env, code) {
   }
 
   const counts = await participantCounts(env, code, room);
+  const ranked = await rankedBoard(env, code, room, () => participant);
   return jsonResponse({
     code,
     creatorName: room.creatorName,
     answerStats: await respondentAnswerStats(env, code, room, counts.completed),
     participant: publicParticipant(participant),
     score: participant.score,
-    board: await rankedParticipants(env, code, room),
+    board: ranked.rows,
+    ...ranked.more,
     completedParticipants: counts.completed,
-    maxParticipants: CHALLENGE_MAX_PARTICIPANTS,
+    maxParticipants: participantLimit(env),
     answers: room.cards.map((card, index) => ({
       card,
       selected: participant.answers[index],
@@ -636,7 +649,7 @@ const UNANIMOUS_HIDE_BELOW = 10;
 async function respondentAnswerStats(env, code, room, completedCount) {
   if (completedCount < ANSWER_STATS_MINIMUM) return { minimum: ANSWER_STATS_MINIMUM, completed: completedCount, questions: null };
   try {
-    return aggregateAnswerStats(room.cards, await managedParticipants(env, code, room));
+    return aggregateAnswerStats(room.cards, await answeredParticipants(env, code, room));
   } catch {
     return { minimum: ANSWER_STATS_MINIMUM, completed: completedCount, questions: null };
   }
@@ -688,15 +701,15 @@ function sanitizeName(value, fallback) {
   return cleanPlayerName(value) || fallback;
 }
 
-function publicRoom(code, room, total, completed) {
+function publicRoom(env, code, room, total, completed) {
   return {
     code,
     creatorName: room.creatorName,
     cards: room.cards,
     participantCount: total,
     completedParticipants: completed,
-    maxParticipants: CHALLENGE_MAX_PARTICIPANTS,
-    full: total >= CHALLENGE_MAX_PARTICIPANTS,
+    maxParticipants: participantLimit(env),
+    full: total >= participantLimit(env),
     expiresAt: room.expiresAt,
   };
 }
@@ -778,7 +791,7 @@ async function insertParticipant(env, code, participant, room) {
     return Number(result?.meta?.changes || 0) > 0;
   }
   const next = { ...room, participants: Array.isArray(room.participants) ? room.participants.slice() : [] };
-  if (next.participants.length >= CHALLENGE_MAX_PARTICIPANTS) return false;
+  if (next.participants.length >= CHALLENGE_KV_MAX_PARTICIPANTS) return false;
   next.participants.push(participant);
   await putKvRoom(env, code, next);
   return true;
@@ -967,9 +980,38 @@ async function participantCounts(env, code, room) {
   };
 }
 
+// 2026-12-22：順位は上位 CHALLENGE_BOARD_ROWS 人まで返す。それより多い部屋では、載っている全体の人数（boardTotal）と、
+// 見ている人が載せた行より下にいるときの順位と点（boardSelf）を足す。収まる部屋では前と同じ形のまま（足す項目なし・追加の読み出しもなし）。
+async function rankedBoard(env, code, room, readSelf = () => null) {
+  const ranked = await rankedParticipants(env, code, room);
+  const rows = ranked.slice(0, CHALLENGE_BOARD_ROWS);
+  if (ranked.length <= CHALLENGE_BOARD_ROWS || !(await ensureD1(env))) return { rows, more: {} };
+  const self = await readSelf();
+  const score = self?.boardBestScore ?? self?.score;
+  const listed = self?.rankingConsentAt != null && Number.isInteger(score);
+  const row = await countRankedChallengeParticipants(env.REMOTE_DB, code,
+    listed ? score : 0, listed ? self.boardFirstAt ?? self.rankingConsentAt : 0, listed ? self.id : '');
+  const rank = Number(row?.ahead || 0) + 1;
+  return { rows, more: {
+    boardTotal: Number(row?.total || 0),
+    ...(listed && rank > CHALLENGE_BOARD_ROWS ? { boardSelf: { rank, name: self.name, score } } : {}),
+  } };
+}
+
+// 答えの割合に使う人（一度でも答え終えた人）。
+async function answeredParticipants(env, code, room) {
+  if (!(await ensureD1(env))) return managedParticipants(env, code, room);
+  const result = await readChallengeAnswerRows(env.REMOTE_DB, code);
+  return (result?.results || []).map((row) => ({
+    answers: row.answers_json ? JSON.parse(row.answers_json) : null,
+    completedAt: row.completed_at == null ? null : Number(row.completed_at),
+    firstCompletedAt: row.first_completed_at == null ? null : Number(row.first_completed_at),
+  }));
+}
+
 async function rankedParticipants(env, code, room) {
   if (await ensureD1(env)) {
-    const result = await readRankedChallengeParticipants(env.REMOTE_DB, code, CHALLENGE_MAX_PARTICIPANTS);
+    const result = await readRankedChallengeParticipants(env.REMOTE_DB, code, CHALLENGE_BOARD_ROWS + 1);
     return (result?.results || []).map((row) => ({
       name: row.name,
       score: Number(row.score),
@@ -989,7 +1031,7 @@ async function rankedParticipants(env, code, room) {
 async function managedParticipants(env, code, room) {
   let participants;
   if (await ensureD1(env)) {
-    const result = await readManagedChallengeParticipants(env.REMOTE_DB, code, CHALLENGE_MAX_PARTICIPANTS);
+    const result = await readManagedChallengeParticipants(env.REMOTE_DB, code, CHALLENGE_MANAGED_ROWS);
     participants = (result?.results || []).map((row) => ({
       id: row.participant_id,
       name: row.name,

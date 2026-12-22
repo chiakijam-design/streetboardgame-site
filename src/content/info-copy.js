@@ -1,7 +1,7 @@
 // 2026-12-18（本人 OK・AdSense「有用性の低いコンテンツ」の直し）：About・製品版・運営者情報のページに足す、書き下ろしの説明。
 // 検索に出す4言語（日本語・英語・スペイン語・ポルトガル語）だけに出す。翻訳データは通さない（src/content/search-copy.js が差し込む）。
 // 書いてよいのは、規約・プライバシーポリシー・画面にある事実だけ。実績・数字・予定など、確かめられないことは書かない。
-// 数字（1〜10問・5つの選択肢・最大50人・30日・12か月・14か月・54問）を変えるときは、規約・プライバシーポリシー・画面と一緒に直す。
+// 数字（1〜10問・5つの選択肢・最大500人・30日・12か月・14か月・54問）を変えるときは、規約・プライバシーポリシー・画面と一緒に直す。
 // 文の中の [言葉](/道) は、このサイトの中のリンクになる。
 const JA = {
   about: [
@@ -10,7 +10,7 @@ const JA = {
       p: ['「わたし理解度診断」は、自分についての1〜10問のクイズを作り、友だちや家族に答えを予想してもらう無料のWebサービスです。会員登録もアプリのインストールもいりません。'],
       ul: [
         '出題者が先に自分の答えを登録し、できた参加URLかQRコードを相手に送ります。',
-        '1つのクイズに最大50人まで参加できます。答える人は、自分のスマホやパソコンのブラウザーで答えます。',
+        '1つのクイズに最大500人まで参加できます。答える人は、自分のスマホやパソコンのブラウザーで答えます。',
         'どの問題も選択肢は5つです。[お題ライブラリ](/challenge/library)から選ぶことも、問題文と選択肢を自分で書くこともできます。',
         '答え終わると、何問当たったかと、問題ごとの答え合わせが見られます。出題者は答え合わせレポートで、みんなの予想を問題ごとに確かめられます。',
       ],
@@ -41,7 +41,7 @@ const JA = {
     {
       h: 'Web版と製品版のちがい',
       ul: [
-        'Web版（このサイト）：自分で1〜10問のクイズを作り、URLを送って最大50人に答えてもらいます。離れている相手とも、それぞれの好きな時間に遊べます。作るのも答えるのも無料です。',
+        'Web版（このサイト）：自分で1〜10問のクイズを作り、URLを送って最大500人に答えてもらいます。離れている相手とも、それぞれの好きな時間に遊べます。作るのも答えるのも無料です。',
         '製品版：54問が入ったカードゲームです。スマホを使わず、その場に集まった人でカードを囲んで遊びます。Amazonで販売しています。',
       ],
       after: ['問題の数と遊び方は、Web版と製品版で異なります。どちらも合言葉は「当てるより、話すため」です。'],
@@ -61,7 +61,7 @@ const JA = {
       h: 'サービスの内容と料金',
       p: [
         '「わたし理解度診断」は、自分についてのクイズを作り、参加URLを送った相手に答えを予想してもらうWebサービスです。クイズの作成・回答・答え合わせは無料で、会員登録は必要ありません。',
-        '1つのクイズは1〜10問、選択肢は1問につき5つ、参加できるのは最大50人です。',
+        '1つのクイズは1〜10問、選択肢は1問につき5つ、参加できるのは最大500人です。',
       ],
     },
     {
@@ -103,7 +103,7 @@ const EN = {
       p: ['Know Me Quiz is a free web service where you make a quiz of 1 to 10 questions about yourself and let friends or family guess your answers. There is no sign-up and no app to install.'],
       ul: [
         'The quiz maker answers first, then sends the join link or QR code.',
-        'Up to 50 people can join one quiz. Each player answers in the browser of their own phone or computer.',
+        'Up to 500 people can join one quiz. Each player answers in the browser of their own phone or computer.',
         'Every question has five choices. You can pick questions from the [question library](/en/challenge/library) or write your own questions and choices.',
         'After answering, players see how many they got right and the answer for each question. The quiz maker can check everyone’s guesses question by question in the Answer Review Report.',
       ],
@@ -134,7 +134,7 @@ const EN = {
     {
       h: 'Web version and card game edition',
       ul: [
-        'Web version (this site): you make your own quiz of 1 to 10 questions and send a link so that up to 50 people can answer. You can play with people who are far away, each at their own time. Making and answering are free.',
+        'Web version (this site): you make your own quiz of 1 to 10 questions and send a link so that up to 500 people can answer. You can play with people who are far away, each at their own time. Making and answering are free.',
         'Card game edition: a card game with 54 questions. You play without phones, sitting around the cards with the people who are there. It is sold on Amazon Japan.',
       ],
       after: ['The number of questions and the way to play are different in the two versions. Both are made for talking, not just for guessing right.'],
@@ -154,7 +154,7 @@ const EN = {
       h: 'The service and its price',
       p: [
         'Know Me Quiz is a web service where you make a quiz about yourself and the people you send the join link to guess your answers. Making a quiz, answering and checking the answers are free, and no sign-up is needed.',
-        'One quiz has 1 to 10 questions, each question has five choices, and up to 50 people can join.',
+        'One quiz has 1 to 10 questions, each question has five choices, and up to 500 people can join.',
       ],
     },
     {
@@ -196,7 +196,7 @@ const ES = {
       p: ['«¿Cuánto me conoces?» es un servicio web gratuito para crear un quiz de 1 a 10 preguntas sobre ti y dejar que tus amigos o tu familia adivinen tus respuestas. No hay registro ni aplicación que instalar.'],
       ul: [
         'Quien crea el quiz responde primero y después envía el enlace o el código QR.',
-        'En un quiz pueden participar hasta 50 personas. Cada una responde en el navegador de su propio móvil u ordenador.',
+        'En un quiz pueden participar hasta 500 personas. Cada una responde en el navegador de su propio móvil u ordenador.',
         'Cada pregunta tiene cinco opciones. Puedes elegir preguntas de la [biblioteca de preguntas](/es/challenge/library) o escribir tus propias preguntas y opciones.',
         'Al terminar, cada participante ve cuántas acertó y la respuesta de cada pregunta. Quien creó el quiz puede revisar las respuestas de todos, pregunta por pregunta, en el informe de revisión de respuestas.',
       ],
@@ -227,7 +227,7 @@ const ES = {
     {
       h: 'Versión web y edición en cartas',
       ul: [
-        'Versión web (este sitio): creas tu propio quiz de 1 a 10 preguntas y envías un enlace para que respondan hasta 50 personas. Puedes jugar con gente que está lejos, cada uno a su hora. Crear y responder es gratis.',
+        'Versión web (este sitio): creas tu propio quiz de 1 a 10 preguntas y envías un enlace para que respondan hasta 500 personas. Puedes jugar con gente que está lejos, cada uno a su hora. Crear y responder es gratis.',
         'Edición en cartas: un juego de cartas con 54 preguntas. Se juega sin móviles, alrededor de las cartas con las personas que están presentes. Se vende en Amazon Japón.',
       ],
       after: ['El número de preguntas y la forma de jugar son distintos en cada versión. Las dos están pensadas para conversar, no solo para acertar.'],
@@ -247,7 +247,7 @@ const ES = {
       h: 'El servicio y su precio',
       p: [
         '«¿Cuánto me conoces?» es un servicio web para crear un quiz sobre ti; las personas a las que envías el enlace adivinan tus respuestas. Crear un quiz, responder y comprobar las respuestas es gratis, y no hace falta registrarse.',
-        'Un quiz tiene de 1 a 10 preguntas, cada pregunta tiene cinco opciones y pueden participar hasta 50 personas.',
+        'Un quiz tiene de 1 a 10 preguntas, cada pregunta tiene cinco opciones y pueden participar hasta 500 personas.',
       ],
     },
     {
@@ -289,7 +289,7 @@ const PT = {
       p: ['“Quanto você me conhece?” é um serviço web gratuito para criar um quiz de 1 a 10 perguntas sobre você e deixar que amigos ou familiares adivinhem suas respostas. Não há cadastro nem aplicativo para instalar.'],
       ul: [
         'Quem cria o quiz responde primeiro e depois envia o link ou o código QR.',
-        'Até 50 pessoas podem participar de um quiz. Cada uma responde no navegador do próprio celular ou computador.',
+        'Até 500 pessoas podem participar de um quiz. Cada uma responde no navegador do próprio celular ou computador.',
         'Cada pergunta tem cinco opções. Você pode escolher perguntas da [biblioteca de perguntas](/pt/challenge/library) ou escrever suas próprias perguntas e opções.',
         'Ao terminar, cada participante vê quantas acertou e a resposta de cada pergunta. Quem criou o quiz pode conferir os palpites de todos, pergunta por pergunta, no relatório de revisão de respostas.',
       ],
@@ -320,7 +320,7 @@ const PT = {
     {
       h: 'Versão web e edição em cartas',
       ul: [
-        'Versão web (este site): você cria seu próprio quiz de 1 a 10 perguntas e envia um link para até 50 pessoas responderem. Dá para jogar com quem está longe, cada um no seu horário. Criar e responder é grátis.',
+        'Versão web (este site): você cria seu próprio quiz de 1 a 10 perguntas e envia um link para até 500 pessoas responderem. Dá para jogar com quem está longe, cada um no seu horário. Criar e responder é grátis.',
         'Edição em cartas: um jogo de cartas com 54 perguntas. Joga-se sem celular, em volta das cartas com as pessoas que estão presentes. É vendido na Amazon Japão.',
       ],
       after: ['O número de perguntas e o jeito de jogar são diferentes em cada versão. As duas foram feitas para conversar, não só para acertar.'],
@@ -340,7 +340,7 @@ const PT = {
       h: 'O serviço e o preço',
       p: [
         '“Quanto você me conhece?” é um serviço web para criar um quiz sobre você; as pessoas que recebem o link adivinham suas respostas. Criar um quiz, responder e conferir as respostas é grátis, e não é preciso se cadastrar.',
-        'Um quiz tem de 1 a 10 perguntas, cada pergunta tem cinco opções e até 50 pessoas podem participar.',
+        'Um quiz tem de 1 a 10 perguntas, cada pergunta tem cinco opções e até 500 pessoas podem participar.',
       ],
     },
     {

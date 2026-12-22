@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { ENGLISH_LIBRARY_CARDS } from '../../src/generated/library-catalog.js';
 import {
-  CHALLENGE_MAX_PARTICIPANTS,
+  CHALLENGE_KV_MAX_PARTICIPANTS,
   CHALLENGE_QUESTION_COUNT,
   handleChallengeApi,
 } from '../../src/challenge/api.js';
@@ -197,7 +197,7 @@ test('保留候補は非公開のまま、採用後は通常版・LIVE版の共�
   );
 });
 
-test('挑戦ルームは10問固定で正解を公開せず50人まで受け付ける', async () => {
+test('挑戦ルームは10問固定で正解を公開せず、KV では50人まで受け付ける（本番の D1 は500人・challenge-500.test.mjs）', async () => {
   const env = { CHALLENGE_KV: new MemoryKV() };
   const createdResponse = await api(env, '/api/challenge/rooms', {
     method: 'POST',
@@ -213,7 +213,7 @@ test('挑戦ルームは10問固定で正解を公開せず50人まで受け付�
   assert.equal(publicText.includes('answerKey'), false);
   assert.equal(publicText.includes('manageToken'), false);
 
-  for (let index = 0; index < CHALLENGE_MAX_PARTICIPANTS; index += 1) {
+  for (let index = 0; index < CHALLENGE_KV_MAX_PARTICIPANTS; index += 1) {
     const joined = await api(env, `/api/challenge/rooms/${created.code}/join`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

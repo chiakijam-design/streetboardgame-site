@@ -12,7 +12,7 @@ for(const locale of TARGET_LOCALES) test(`home entry ${locale}: built public tex
   assert.ok(copy[key]);
   if(locale!=='ja') assert.notEqual(copy[key],homeEntryCopy('ja')[key]);
  }
- assert.match(copy.step,/1[–~〜～]10/); assert.match(copy.note,/50/);
+ assert.match(copy.step,/1[–~〜～]10/); assert.match(copy.note,/500/);
  const path=locale==='ja'?'/index.html':PUBLIC_LOCALE_PAGES[`/${locale}`];
  const html=await readFile(new URL('../..'+path,import.meta.url),'utf8');
  for(const text of Object.values(copy)) assert.ok(html.includes(text),`${locale}: ${text}`);

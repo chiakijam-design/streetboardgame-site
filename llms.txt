@@ -1,8 +1,8 @@
 # わたし理解度診断（Know Me Quiz）
 
-> 友達が自分のことをどれだけ分かっているかを当て合う、無料のブラウザークイズです。出題者が1〜10問を選んで先に自分の答えを登録し、発行された参加URLを送ると、1つのクイズに最大50人が答えを予想できます。会員登録やアプリのインストールは不要です。運営は Streetboardgame（運営者：平川智章）。
+> 友達が自分のことをどれだけ分かっているかを当て合う、無料のブラウザークイズです。出題者が1〜10問を選んで先に自分の答えを登録し、発行された参加URLを送ると、1つのクイズに最大500人が答えを予想できます。会員登録やアプリのインストールは不要です。運営は Streetboardgame（運営者：平川智章）。
 
-A free browser quiz about how well your friends know you. The creator picks 1–10 questions, answers them first, and shares the link; up to 50 people can guess the creator's answers. No sign-up or app install. Operator: Chiaki Hirakawa. Search-indexed languages: Japanese (default), English, Spanish and Brazilian Portuguese.
+A free browser quiz about how well your friends know you. The creator picks 1–10 questions, answers them first, and shares the link; up to 500 people can guess the creator's answers. No sign-up or app install. Operator: Chiaki Hirakawa. Search-indexed languages: Japanese (default), English, Spanish and Brazilian Portuguese.
 
 ## 遊び方 / How it works
 

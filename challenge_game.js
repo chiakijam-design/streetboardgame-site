@@ -66,12 +66,13 @@ import './src/challenge-game/actions/participant.js';
 import { invitationImage, invitationKey, prepareInvitationImage } from './src/challenge-game/actions/share.js';
 import { loadRoom, loadManageRoom, loadRanking } from './src/challenge-game/actions/load.js';
 
-export { COLORS, COLOR_NAMES, QUESTION_COUNT, AUTOMATIC_BOARD_POLICY, CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_STATE_KEY, RESULT_GIRL_IMAGE_SRC, RESULT_QR_IMAGE_SRC, quizFeedbackSoundPlayer, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState, render, reportQuestion };
+export { COLORS, COLOR_NAMES, PARTICIPANTS_STEP, QUESTION_COUNT, AUTOMATIC_BOARD_POLICY, CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_STATE_KEY, RESULT_GIRL_IMAGE_SRC, RESULT_QR_IMAGE_SRC, quizFeedbackSoundPlayer, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState, render, reportQuestion };
 
 const COLORS = ['#77bb62', '#3f78bd', '#f5c83b', '#d3313b', '#ef8730'];
 const COLOR_NAMES = ['緑', '青', '黄', '赤', '橙'];
 // 2026-12-04（Astra 見直し18）：問題数の上限と自動掲載の方式は、サーバーと同じ src/challenge/contract.js から読む（値は同じ）
 const QUESTION_COUNT = MAX_QUIZ_QUESTIONS;
+const PARTICIPANTS_STEP = 100; // 作った人の画面で、参加者の回答を一度に出す人数
 const CHALLENGE_SHARE_VERSION = 'challenge-20260726-1';
 const CREATOR_DRAFT_KEY = 'watachan-challenge-creator-draft:v1';
 const MANAGE_HISTORY_KEY = 'watachan-challenge-manage-history:v1';
@@ -121,6 +122,9 @@ let state = {
   manageToken: initialManageToken,
   participants: [],
   ranking: [],
+  rankingTotal: 0,
+  rankingSelf: null,
+  participantsShown: PARTICIPANTS_STEP,
   library: [],
   questionTrends: { weeklySelections: [], recentApprovals: [], liveResponses: [] },
   questionTrendsLoaded: false,
