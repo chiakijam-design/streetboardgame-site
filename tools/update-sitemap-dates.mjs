@@ -32,6 +32,7 @@ export const SOURCES = {
   'https://www.streetboardgame.com/guide/birthday-farewell-party': [{ file: 'guide/birthday-farewell-party.html' }],
   'https://www.streetboardgame.com/guide/conversation-starter-questions': [{ file: 'guide/conversation-starter-questions.html' }],
   'https://www.streetboardgame.com/guide/no-answers-troubleshooting': [{ file: 'guide/no-answers-troubleshooting.html' }],
+  'https://www.streetboardgame.com/guide/daily-quiz': [{ file: 'guide/daily-quiz.html' }],
   'https://www.streetboardgame.com/guide/answers': [{ file: 'guide/answers.html' }],
   'https://www.streetboardgame.com/guide/answers-food': [{ file: 'guide/answers-food.html' }],
   'https://www.streetboardgame.com/guide/answers-daily-life': [{ file: 'guide/answers-daily-life.html' }],

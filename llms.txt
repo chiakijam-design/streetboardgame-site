@@ -30,6 +30,7 @@ A free browser quiz about how well your friends know you. The creator picks 1–
 - [誕生日・送別会・歓迎会で使う「主役のクイズ」](https://www.streetboardgame.com/guide/birthday-farewell-party): 誕生日会・送別会・歓迎会の余興に主役のクイズを使う方法。準備の段取りと当日の進め方。
 - [会話のきっかけになる質問60](https://www.streetboardgame.com/guide/conversation-starter-questions): 場面別（初対面・友だち・職場・家族・恋人・久しぶり）の会話のきっかけになる質問60個と、話が続く返し方。
 - [答えてもらえない・盛り上がらないときの見直し方](https://www.streetboardgame.com/guide/no-answers-troubleshooting): 自分クイズが答えてもらえない・盛り上がらないときの、8つの困りごと別の原因と直し方。
+- [みんなの答え当てクイズ（毎日3問）](https://www.streetboardgame.com/guide/daily-quiz): みんなが選んだ1位の答えを当てる、1人で遊べるクイズです。実際の集計から毎日3問、日本時間の午前0時に入れかわります。
 - [みんなの答え（お題ごとの集計）](https://www.streetboardgame.com/guide/answers): 自分クイズを作った人の答えを、食べもの・学校・友だち・恋愛など8つの分野、250をこえるお題で数えました。多かった答えと、友だちに当ててもらえた割合を見られます。
 - [友達クイズを送ると、何人が答えてくれる？](https://www.streetboardgame.com/guide/data-how-many-friends-answer): 作られたクイズ1,900件で、答えた人の数と、最初の1人が答えるまでの時間、作られた時間帯を数えました。送る前に不安な人に読んでほしい記事です。
 - [友だちに当ててもらえない質問・当ててもらえる質問](https://www.streetboardgame.com/guide/data-hard-to-guess-questions): 265のお題で当てられた割合を比べました。みんなの答えが割れているのに、友だちは当てているお題も紹介します。
