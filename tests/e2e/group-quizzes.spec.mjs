@@ -33,3 +33,28 @@ test('答えたあとに作ったクイズは、押したときだけ、もと�
   expect(order).toEqual([...order].sort((a, b) => a - b));
   await expect(list.locator('a')).toHaveAttribute('href', /^\/challenge\?room=[A-Z2-9]{8}$/);
 });
+
+// 2026-12-24（改善案11）：作った人への「新しく◯人が答えました」
+test('前に見たときより答えた人が増えていたら、トップの下に知らせ、開くと次に増えるまで出ない', async ({ page, request }) => {
+  const cards = [{ id: 'news0', title: '知らせの問題', choices: ['ア', 'イ', 'ウ', 'エ', 'オ'] }];
+  const made = await (await request.post('/api/challenge/rooms', { data: { creatorName: '作った人', cards, answers: [0] } })).json();
+  await page.goto('/about');
+  await page.evaluate(({ code, token }) => {
+    localStorage.setItem('watachan-challenge-manage-history:v1', JSON.stringify([{ code, token, creatorName: '作った人', updatedAt: Date.now() }]));
+    localStorage.setItem('watachan-challenge-seen-answers:v1', JSON.stringify({ [code]: 0 }));
+  }, { code: made.code, token: made.manageToken });
+  const bar = page.locator('#new-answers');
+  const checked = () => page.waitForResponse((response) => response.url().endsWith('/api/challenge/new-answers'));
+  await Promise.all([checked(), page.goto('/')]);
+  await expect(bar).toHaveCount(0);
+  const joined = await (await request.post(`/api/challenge/rooms/${made.code}/join`, { data: { name: '答えた人', boardPolicy: 'auto-best-v1' } })).json();
+  await request.post(`/api/challenge/rooms/${made.code}/answer`, { data: { questionIndex: 0, choice: 0 }, headers: { 'x-challenge-participant-token': joined.participantToken } });
+  await page.goto('/');
+  await expect(bar).toContainText('新しく1人が答えました');
+  await page.goto('/challenge');
+  await expect(bar).toContainText('新しく1人が答えました');
+  await bar.getByRole('link', { name: '見る' }).click();
+  await expect(page.getByTestId('challenge-share-screen')).toBeVisible();
+  await Promise.all([checked(), page.goto('/')]);
+  await expect(bar).toHaveCount(0);
+});

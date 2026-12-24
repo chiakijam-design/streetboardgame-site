@@ -48,6 +48,7 @@ import './src/analytics/client-share-funnel.js';
 import './src/analytics/client-share-actions.js';
 import './src/platform/qr-loader.js';
 import { creatorDraft, draftHasWork, saveCreatorDraft, watchBrowserBack, participantToken, paintRecentChallengeSave, manageHistory, replaceManageUrl } from './src/challenge-game/storage.js';
+import { showNewAnswers } from './src/platform/new-answers.js';
 import { setScreenTitle } from './src/challenge-game/copy.js';
 import { currentAdCandidate, scheduleDailyReportView, scheduleNextQuizSeen, trackCurrentCreatorQuestionShown } from './src/challenge-game/analytics.js';
 import { prepareResultImage } from './src/challenge-game/result-image.js';
@@ -307,6 +308,7 @@ async function bootChallenge() {
   // Do not expose bundled question details before current review status arrives.
   if (state.mode === 'library') render();
   if (earlyStartScreen) {
+    showNewAnswers(); // 2026-12-24（改善案11）
     render();
     app.querySelectorAll('button[data-action]').forEach((button) => { button.disabled = true; });
   }
