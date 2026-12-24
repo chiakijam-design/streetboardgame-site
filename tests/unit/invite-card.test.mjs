@@ -98,7 +98,8 @@ test('招待のページ：日本語だけ絵の札を番号の絵に替え、�
   assert.equal(ja.match(/https:\/\/www\.streetboardgame\.com\/challenge-card\/ABCDEFGH\.png/g).length, 3);
   assert.match(ja, /og:image:type" content="image\/png"/);
   assert.match(ja, /og:image:alt" content="みさきさんからの挑戦/);
-  assert.doesNotMatch(ja.match(/<head>[\s\S]*<\/head>/)[0].replace(/<script[\s\S]*?<\/script>/g, ''), /ogp-challenge-v4\.jpg/);
+  const imageTags = ja.split('\n').filter((line) => /(?:og:image|twitter:image)/.test(line) && line.includes('<meta'));
+  assert.ok(imageTags.length >= 8 && !imageTags.some((line) => line.includes('ogp-challenge-v4')), imageTags.join('\n'));
   assert.doesNotMatch(await page('ABCDEFGH', 'en'), /\/challenge-card\//);
   assert.doesNotMatch(await page('CBCDEFGH', 'ja'), /\/challenge-card\//);
 });
