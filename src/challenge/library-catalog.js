@@ -3,6 +3,7 @@
 // the built-in questions and the editorial 10-question packs as plain HTML.
 import { LIBRARY_CATALOG } from '../generated/library-catalog.js';
 import { questionPacks } from './packs.js';
+import { seasonalPacks } from './seasonal-packs.js';
 
 export const LIBRARY_CATALOG_MARKER = 'data-library-catalog';
 
@@ -44,7 +45,9 @@ function packSection(packs, byId) {
     const note = extra > 0 ? `<p class="library-catalog__note">このほか、運営が追加したお題が${extra}問入っています。</p>` : '';
     return `<article class="library-catalog__pack"><h3><a href="/challenge/library/${escapeHtml(pack.slug)}">${escapeHtml(pack.title)}</a></h3><p>${escapeHtml(pack.description)}</p>${list}${note}<p><a href="/challenge/library/${escapeHtml(pack.slug)}">このパックの紹介とお題を見る →</a></p></article>`;
   }).join('');
-  return `<h2 id="library-catalog-packs">目的別の10問パック</h2><p>相手との関係や話したいテーマに合わせて選べるパックです。パックを選ぶと、その中から10問でクイズを作れます。</p>${items}`;
+  return `<h2 id="library-catalog-packs">目的別の10問パック</h2><p>相手との関係や話したいテーマに合わせて選べるパックです。パックを選ぶと、その中から10問でクイズを作れます。</p>${items}`
+    // 2026-12-24：季節の10問パック（いちばん上に出るのは季節の間だけ。ここは一年中）
+    + `<h2 id="library-catalog-seasonal">季節の10問パック</h2><ul>${seasonalPacks().map((pack) => `<li><a href="/challenge/library/${escapeHtml(pack.slug)}">${escapeHtml(pack.title)}</a>：${escapeHtml(pack.description)}</li>`).join('')}</ul>`;
 }
 
 export function renderLibraryCatalogSection(catalog = LIBRARY_CATALOG, packs = questionPacks(false)) {

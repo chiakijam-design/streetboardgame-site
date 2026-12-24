@@ -2,6 +2,7 @@
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
 import { challengeCopy } from '../../i18n/challenge-copy.js';
 import { weeklyQuestionPacks, questionPackCards, questionPacks } from '../../challenge/packs.js';
+import { activeSeasonalPacks } from '../../challenge/seasonal-packs.js';
 import { publicQuestionExamples } from '../../challenge/examples.js';
 import { loadQuestionTrendMetrics } from '../../questions/catalog.js';
 import { buildRecentQuestionGroups } from '../../questions/trends.js';
@@ -21,13 +22,23 @@ function weeklyPacksView() {
   </section>`;
 }
 
+// 2026-12-24（本人 OK）：いまの季節の10問パック（日本語だけ・季節が過ぎたら出ない）。
+function seasonalPacksView() {
+  const packs = activeSeasonalPacks(isEnglish);
+  if (!packs.length) return '';
+  return `<section class="challenge-panel" data-testid="seasonal-question-packs">
+    <h2>いまの季節の10問</h2>
+    <div class="challenge-library">${packs.map((pack) => `<article><h3><a href="/challenge/library/${encodeURIComponent(pack.slug)}" style="color:inherit;text-decoration:underline;text-underline-offset:.18em">${pack.band[0]} ${escapeHtml(pack.title)}</a></h3><p>${escapeHtml(pack.description)}</p><a class="challenge-secondary" href="/challenge?pack=${encodeURIComponent(pack.slug)}">この10問で作る</a></article>`).join('')}</div>
+  </section>`;
+}
+
 function libraryView() {
   const packs = questionPacks(isEnglish);
   return shell(
     '10 QUESTION PACKS',
     'お題ライブラリ',
     'テーマを選ぶだけで、10問をまとめてクイズにできます。',
-    `${weeklyPacksView()}<section class="challenge-panel">
+    `${seasonalPacksView()}${weeklyPacksView()}<section class="challenge-panel">
       <p class="challenge-library-status">気分や相手に合うパックを選んでください。選んだ10問ですぐにクイズを作れます。</p>
       <div class="challenge-library challenge-pack-library" data-testid="question-library">
         ${packs.map((pack, packIndex) => {

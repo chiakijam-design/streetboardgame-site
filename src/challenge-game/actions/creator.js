@@ -5,6 +5,7 @@ import { validQuizLength, completedCreatorQuiz } from '../../challenge/length.js
 import { cleanPlayerName } from '../../challenge/name.js';
 import { pickChallengeCards } from '../../challenge/data.js';
 import { questionPackBySlug, questionPackCards, packStartPlan } from '../../challenge/packs.js';
+import { seasonalCard, withSeasonalCards } from '../../challenge/seasonal-packs.js';
 import { changedQuestionCandidates, hiddenQuestionIdSet, recordQuestionSelectionEvent, submitQuestionCandidates } from '../../questions/catalog.js';
 import { editedQuestionValue } from '../../i18n/display-copy.js';
 import { submissionSourceMode } from '../../questions/question-language.js';
@@ -40,7 +41,7 @@ function startCreate() {
   if (preferredPack && packedCards.length !== QUESTION_COUNT) {
     return setState({ error: 'questions-unavailable' });
   }
-  const preferredCard = allCards.find((card) => card.id === preferredCardId);
+  const preferredCard = allCards.find((card) => card.id === preferredCardId) || seasonalCard(preferredCardId, isEnglish);
   const pool = preferredCard ? allCards.filter((card) => card.id !== preferredCard.id) : allCards;
   const cards = (packedCards.length === QUESTION_COUNT
     ? packedCards
@@ -260,13 +261,15 @@ async function createChallengeRoom(answers) {
     saveCreatorDraft({ ...state, ...next });
     return setState(next);
   }
+  // 季節のパックのお題も、直していなければ「元のお題のまま」として扱う（投稿の候補にしない・2026-12-24）
+  const knownCards = withSeasonalCards(allCards);
   const cards = completed.cards.map((card, index) => {
-    const source = allCards.find((item) => String(item.id) === String(card.sourceId || ''));
+    const source = knownCards.find((item) => String(item.id) === String(card.sourceId || ''));
     const changed = !source || card.title !== source.title
       || card.choices.some((choice, choiceIndex) => choice !== source.choices[choiceIndex]);
     return { ...card, id: changed ? `USR${Date.now()}${index}` : source.id };
   });
-  const candidates = changedQuestionCandidates(submissionEligibleCards(cards, state.questionSubmissionConsent), allCards);
+  const candidates = changedQuestionCandidates(submissionEligibleCards(cards, state.questionSubmissionConsent), knownCards);
   const submissionConsent = candidates.length > 0;
   // 2026-12-05（F1 Codex 14）：発行の前に1回だけ作る値を下書きに残し、押し直しでも同じ値を送る（返事だけが途切れても部屋は1つ）
   const createKey = state.createKey || newCreateKey();

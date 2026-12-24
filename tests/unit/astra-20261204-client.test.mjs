@@ -32,7 +32,7 @@ function startWith(packAvailable) {
     state: {}, keepEarlierDraft() {}, saveCreatorDraft() {}, setState: (value) => { next = value; },
     questionPackBySlug: () => PACK,
     questionPackCards: (cards, slug, isEnglish, count) => PACK.questionIds.map((id) => cards.find((c) => c.id === id)).filter(Boolean).slice(0, count),
-    packStartPlan: packs.packStartPlan,
+    packStartPlan: packs.packStartPlan, seasonalCard: () => null,
     pickChallengeCards: (pool, count) => pool.slice(0, count),
     toCreatorDraftCard: (c) => ({ ...c }),
     String, Set,

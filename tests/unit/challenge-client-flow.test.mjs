@@ -11,6 +11,7 @@ import { challengeCompletionCopy } from '../../src/i18n/challenge-completion-cop
 import { boardCopy } from '../../src/i18n/challenge-board-copy.js';
 import { tagShareUrl } from '../../src/platform/resultShare.js';
 import { submissionEligibleCards, publicQuizCards } from '../../src/questions/personal-library.js';
+import { withSeasonalCards } from '../../src/challenge/seasonal-packs.js';
 import { pickChallengeCards } from '../../src/challenge/data.js';
 import { challengeGameSources } from '../helpers/challenge-game-source.mjs';
 
@@ -36,7 +37,7 @@ function harness() {
     structuredClone,crypto:globalThis.crypto,Uint8Array,Date,Number,Array,JSON,Map,Set,console,window:{},tagShareUrl,submissionEligibleCards,publicQuizCards,
     escapeHtml:x=>String(x).replaceAll('<','&lt;'),translateText:x=>x,shell:(...args)=>args,
     captureCreatorConsent(){},trackGamePlay(){},trackDailyResultAction(){},trackNextQuiz(){},sendShareFunnel(){},rememberShareArrival(){},
-    changedQuestionCandidates:()=>[],saveManageRoom(){},removeStorage:key=>saved.delete(key),
+    changedQuestionCandidates:()=>[],withSeasonalCards,saveManageRoom(){},removeStorage:key=>saved.delete(key),
     readStorage:key=>saved.get(key),saveCreatorDraft:v=>saved.set('draft',structuredClone(v)),
     shownPage:'',location:{origin:'https://local.test'},URL,URLSearchParams,
     history:{state:null,url:'',pushed:[],pushState(next,_,url){this.pushed.push(url);this.replaceState(next,_,url);},replaceState(next,_,url){this.state=next;this.url=url;}},setState:patch=>Object.assign(context.state,patch),
