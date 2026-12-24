@@ -63,6 +63,9 @@ A free browser quiz about how well your friends know you. The creator picks 1–
 - [思い出と昔の自分10問](https://www.streetboardgame.com/challenge/library/memories-past)
 - [お正月・冬休みの10問](https://www.streetboardgame.com/challenge/library/new-year-holidays)
 - [この1年のわたし10問](https://www.streetboardgame.com/challenge/library/my-year-in-review)
+- [推し活編10問](https://www.streetboardgame.com/challenge/library/oshi-fan-life)
+- [恋愛編10問](https://www.streetboardgame.com/challenge/library/love-story)
+- [学校編10問](https://www.streetboardgame.com/challenge/library/school-days)
 
 ## 他の言語 / Other languages
 

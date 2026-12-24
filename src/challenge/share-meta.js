@@ -5,6 +5,7 @@
 import { inviteCardName } from './invite-card.js';
 import { cleanPlayerName } from './name.js';
 import { isUnsafeShareName } from './share-name.js';
+import { themeForCards } from './theme-packs.js';
 
 export { isUnsafeShareName };
 
@@ -98,25 +99,32 @@ function cleanName(value) {
   return cleanPlayerName(value);
 }
 
+// テーマ別の「○○編」（theme-packs.js）のクイズか（2026-12-24・改善案7）。番号のないお題も数に入れるため、問題の数をそろえる
+function roomTheme(ids, count) {
+  return themeForCards(Array.from({ length: Math.min(count, 10) }, (_, index) => ({ sourceId: ids[index] })));
+}
+
 export async function readRoomShareInfo(env, code) {
   if (!code) return null;
   try {
     const now = Date.now();
     if (env?.REMOTE_DB) {
       const row = await env.REMOTE_DB.prepare(
-        'SELECT creator_name, json_array_length(cards_json) AS card_count, expires_at FROM challenge_rooms WHERE code = ?',
+        "SELECT creator_name, json_array_length(cards_json) AS card_count, (SELECT group_concat(json_extract(value, '$.sourceId')) FROM json_each(cards_json)) AS source_ids, expires_at FROM challenge_rooms WHERE code = ?",
       ).bind(code).first();
       if (!row || Number(row.expires_at) <= now) return null;
       const name = cleanName(row.creator_name);
       const count = Number(row.card_count) || 0;
-      return name && count > 0 ? { name, count } : null;
+      const theme = roomTheme(String(row.source_ids || '').split(','), count);
+      return name && count > 0 ? { name, count, ...(theme ? { theme } : {}) } : null;
     }
     if (env?.CHALLENGE_KV) {
       const room = await env.CHALLENGE_KV.get(`challenge:${code}`, { type: 'json' });
       if (!room || Number(room.expiresAt) <= now) return null;
       const name = cleanName(room.creatorName);
       const count = Array.isArray(room.cards) ? room.cards.length : 0;
-      return name && count > 0 ? { name, count } : null;
+      const theme = roomTheme((room.cards || []).map((card) => card?.sourceId), count);
+      return name && count > 0 ? { name, count, ...(theme ? { theme } : {}) } : null;
     }
   } catch {
     return null;
@@ -126,6 +134,10 @@ export async function readRoomShareInfo(env, code) {
 
 export function roomShareCopy(locale, info) {
   const copy = COPY[locale] || COPY.en;
+  if (locale === 'ja' && info.theme) {
+    const from = isUnsafeShareName(info.name) ? '友だち' : `${info.name}さん`;
+    return { title: `${from}からの挑戦｜${info.theme.question}`, description: `わたし理解度診断の${info.theme.name}。${info.count}問の答えを当てよう。登録不要。` };
+  }
   if (isUnsafeShareName(info.name)) return { title: copy.genericTitle, description: copy.genericDescription(info.count) };
   return { title: copy.title(info.name, info.count), description: copy.description(info.name, info.count) };
 }

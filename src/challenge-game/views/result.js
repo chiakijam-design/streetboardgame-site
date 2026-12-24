@@ -7,6 +7,7 @@ import { challengeResultCopy } from '../../i18n/challenge-result-copy.js';
 import { resultShareMarkup, shareResult, tagSharePayload, RESULT_SHARE_PRIMARY } from '../../platform/resultShare.js';
 import { launchConfetti, playFanfare, showPerfectSharePopup } from '../../challenge/perfect.js';
 import { localizedQuestionCard } from '../../i18n/display-copy.js';
+import { themeForCards } from '../../challenge/theme-packs.js';
 import { getChallengeReviewLines, getChallengeReviewLinesEnglish } from '../../challenge/result.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { trackAnalyticsEvent } from '../../analytics/events.js';
@@ -46,7 +47,7 @@ function resultView() {
       ${state.resultImageUrl
         ? `<img class="challenge-result-image" data-testid="challenge-result-image"
             src="${state.resultImageUrl}" width="1080" height="1350"
-            alt="${escapeHtml(result.participant.name)}さんの${escapeHtml(result.creatorName)}さん理解度、${result.score}/${result.answers.length}問正解、称号は${escapeHtml(isEnglish ? translateText(tier.title) : tier.title)}">`
+            alt="${escapeHtml(result.participant.name)}さんの${escapeHtml(result.creatorName)}さん${(currentLocale === 'ja' && themeForCards(result.answers.map(({ card }) => card))?.word) || '理解度'}、${result.score}/${result.answers.length}問正解、称号は${escapeHtml(isEnglish ? translateText(tier.title) : tier.title)}">`
         : `<div class="challenge-result-image-loading" role="status">
             ${state.resultImageError ? escapeHtml(state.resultImageError) : '名前と称号入りの結果画像を準備しています…'}
           </div>`}

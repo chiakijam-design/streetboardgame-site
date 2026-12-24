@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { INTL_GUIDES } from '../src/content/intl-guides.js';
 import { questionPacks } from '../src/challenge/packs.js';
-import { seasonalPacks } from '../src/challenge/seasonal-packs.js';
+import { jaOnlyPacks } from '../src/challenge/seasonal-packs.js';
 
 const root = new URL('../', import.meta.url);
 const ORIGIN = 'https://www.streetboardgame.com';
@@ -60,7 +60,7 @@ export const SOURCES = {
       `${ORIGIN}${locale === 'ja' ? '' : '/' + locale}/${page}`, [{ file: 'src/content/info-copy.js' }],
     ]))),
   // 2026-12-24：季節の10問パック（日本語だけ）
-  ...Object.fromEntries(seasonalPacks().map((pack) => [`${ORIGIN}/challenge/library/${pack.slug}`, [{ file: 'src/content/seasonal-copy.js' }, { file: 'src/challenge/seasonal-packs.js' }]])),
+  ...Object.fromEntries(jaOnlyPacks().map((pack) => [`${ORIGIN}/challenge/library/${pack.slug}`, [{ file: pack.theme ? 'src/content/theme-copy.js' : 'src/content/seasonal-copy.js' }, { file: pack.theme ? 'src/challenge/theme-packs.js' : 'src/challenge/seasonal-packs.js' }]])),
   ...Object.fromEntries(['ja', 'en', 'es', 'pt'].flatMap((locale) => questionPacks(false).map((pack) => [
     `${ORIGIN}${locale === 'ja' ? '' : '/' + locale}/challenge/library/${pack.slug}`,
     [{ file: `src/content/copy-${locale}.js` }, { file: 'src/generated/pack-questions.js' }, { file: 'src/challenge/packs.js' }],

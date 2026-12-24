@@ -50,7 +50,7 @@ test('every sitemap page has a descriptive title and a description of at most 16
 test('pack pages keep their description around 120 characters', async () => {
   const sitemap = await readFile(new URL('sitemap.xml', root), 'utf8');
   const packs = [...sitemap.matchAll(/<loc>([^<]*\/challenge\/library\/[^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.equal(packs.length, 38); // 9パック×4言語＋日本語だけの季節のパック2つ（2026-12-24）
+  assert.equal(packs.length, 41); // 9パック×4言語＋日本語だけの季節のパック2つとテーマ別の編3つ（2026-12-24）
   for (const url of packs) {
     const html = await (await get(url.slice(ORIGIN.length))).text();
     const length = [...decode(pick(html, /<meta name="description" content="([^"]*)"/))].length;

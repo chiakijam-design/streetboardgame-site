@@ -86,6 +86,13 @@ const live = ANSWER_GROUPS.map((group) => ({ ...group, ids: group.ids.filter((id
 const links = (current) => [['/guide/answers', '「みんなの答え」の入口'], ...live.filter((group) => group.slug !== current).map((group) => [`/guide/${group.slug}`, group.name]), ...ANSWER_ARTICLES.map((article) => [`/guide/${article.slug}`, article.crumb]), ['/guide/', '読みものの一覧']];
 const top = ([, , [[choice, share]]]) => `1位は「${esc(choice)}」${share}%`;
 
+// テーマ別の「○○編」（src/challenge/theme-packs.js）へのつなぎ
+const THEME_LINK = {
+  'answers-love': `\n      <p>${glue('恋をしたときの自分だけを当ててもらう<a href="/challenge/library/love-story">「恋愛編10問」</a>もあります。')}</p>`,
+  'answers-school': `\n      <p>${glue('授業中のくせやテスト前の夜を当ててもらう<a href="/challenge/library/school-days">「学校編10問」</a>もあります。')}</p>`,
+  'answers-hobby-travel': `\n      <p>${glue('推しのいる毎日だけを当ててもらう<a href="/challenge/library/oshi-fan-life">「推し活編10問」</a>もあります。')}</p>`,
+};
+
 for (const group of live) {
   const copy = ANSWER_COPY[group.slug];
   const sections = copy.body(helpers).map(([title, texts]) => `      <h2>${nb(title)}</h2>\n${texts.map((text) => `      ${p(text)}`).join('\n')}`).join('\n\n');
@@ -111,7 +118,7 @@ ${ordered.map(questionItem).join('\n')}
 
       <h2>数字の見方</h2>
       <p>クイズを作った人が、自分の答えとして選んだものを数えました。世の中全体の調査ではなく、このサイトで遊んだ人の答えです。名前や、だれがどう答えたかは集計に使っていません。くわしくは<a href="/guide/editorial-policy">編集方針と数字の作り方</a>をご覧くだ⁠さ⁠い⁠。</p>
-      <p class="guide-cta"><a href="/challenge?pack=${copy.pack[0]}">${esc(copy.pack[1])}で作る ▶</a></p>`;
+      <p class="guide-cta"><a href="/challenge?pack=${copy.pack[0]}">${esc(copy.pack[1])}で作る ▶</a></p>${THEME_LINK[group.slug] || ''}`;
   await writeFile(new URL(`guide/${group.slug}.html`, root), shell({
     path: group.slug, image: `pack-share/ja-${copy.pack[0]}.jpg?v=20261127`, title: copy.title, heading: nb(copy.title), sub: '', description: copy.description, lead: copy.lead, body,
     crumb: `<a href="/">トップ</a> › <a href="/guide/">読みもの</a> › <a href="/guide/answers">みんなの答え</a> › ${glue(group.name)}`,

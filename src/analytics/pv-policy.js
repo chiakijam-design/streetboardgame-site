@@ -3,7 +3,7 @@ import {pvCopy} from './pv-copy.js';
 import {PV_NOTICE_COPY,PV_STOP_COPY,PV_NOTICE_DETAILS,PV_NOTICE_REUSE} from './pv-notice-copy.js';
 import {PASSIVE_SCOPE,GOOGLE_OFF} from './passive-policy.js';
 import {questionPacks} from '../challenge/packs.js';
-import {seasonalPacks} from '../challenge/seasonal-packs.js';
+import {jaOnlyPacks} from '../challenge/seasonal-packs.js';
 import {INTL_GUIDES} from '../content/intl-guides.js';
 // 2026-11-26 (Codex review 11/26 #2-4): the Japanese reading pages (/guide/) were outside the measured
 // scope, so their views and the moves from an article to a quiz were not counted. Keep this list in step
@@ -14,7 +14,7 @@ export const GUIDE_PATHS=Object.freeze(['/guide','/guide/self-quiz-questions','/
  // 2026-12-24：「みんなの答え」の集計と、数字の読みもの
  '/guide/answers','/guide/answers-food','/guide/answers-daily-life','/guide/answers-school','/guide/answers-friends','/guide/answers-love','/guide/answers-personality','/guide/answers-what-if','/guide/answers-hobby-travel','/guide/data-how-many-friends-answer','/guide/data-hard-to-guess-questions','/guide/data-average-score','/guide/editorial-policy']);
 // Pack pages (/challenge/library/<pack>) were added on 2026-11-16.
-const PUBLIC_PATHS=new Set(['/','/challenge','/challenge/library','/challenge/ranking','/challenge-guide','/about','/product','/terms','/privacy','/legal','/content-guidelines','/minor-policy',...GUIDE_PATHS,...[...questionPacks(false),...seasonalPacks()].map(pack=>'/challenge/library/'+pack.slug),
+const PUBLIC_PATHS=new Set(['/','/challenge','/challenge/library','/challenge/ranking','/challenge-guide','/about','/product','/terms','/privacy','/legal','/content-guidelines','/minor-policy',...GUIDE_PATHS,...[...questionPacks(false),...jaOnlyPacks()].map(pack=>'/challenge/library/'+pack.slug),
  // 2026-11-27 (Codex review 11/26 #2-1): the en/es/pt reading pages (/<locale>/guide/<slug>)
  // (every article of each language, including the English-only one added on 2026-12-05)
  ...Object.values(INTL_GUIDES).flatMap(guide=>Object.values(guide.articles).map(article=>'/guide/'+article.slug))]);

@@ -28,7 +28,7 @@ test('どの季節のパックにも、10問・紹介の文・ひとこと・絵
   const titles = new Set(LIBRARY_CATALOG.flatMap(({ questions }) => questions).map(({ title }) => title));
   assert.equal(new Set(SEASONAL_CARDS.map(({ id }) => id)).size, SEASONAL_CARDS.length);
   for (const card of SEASONAL_CARDS) {
-    assert.match(card.id, /^S[A-Z]{2}\d{2}$/);
+    assert.match(card.id, /^[ST][A-Z]{2}\d{2}$/);
     assert.equal(new Set(card.choices).size, 5, card.id);
     assert.ok(!titles.has(card.title), `${card.title}：前からあるお題と同じ`);
     assert.ok([...card.title].length <= 20 && card.choices.every((choice) => [...choice].length <= 12), card.id);
