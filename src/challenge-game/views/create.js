@@ -33,6 +33,22 @@ function finishEarlyControls() {
     <p class="challenge-note" id="challenge-finish-help" data-testid="challenge-finish-help">${escapeHtml(help)}</p>`;
 }
 
+// 2026-12-24（改善案2・本人 OK）：3問目・5問目に答えた直後だけ、色ボタンのすぐ下に「ここで完成して送れる」ことを大きく出す。
+// いつもの「この◯問でクイズを完成」（下の白いボタン）と、確かめの画面はそのまま。数は docs/player-measurement.md。
+const FINISH_NUDGE_AT = [3, 5];
+function finishNudge() {
+  const count = answeredQuestionCount(state.cards, state.answers);
+  if (!FINISH_NUDGE_AT.includes(count) || state.questionIndex !== count || count >= state.cards.length || state.loading
+    || answerGapBeforeLater(state.cards, state.answers) >= 0) return '';
+  const lead = currentLocale === 'ja'
+    ? `<p style="margin:0 0 8px;font-weight:900;line-height:1.5"><span style="display:inline-block">${count}問できました。</span><span style="display:inline-block">ここで完成して送れます。</span></p>` : '';
+  const note = currentLocale === 'ja'
+    ? '<p style="margin:8px 0 0;font-size:13px;line-height:1.5"><span style="display:inline-block">短いクイズは、</span><span style="display:inline-block">友だちもすぐ答えられます。</span></p>' : '';
+  return `<div data-testid="finish-nudge" style="margin:4px 0 14px;padding:12px 14px;background:#FFF1A8;color:#191919;border:3px solid #191919;border-radius:14px;text-align:center">
+        ${lead}<button class="challenge-primary" data-action="finish-now" style="margin:0">${escapeHtml(challengeCompletionCopy(currentLocale, count, state.cards.length).label)}</button>${note}
+      </div>`;
+}
+
 function finishConfirmationView() {
   const count = answeredQuestionCount(state.cards, state.answers);
   const copy = challengeCompletionCopy(currentLocale, count, state.cards.length);
@@ -86,6 +102,7 @@ function creatorEditView() {
         <p>ドットの色は、お題カード左側の5色と対応しています</p>
       </div>
       <p class="challenge-builder-help">色ボタンを押すと、この1問が完成します。</p>
+      ${finishNudge()}
       <div class="challenge-builder-actions">
         <button class="challenge-secondary" data-action="skip-question">この問題をスキップ</button>
         <button class="challenge-secondary" data-action="edit-question">✎ 問題・選択肢を編集する</button>

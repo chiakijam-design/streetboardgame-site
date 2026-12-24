@@ -73,10 +73,11 @@ function bindEvents() {
       answerQuestion(Number(button.dataset.choice));
     });
   });
-  document.querySelector('[data-action="finish-early"]')?.addEventListener('click', () => {
+  // finish-now は、3問目・5問目のあとに出る大きな案内のボタン（2026-12-24）
+  document.querySelectorAll('[data-action="finish-early"], [data-action="finish-now"]').forEach((button) => button.addEventListener('click', () => {
     const count = answeredQuestionCount(state.cards, state.answers);
     if (!state.loading && count && answerGapBeforeLater(state.cards, state.answers) < 0) { captureCreatorConsent(); setState({ finishCount: count, error: '' }); }
-  });
+  }));
   document.querySelector('[data-action="cancel-finish"]')?.addEventListener('click', () => setState({ finishCount: 0 }));
   document.querySelector('[data-action="confirm-finish"]')?.addEventListener('click', () => {
     const count = answeredQuestionCount(state.cards, state.answers);

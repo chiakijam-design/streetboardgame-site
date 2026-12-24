@@ -81,6 +81,26 @@ for (const [locale, count] of [['',1],['',2],['',3],['',9],['',10],['/en',2],['/
   });
 }
 
+for (const [locale, lead] of [['', 'ここで完成して送れます。'], ['/en', '']]) test(`${locale || 'ja'}: a large finish prompt appears only right after 3 and 5 answers`, async ({ page }) => {
+  await page.goto(`${locale}/challenge?analytics=exclude`);
+  await page.locator('#creator-name').fill('Local nudge');
+  await page.locator('[data-action="start-create"]').click();
+  const nudge = page.getByTestId('finish-nudge');
+  for (let count = 1; count <= 6; count += 1) {
+    await page.locator('[data-action="builder-answer"]').first().click();
+    await expect(page.locator('.challenge-q-number')).toHaveText(`Q${count + 1}/10`);
+    await expect(nudge).toHaveCount([3, 5].includes(count) ? 1 : 0);
+    if (count === 3) {
+      if (lead) await expect(nudge).toContainText(lead);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      await page.locator('[data-action="finish-now"]').click();
+      await expect(page.locator('[data-action="confirm-finish"]')).toHaveText(challengeCompletionCopy(locale.slice(1) || 'ja', 3).label);
+      await page.locator('[data-action="cancel-finish"]').click();
+      await expect(nudge).toHaveCount(1);
+    }
+  }
+});
+
 test('builder ignores a duplicate pointer click on the previous question',async({page})=>{
   await page.goto('/challenge');await page.locator('#creator-name').fill('Local duplicate');
   await page.locator('[data-action="start-create"]').click();

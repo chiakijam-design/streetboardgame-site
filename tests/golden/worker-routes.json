@@ -20,8 +20,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 52316,
-        "sha256": "c7e9f6ce91c1c3dc0978c2ab8fdd35b4bec30c7b94d436578b571288bad34472",
+        "length": 52568,
+        "sha256": "4bd5b9307167cea9dad5cec0016ba5b84e38efe5a22f4b2e8b9974f037af7cbb",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -2064,8 +2064,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 11302,
-        "sha256": "1f74dda25cf39913f83387485716c381b5ddeded889e1efb0ffb75c2fcebb641",
+        "length": 11379,
+        "sha256": "d0db649aec7f3ca7da820d46f01ba53cad9d14482bd06fda67477f972e22ddfe",
         "lang": "ja",
         "title": "友達クイズの作り方｜友だちに送るクイズを5分で作る手順と、盛り上がる問題の決め方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/friend-quiz-how-to",
@@ -2092,8 +2092,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 10952,
-        "sha256": "ae8754ca78741ae44320db7bbef52d12e8c0d42b24938e7be786e083320f1fbb",
+        "length": 11072,
+        "sha256": "d7b7d9e9180b882bf8e1c7b61491d144c4738f62314895fbe39ed84b298ec367",
         "lang": "ja",
         "title": "「私のことどれだけ知ってる？」クイズとは｜遊び方と、性格診断・心理テストとのちがい｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/how-well-do-you-know-me-quiz",
@@ -5340,7 +5340,7 @@
       },
       "body": {
         "length": 11751,
-        "sha256": "41e020b5acb90911886e0908ec86238dc95f2318c73d27714370485f790299dd"
+        "sha256": "405de80feb33cf723d18e96f72d084228a32237f3df2da4c923f6ed85c3cdf47"
       }
     },
     "GET /ads.txt": {
@@ -5739,8 +5739,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 52316,
-        "sha256": "c7e9f6ce91c1c3dc0978c2ab8fdd35b4bec30c7b94d436578b571288bad34472",
+        "length": 52568,
+        "sha256": "4bd5b9307167cea9dad5cec0016ba5b84e38efe5a22f4b2e8b9974f037af7cbb",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -5767,8 +5767,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 52316,
-        "sha256": "c7e9f6ce91c1c3dc0978c2ab8fdd35b4bec30c7b94d436578b571288bad34472",
+        "length": 52568,
+        "sha256": "4bd5b9307167cea9dad5cec0016ba5b84e38efe5a22f4b2e8b9974f037af7cbb",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -5795,8 +5795,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 52320,
-        "sha256": "4b29e813c2f0dba2157a2d2b31d28d4b3a5a2874b663f655d8a336ad28de490a",
+        "length": 52572,
+        "sha256": "de9f7ae8ec8e1e6ede5f2d8021feb0e3e3c7952594d0edff0e99d6c3643014d4",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -5823,8 +5823,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 52315,
-        "sha256": "237fea1d442c59775f5cbe8c90d6300f3d9574119ab4fb4c546350dceecc91c2",
+        "length": 52567,
+        "sha256": "dbcf466f45efd1dd1fcdd5aab52bfc994746f3547b737f92cf3c4184138f0344",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
@@ -5851,8 +5851,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 52315,
-        "sha256": "237fea1d442c59775f5cbe8c90d6300f3d9574119ab4fb4c546350dceecc91c2",
+        "length": 52567,
+        "sha256": "dbcf466f45efd1dd1fcdd5aab52bfc994746f3547b737f92cf3c4184138f0344",
         "lang": "ja",
         "title": "友達と遊べる無料クイズ作成｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/",
