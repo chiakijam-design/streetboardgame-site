@@ -196,6 +196,8 @@ const SHARED_STYLE = '.wata-guide{text-align:start;font-family:inherit;font-weig
 export const GUIDE_LINKS_JA = Object.freeze([
   // 2026-12-18（AdSense 3回目の直し）：はじめての人向けの1本を先頭に
   ['/guide/friend-quiz-how-to', '友達クイズの作り方'],
+  // 2026-12-24（改善案9）：自分のサイトの数字で書いた集計
+  ['/guide/answers', 'みんなの答え（お題ごとの集計）'],
   ['/guide/self-quiz-questions', '自分クイズの問題例50'],
   ['/guide/first-meeting-questions', '初対面で盛り上がる質問の選び方'],
   ['/guide/couple-quiz-questions', 'カップル・夫婦で遊ぶ理解度クイズ'],

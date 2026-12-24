@@ -1,0 +1,1 @@
+SELECT CASE WHEN m<10 THEN '10分' WHEN m<60 THEN '1時間' WHEN m<360 THEN '6時間' WHEN m<1440 THEN '1日' WHEN m<4320 THEN '3日' ELSE 'それ以上' END AS wait, COUNT(*) AS n FROM (SELECT r.code, (MIN(p.completed_at)-r.created_at)/60000.0 AS m FROM challenge_rooms r JOIN challenge_participants p ON p.room_code=r.code WHERE p.completed_at IS NOT NULL GROUP BY r.code) GROUP BY wait

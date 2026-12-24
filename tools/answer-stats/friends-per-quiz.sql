@@ -1,0 +1,1 @@
+SELECT done, COUNT(*) AS rooms FROM (SELECT r.code, SUM(CASE WHEN p.completed_at IS NOT NULL THEN 1 ELSE 0 END) AS done FROM challenge_rooms r LEFT JOIN challenge_participants p ON p.room_code = r.code WHERE r.created_at < (unixepoch()-3*86400)*1000 GROUP BY r.code) GROUP BY done ORDER BY done

@@ -83,7 +83,7 @@ test('すべての公開言語ページに代替リンクがあり、検索対�
   // 2026-12-05 (Astra review 12/04 #30): + the English-only article on talking after the reveal.
   // 2026-12-18 (AdSense fix): + ten more Japanese articles.
   // 2026-12-18（本人 OK）：英西葡の規約など15ページをサイトマップから外した。
-  assert.equal((sitemap.match(/<loc>/g) || []).length, 93); // 2026-12-24：季節の10問パック2つ（日本語だけ）を足した
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 106); // 2026-12-24：季節の10問パック2つ（日本語だけ）・「みんなの答え」と数字の読みもの13ページを足した
   for (const [, location] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     assert.doesNotMatch(location, /[?#]|\/manage|\/ranking|\/remote/);
   }

@@ -12,7 +12,7 @@ test('current public metadata, sitemap, privacy and retirement are consistent', 
  // 2026-11-27 (Codex review 11/26 #2-1): + the en/es/pt guides (3 lists and 6 articles).
  // 2026-12-05 (Astra review 12/04 #30): + the English-only article on talking after the reveal.
  // 2026-12-18 (AdSense fix): + ten more Japanese articles.
- expect(urls).toHaveLength(93); // 2026-12-18（本人 OK）：英西葡の規約など15ページを外した／2026-12-24：季節の10問パック2つを足した
+ expect(urls).toHaveLength(106); // 2026-12-18（本人 OK）：英西葡の規約など15ページを外した／2026-12-24：季節の10問パック2つと、「みんなの答え」と数字の読みもの13ページを足した
  expect(sitemap).not.toMatch(/\/pricing(?:[<\/?#]|$)/);
  for (const locale of PUBLIC_LOCALES) {
   const prefix = locale === 'ja' ? '' : '/' + locale;

@@ -1,0 +1,1 @@
+SELECT json_array_length(r.cards_json) AS questions, p.score AS score, COUNT(*) AS n FROM challenge_rooms r JOIN challenge_participants p ON p.room_code = r.code AND p.completed_at IS NOT NULL GROUP BY questions, score
