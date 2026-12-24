@@ -14,6 +14,7 @@ import { refreshBoard } from './views/board.js';
 import { startCreate, captureCreatorConsent, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap, startFreshQuiz } from './actions/creator.js';
 import { previousQuestion, answerQuestion, joinRoom, retryChallenge, startNextPerson } from './actions/participant.js';
 import { invitationImage, invitationKey, copyValue, retryInvitationImage } from './actions/share.js';
+import { changeGroup } from './actions/group.js';
 import { refreshManageRoom, showMoreParticipants } from './actions/load.js';
 
 export { bindEvents };
@@ -120,6 +121,7 @@ function bindEvents() {
   app.querySelector('[data-testid="answer-check-guide"] a')?.addEventListener('click', () => trackAnalyticsEvent('guide_link_open'));
   document.querySelector('[data-action="swap-roles"]')?.addEventListener('click', startRoleSwap);
   document.querySelector('[data-action="start-fresh-quiz"]')?.addEventListener('click', startFreshQuiz);
+  document.querySelectorAll('[data-action="group-share"], [data-action="group-leave"]').forEach((button) => button.addEventListener('click', () => changeGroup(button.dataset.action === 'group-share')));
   // 主催者の画面の住所には管理の鍵の控えがひもづくので、「#」のリンクにせず画面の中だけで動かす
   document.querySelector('[data-action="jump-invite-share"]')?.addEventListener('click', () => {
     const share = document.querySelector('[data-testid="challenge-share-screen"] [data-result-share]');

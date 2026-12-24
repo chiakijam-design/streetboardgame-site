@@ -17,6 +17,7 @@ import { trackShareButtonPress } from '../analytics.js';
 import { resultSharePayload } from '../result-image.js';
 import { errorView } from './common.js';
 import { understandingBoard } from './board.js';
+import { groupListView } from './group.js';
 
 export { resultView, stopResultFeedbackSequence, startResultFeedbackSequence, celebratePerfectResult, stopPerfectCelebration };
 
@@ -101,6 +102,7 @@ function resultView() {
       </div>
     </section>
     ${answerCrowdSection(result)}
+    ${groupListView()}
     <section class="challenge-panel">
       <button class="challenge-secondary" data-action="retry-challenge">もう一度、答えを予想する</button>
       <p class="challenge-result-retry-note">${escapeHtml(result.participant?.rankingParticipating ? boardCopy(currentLocale, 'rule') : boardCopy(currentLocale, 'legacy'))}</p>

@@ -9,6 +9,7 @@ import { languagePrefix, currentLocale, translateText } from '../../i18n/runtime
 import { QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
 import { boardLaterItems, challengeUrl } from '../storage.js';
 import { escapeHtml } from '../copy.js';
+import { groupListView } from './group.js';
 import { shell, errorView } from './common.js';
 
 export { understandingBoard, boardPatch, participantHeaders, refreshBoard, rankingView, boardLaterListView };
@@ -16,7 +17,8 @@ export { understandingBoard, boardPatch, participantHeaders, refreshBoard, ranki
 // 2026-12-22（参加の上限を500人に）：サーバーが返す順位を画面の状態に入れる形にする。順位は上位100人までで、
 // それより多いときだけ、全体の人数（boardTotal）と、下にいる本人の順位（boardSelf）が付く。
 function boardPatch(rows, data) {
-  return { ranking: rows || [], rankingTotal: Number(data.boardTotal) || 0, rankingSelf: data.boardSelf || null };
+  return { ranking: rows || [], rankingTotal: Number(data.boardTotal) || 0, rankingSelf: data.boardSelf || null,
+    groupQuizzes: Array.isArray(data.group) ? data.group : [], groupShared: Boolean(data.groupShared) };
 }
 
 function boardRow(p, rank, count) {
@@ -86,6 +88,7 @@ function rankingView() {
   if (!state.room) return errorView();
   return shell('UNDERSTANDING BOARD', '理解度ボード', '',
     `${understandingBoard(state.ranking, state.room.questionCount || QUESTION_COUNT)}
+    ${groupListView()}
     <section class="challenge-panel">
       <a class="challenge-secondary" href="/challenge?room=${state.room.code}">このクイズに挑戦する</a>
       <button class="challenge-secondary" data-action="copy-url" data-copy-value="${escapeHtml(tagShareUrl(challengeUrl(state.room.code), 'copy', 'board'))}">挑戦用URLをコピー</button>

@@ -37,6 +37,8 @@ async function cleanupGameDatabase(env, now, summary) {
       [`DELETE FROM challenge_rooms WHERE code IN (${placeholders}) AND expires_at < ?`, [...chunk, now]],
     ]);
     summary.expiredChallengeRooms += changes(results?.[1]);
+    // 「この仲間のクイズ」の印（2026-12-24）も一緒に消す
+    await safeRun(env.REMOTE_DB, `DELETE FROM challenge_group_links WHERE code IN (${placeholders})`, chunk);
   }
   // Transient, hashed rate-limit windows and expired operator sessions.
   await safeRun(env.REMOTE_DB, 'DELETE FROM rate_limits WHERE expires_at < ?', [now]);
