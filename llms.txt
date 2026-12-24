@@ -26,6 +26,7 @@ A free browser quiz about how well your friends know you. The creator picks 1–
 - [5つの選択肢の作り方](https://www.streetboardgame.com/guide/choices-writing): 問題を自作するときの5つの選択肢の作り方。7つのコツと、よくある失敗の直し方の実例。
 - [3問・5問・10問の使い分けと、問題の並べ方](https://www.streetboardgame.com/guide/question-order): 自分クイズの問題数（3・5・10問）の使い分けと、問題を並べる順番の考え方。組み立ての例つき。
 - [家族・親子で遊ぶ理解度クイズ](https://www.streetboardgame.com/guide/family-quiz-questions): 家族・親子で遊ぶときの質問の選び方と進め方。帰省、家族LINE、離れて暮らす家族、避けたい質問。
+- [配信・動画で使う理解度クイズ](https://www.streetboardgame.com/guide/streaming-video-quiz): 配信・動画・学校や会場のイベントで、見ている人に500人まで参加してもらう方法。時間の配分、画面に映してよいものといけないもの、お題の選び方。
 - [離れている友だちと遊ぶ理解度クイズ](https://www.streetboardgame.com/guide/online-long-distance): 会えない友だち・遠距離の相手と遊ぶ方法。時間をずらす進め方、通話しながらの進め方、オンライン飲み会での使い方。
 - [誕生日・送別会・歓迎会で使う「主役のクイズ」](https://www.streetboardgame.com/guide/birthday-farewell-party): 誕生日会・送別会・歓迎会の余興に主役のクイズを使う方法。準備の段取りと当日の進め方。
 - [会話のきっかけになる質問60](https://www.streetboardgame.com/guide/conversation-starter-questions): 場面別（初対面・友だち・職場・家族・恋人・久しぶり）の会話のきっかけになる質問60個と、話が続く返し方。

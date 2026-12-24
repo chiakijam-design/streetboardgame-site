@@ -122,6 +122,9 @@ const HTML_STYLE_MAP = {
   'guide/family-quiz-questions.html': [
     'legal',
   ],
+  'guide/streaming-video-quiz.html': [
+    'legal',
+  ],
   'guide/online-long-distance.html': [
     'legal',
   ],
