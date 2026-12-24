@@ -1,5 +1,6 @@
 import { challengeResultCopy } from '../i18n/challenge-result-copy.js';
 import { createReviewContext, createReviewTemplateTools } from '../core/review.js';
+import { isCorrectAnswer } from '../core/scoring.js';
 
 // messageLong: 4-line comment for the ja/en result card. Other locales keep
 // using the translated two-line message (translations are keyed by message).
@@ -205,22 +206,25 @@ export function getChallengeReviewLines(result = {}) {
     miss: context.miss,
   };
   const { fillTemplate, pickVariant } = createReviewTemplateTools(values, context);
+  // 2026-12-24（改善案3）：当たりのほうが多い分野・外れのほうが多い分野がないときは、お題の名前で書く（同じ分野を両方に出さない）
+  const hitTitle = answers.find(isCorrectAnswer)?.card?.title;
+  const missed = answers.filter((answer) => !isCorrectAnswer(answer));
   const hitLine = context.score > 0
-    ? `「${context.hit}」。${creator}さんらしさをよく読めています。`
+    ? `「${context.hit || hitTitle}」。${creator}さんらしさをよく読めています。`
     : `今回は10問すべてが新しい発見。答え合わせから10個の話題が見つかりました。`;
   const missLine = context.score < 10
-    ? `「${context.miss}」。まだ知らなかった一面が見つかりました。`
+    ? `「${context.miss || missed.at(-1)?.card?.title}」。まだ知らなかった一面が見つかりました。`
     : `今回は外した問題なし。${creator}さんの好みや考え方まで、${participant}さんの読みが届いています。`;
   const nextTopic = String(
-    answers.find((answer) => answer?.match !== true && answer?.isCorrect !== true)?.card?.title
+    missed[0]?.card?.title
       || answers[0]?.card?.title
       || context.miss,
   );
 
   return [
     `全体の理解度：${fillTemplate(pickVariant(REVIEW_VARIANTS.opening, 1))}`,
-    `よく分かっていた分野：${hitLine}`,
-    `意外にズレた分野：${missLine}`,
+    `よく分かっていた${context.score > 0 && !context.hit ? 'お題' : '分野'}：${hitLine}`,
+    `意外にズレた${context.score < 10 && !context.miss ? 'お題' : '分野'}：${missLine}`,
     `次に話すと楽しそうな話題：「${nextTopic}」。選んだ理由を聞いてみよう。`,
   ];
 }
