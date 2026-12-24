@@ -35,6 +35,7 @@
 | `security-headers.js` | すべての応答の安全の見出し・CSP・国ごとの計測の選び方・AdSense・言語の外枠 |
 | `scheduled.js` | 定期処理（毎時の個人のデータの自動削除 `src/privacy/cleanup.js` を呼ぶだけ） |
 | `redirects.js` | 転送・410・昔の住所（「.html」・昔のゲーム・昔の Wix）。`/contact` の転送で計測の除外の印を引き継ぐ |
+| `invite-card-route.js` | 招待リンクのカードの名前入りの絵（/challenge-card/番号.png・日本語だけ）。描くのは `src/challenge/invite-card.js`、文字の形と背景を作るのは `tools/build-invite-card.py` |
 | `api-routes.js` | API の入口。workers.dev では運営の画面と API を見せない |
 | `content-pages.js` | 10問パックのページと英西葡の読みもの |
 | `legal-pages.js` | 規約などのページと改定前の規約 |
