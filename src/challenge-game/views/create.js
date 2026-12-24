@@ -9,6 +9,7 @@ import { challengeStartCopy } from '../../i18n/challenge-start-copy.js';
 import { questionReportCopy } from '../../i18n/question-report-copy.js';
 import { generalConsentHtml, jaPhraseHtml } from '../../i18n/question-consent-copy.js';
 import { questionPackBySlug, questionPackCards, packStartPlan } from '../../challenge/packs.js';
+import { seasonalCard } from '../../challenge/seasonal-packs.js';
 import { QUESTION_PUBLICATION_NOTICE, QUESTION_REVIEW_CRITERIA } from '../../questions/safety.js';
 import { renderNotebookQuestionCard } from '../../challenge/question-card.js';
 import { localizedQuestionCard } from '../../i18n/display-copy.js';
@@ -164,7 +165,7 @@ function questionReportControls(card) {
 function createStartView() {
   const draft = creatorDraft();
   // 2026-12-05（F1 Codex 01）：指定のお題の題名は、審査の状態を読めたあとだけ出す（読めないときは停止したお題かもしれない）
-  const preferredCard = questionCatalogReady ? allCards.find((card) => card.id === preferredCardId) : null;
+  const preferredCard = questionCatalogReady ? allCards.find((card) => card.id === preferredCardId) || seasonalCard(preferredCardId, isEnglish) : null;
   const preferredPack = questionPackBySlug(preferredPackSlug, isEnglish);
   const preferredPackQuestions = questionPackCards(allCards, preferredPackSlug, isEnglish, QUESTION_COUNT);
   const historyItems = manageHistory().slice(0, 5); // 2026-12-03 (Astra #1-5): the list shows the newest 5; older tokens stay usable until they expire

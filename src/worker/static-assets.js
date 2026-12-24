@@ -3,6 +3,7 @@
 // HASHED_BUILD_ASSET_PATH は tools/test-server.mjs（e2e のテストサーバー）もここから読む（同じ決まりを1か所に）。
 import { hiddenQuestionIds, stripHiddenQuestions } from '../questions/hidden-public.js';
 import { injectHomeCopy } from '../content/search-copy.js';
+import { injectSeasonalBand } from '../content/seasonal-copy.js';
 import { renderNotFound } from './not-found.js';
 
 // 2026-12-05（F1 Gemini 11）：QR の部品（assets/vendor/qrcode-<指紋>.js）も、_headers の直配信と同じく1年。
@@ -44,7 +45,7 @@ export async function assetResponse(request, env, url, path) {
     const headers = new Headers(response.headers);
     headers.delete('etag');
     headers.delete('content-length');
-    return new Response(request.method === 'HEAD' ? null : stripHiddenQuestions(injectHomeCopy(await response.text(), 'ja'), await hiddenQuestionIds(env)), { status: 200, headers });
+    return new Response(request.method === 'HEAD' ? null : stripHiddenQuestions(injectSeasonalBand(injectHomeCopy(await response.text(), 'ja')), await hiddenQuestionIds(env)), { status: 200, headers });
   }
 
   // 2026-12-04（Astra 見直し09）：日本語の読みもの（/guide/）も、審査で非公開にしたお題の行（data-qid）を外す。

@@ -1,7 +1,7 @@
 // 2026-12-04（作り直し W1）：_worker.js の handleRequest から移した、10問パックのページと英・西・葡の読みものの段。
 // 中身は変えていない。自分の住所なら応答を返し、違えば何も返さない。
 import { hiddenQuestionIds, stripHiddenQuestions, trimPackQuestions } from '../questions/hidden-public.js';
-import { matchPackPage, renderPackPage, SEARCH_COPY_LOCALES, matchIntlGuide, intlGuidePath, renderIntlGuide } from '../content/search-copy.js';
+import { matchPackPage, renderPackPage, SEARCH_COPY_LOCALES, matchIntlGuide, intlGuidePath, renderIntlGuide, seasonalQuestions } from '../content/search-copy.js';
 import { PUBLIC_LOCALES } from '../generated/public-locales.js';
 import { keepAnalyticsExclusion } from './redirects.js';
 import { renderNotFound } from './not-found.js';
@@ -17,7 +17,7 @@ import { readQuestionCatalogRowsForPlays } from '../db/question-catalog.js';
 export async function packPageQuestions(env, slug, locale) {
   if (!['ja', 'en'].includes(locale)) return null;
   const pack = questionPackBySlug(slug, locale === 'en');
-  const bundled = new Map((PACK_QUESTIONS[slug]?.[locale] || []).map((question) => [String(question.id), question]));
+  const bundled = new Map((PACK_QUESTIONS[slug]?.[locale] || (locale === 'ja' ? seasonalQuestions(slug) : [])).map((question) => [String(question.id), question]));
   if (!pack || typeof env?.REMOTE_DB?.prepare !== 'function') return null;
   let rows;
   try {

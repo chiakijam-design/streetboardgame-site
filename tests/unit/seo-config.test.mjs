@@ -62,7 +62,7 @@ test('sitemapは正規URL・正確な更新日だけを掲載する', async () =
   }
   // 各ページに実際に行った内容の更新日を記録する。
   assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/'), '2026-12-22'); // 2026-12-22（見直し G3・③20）：題・説明を書き直した
-  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/challenge/library'), '2026-12-22'); // 2026-12-22（見直し ③20）：題・説明を書き直した
+  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/challenge/library'), '2026-12-24'); // 2026-12-24：季節の10問パックを足した
   // 2026-11-27 (Codex review 11/26 #2-5): the creator and guide titles now say what the page is for.
   for (const updatedUrl of [
     'https://www.streetboardgame.com/challenge-guide',

@@ -50,7 +50,7 @@
 
 | フォルダ | 役目 |
 |---|---|
-| `src/challenge/` | クイズの API `api.js`（D1 のないとき・試験用サーバーでは KV で動く）と、画面とサーバーの両方が使うクイズの決まり（問題数の上限などの `contract.js`・パック `packs.js`・結果・共有の題・流量制限） |
+| `src/challenge/` | クイズの API `api.js`（D1 のないとき・試験用サーバーでは KV で動く）と、画面とサーバーの両方が使うクイズの決まり（問題数の上限などの `contract.js`・パック `packs.js`・季節の10問パック `src/challenge/seasonal-packs.js`（日本語だけ・季節の間だけトップとお題ライブラリの上に出る。次の季節の足し方はファイルの先頭）・結果・共有の題・流量制限） |
 | `src/questions/` | お題の API `api.js` と、お題の一覧・言語の決まり `question-language.js`・質・安全・似たもの・はやり・運営の画面の部品 |
 | `src/admin/` | 運営のログイン（合言葉＋二段階認証・`auth.js`） |
 | `src/contact/` | お問い合わせの API |
@@ -84,7 +84,7 @@
 | フォルダ | 役目 |
 |---|---|
 | `src/i18n/` | 34言語の表示。翻訳データ `catalogs/*.json`（`tools/build-translation-assets.mjs` で作る）・引き方 `runtime.js`・`shell.js`・言語の一覧と検索に出す4言語 `locales.js`・画面ごとの固定の文 `*-copy.js`・英語の昔の言いかえ（表 `legacy-ui-text.js`・決まり `legacy-patterns.js`・引き方 `legacy-copy.js`。作り直し W4）・フッターの読みもの `footer-guide-link.js` |
-| `src/content/` | 検索に出す4言語の書き下ろしの読みもの（トップ・`/challenge`・パックのページ・英西葡の読みもの）。翻訳データを通さない。About・製品版・運営者情報に足す説明は `src/content/info-copy.js`（差し込みは `src/content/search-copy.js` の `injectInfoCopy`。言語のページを作るときは日本語の分を `removeInfoCopy` で外してからその言語の文を入れる）。10問パックと英西葡の読みものの上のメニューは `src/content/search-copy.js` の `siteMenu` |
+| `src/content/` | 検索に出す4言語の書き下ろしの読みもの（トップ・`/challenge`・パックのページ・英西葡の読みもの）。翻訳データを通さない。About・製品版・運営者情報に足す説明は `src/content/info-copy.js`（差し込みは `src/content/search-copy.js` の `injectInfoCopy`。言語のページを作るときは日本語の分を `removeInfoCopy` で外してからその言語の文を入れる）。10問パックと英西葡の読みものの上のメニューは `src/content/search-copy.js` の `siteMenu`。季節の10問パックの文とトップの入口は `src/content/seasonal-copy.js`（トップへの差し込みは `src/worker/static-assets.js`） |
 | `src/generated/` | 組み立てで作るファイル。手で直さない |
 
 ## 組み立て・道具・データ・テスト

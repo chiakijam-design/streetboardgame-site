@@ -2,13 +2,18 @@
 // so a friend can tell the pack's theme from the shared card. Fixed public copy and the site's own pack
 // artwork only (no submitted text, names or answers, no external image service).
 // Run: node tools/build-pack-share-images.mjs  → assets/pack-share/<locale>-<slug>.jpg
+// 2026-12-24：slug を付けると、そのパックだけ作る（季節のパックを足すとき。ほかの絵は作り直さない）
+//   node tools/build-pack-share-images.mjs new-year-holidays
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { SEARCH_COPY, SEARCH_COPY_LOCALES, PACK_SLUGS } from '../src/content/search-copy.js';
 import { questionPacks } from '../src/challenge/packs.js';
+import { seasonalPacks } from '../src/challenge/seasonal-packs.js';
+import { SEASONAL_COPY } from '../src/content/seasonal-copy.js';
 
 const root = new URL('../', import.meta.url);
-const artBySlug = new Map(questionPacks(false).map((pack) => [pack.slug, pack.image]));
+const only = process.argv.slice(2);
+const artBySlug = new Map([...questionPacks(false), ...seasonalPacks()].map((pack) => [pack.slug, pack.image]));
 await mkdir(new URL('assets/pack-share/', root), { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 let count = 0;
@@ -17,9 +22,10 @@ try {
   await page.setContent('<canvas width="1200" height="630"></canvas>');
   for (const locale of SEARCH_COPY_LOCALES) {
     const copy = SEARCH_COPY[locale];
-    for (const slug of PACK_SLUGS) {
+    for (const slug of [...PACK_SLUGS, ...(locale === 'ja' ? seasonalPacks().map((pack) => pack.slug) : [])]) {
+      if (only.length && !only.includes(slug)) continue;
       const art = 'data:image/svg+xml;base64,' + (await readFile(new URL(artBySlug.get(slug).slice(1), root))).toString('base64');
-      const card = { locale, title: copy.packs[slug].title, brand: copy.ui.siteName, url: 'streetboardgame.com' };
+      const card = { locale, title: (copy.packs[slug] || SEASONAL_COPY[slug]).title, brand: copy.ui.siteName, url: 'streetboardgame.com' };
       const result = await page.evaluate(async ({ card, art }) => {
         const canvas = document.querySelector('canvas');
         const ctx = canvas.getContext('2d');
@@ -37,7 +43,9 @@ try {
         ctx.fillStyle = '#FFE26B';
         ctx.fillText(card.brand, 60, 80, 560);
         const lines = (text, width) => {
-          const segments = [...new Intl.Segmenter(card.locale, { granularity: 'word' }).segment(text)].map((part) => part.segment);
+          const segments = [...new Intl.Segmenter(card.locale, { granularity: 'word' }).segment(text)].map((part) => part.segment)
+            // 「10問」の途中で行を変えない
+            .reduce((list, part) => (/^問/.test(part) && /\d$/.test(list.at(-1) || '') ? [...list.slice(0, -1), list.at(-1) + part] : [...list, part]), []);
           const output = [];
           let line = '';
           for (const segment of segments) {

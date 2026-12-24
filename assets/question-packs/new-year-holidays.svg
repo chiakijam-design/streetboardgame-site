@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="t d">
+  <title id="t">お正月・冬休みの10問</title><desc id="d">初日の出、鏡もち、みかんののったこたつのイラスト</desc>
+  <rect width="640" height="360" rx="28" fill="#ffd9a8"/><circle cx="320" cy="196" r="112" fill="#d3313b" stroke="#191919" stroke-width="7"/>
+  <path d="M0 214c96-46 170-30 238 0 96 42 214 26 402-22v140q0 28-28 28H28q-28 0-28-28z" fill="#fff" stroke="#191919" stroke-width="7"/>
+  <g transform="translate(74 104)" stroke="#191919" stroke-width="7"><path d="M8 178h184l-18 40H26z" fill="#ef8730"/><ellipse cx="100" cy="146" rx="84" ry="38" fill="#fff"/><ellipse cx="100" cy="92" rx="60" ry="32" fill="#fff"/><circle cx="100" cy="42" r="26" fill="#f5a623"/><path d="M100 18c6-16 24-20 34-14-4 14-18 20-34 14z" fill="#77bb62"/></g>
+  <g transform="translate(330 152)" stroke="#191919" stroke-width="7"><path d="M34 60h192l40 108H-6z" fill="#ec4683"/><path d="M4 128h256" stroke="#ffe36f" stroke-width="11"/><rect x="18" y="40" width="224" height="26" rx="11" fill="#c98a4b"/><circle cx="104" cy="22" r="20" fill="#f5a623"/><circle cx="148" cy="22" r="20" fill="#f5a623"/><circle cx="126" cy="-8" r="20" fill="#f5a623"/></g>
+  <g fill="#fff" stroke="#191919" stroke-width="4"><circle cx="68" cy="62" r="11"/><circle cx="564" cy="58" r="13"/><circle cx="500" cy="100" r="8"/><circle cx="222" cy="48" r="8"/></g>
+</svg>

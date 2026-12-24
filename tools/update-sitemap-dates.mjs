@@ -3,11 +3,14 @@
 // that make up its main text. tests/unit/sitemap-dates.test.mjs fails when they change but the date does not.
 // Run `node tools/update-sitemap-dates.mjs` after such a change: it records the new fingerprint and
 // sets that URL's <lastmod> to today (Japan time).
+// 2026-12-24：部品だけを変えてページの文は変わっていないときは、最後に --same-text=<住所に入る文字> を付けると、
+// その住所は指紋だけを新しくして日付は変えない（例：--same-text=/challenge/library/easy-first-meeting。何回でも付けられる）。
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { INTL_GUIDES } from '../src/content/intl-guides.js';
 import { questionPacks } from '../src/challenge/packs.js';
+import { seasonalPacks } from '../src/challenge/seasonal-packs.js';
 
 const root = new URL('../', import.meta.url);
 const ORIGIN = 'https://www.streetboardgame.com';
@@ -43,6 +46,8 @@ export const SOURCES = {
     .filter((page) => locale === 'ja' || page !== 'legal').map((page) => [
       `${ORIGIN}${locale === 'ja' ? '' : '/' + locale}/${page}`, [{ file: 'src/content/info-copy.js' }],
     ]))),
+  // 2026-12-24：季節の10問パック（日本語だけ）
+  ...Object.fromEntries(seasonalPacks().map((pack) => [`${ORIGIN}/challenge/library/${pack.slug}`, [{ file: 'src/content/seasonal-copy.js' }, { file: 'src/challenge/seasonal-packs.js' }]])),
   ...Object.fromEntries(['ja', 'en', 'es', 'pt'].flatMap((locale) => questionPacks(false).map((pack) => [
     `${ORIGIN}${locale === 'ja' ? '' : '/' + locale}/challenge/library/${pack.slug}`,
     [{ file: `src/content/copy-${locale}.js` }, { file: 'src/generated/pack-questions.js' }, { file: 'src/challenge/packs.js' }],
@@ -72,6 +77,7 @@ export function sitemapDate(sitemap, url) {
 }
 
 async function main() {
+  const sameText = process.argv.slice(2).filter((arg) => arg.startsWith('--same-text=')).map((arg) => arg.slice(12)).filter(Boolean);
   const recordPath = new URL('data/sitemap-sources.json', root);
   let record = {};
   try { record = JSON.parse(await readFile(recordPath, 'utf8')); } catch {}
@@ -84,7 +90,7 @@ async function main() {
     if (!date) throw new Error('not in sitemap: ' + url);
     if (record[url]?.fingerprint === now && record[url]?.lastmod === date) continue;
     const changed = Boolean(record[url]) && record[url].fingerprint !== now;
-    const lastmod = changed ? today : date;
+    const lastmod = changed && !sameText.some((part) => url.includes(part)) ? today : date;
     sitemap = sitemap.replace(new RegExp('(<loc>' + escapeRe(url) + '</loc>\\s*<lastmod>)[^<]+'), '$1' + lastmod);
     record[url] = { fingerprint: now, lastmod };
     console.log((changed ? 'updated ' : 'recorded ') + url + ' ' + lastmod);

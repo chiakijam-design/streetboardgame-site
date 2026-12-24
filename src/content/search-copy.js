@@ -11,6 +11,7 @@
 // `data-native-copy` keeps the browser-side translator away from this text.
 import { PACK_NOTES, PACK_STATS, PACK_STATS_PERIOD } from './pack-notes.js';
 import { PACK_QUESTIONS } from '../generated/pack-questions.js';
+import { LIBRARY_CATALOG } from '../generated/library-catalog.js';
 import { questionPacks } from '../challenge/packs.js';
 import { resultSocialUrl, tagShareUrl } from '../platform/resultShare.js';
 import JA from './copy-ja.js';
@@ -19,6 +20,8 @@ import ES from './copy-es.js';
 import PT from './copy-pt.js';
 import { INTL_GUIDES, INTL_GUIDE_LOCALES, intlGuideKeys } from './intl-guides.js';
 import { INFO_COPY, INFO_COPY_PAGES } from './info-copy.js';
+import { SEASONAL_COPY } from './seasonal-copy.js';
+import { SEASONAL_CARDS, seasonalPacks } from '../challenge/seasonal-packs.js';
 
 const ORIGIN = 'https://www.streetboardgame.com';
 export const SEARCH_COPY = Object.freeze({ ja: JA, en: EN, es: ES, pt: PT });
@@ -94,8 +97,16 @@ const prefix = (locale) => (locale === 'ja' ? '' : '/' + locale);
 export const packPagePath = (slug, locale) => `${prefix(locale)}/challenge/library/${slug}`;
 export const packPageUrl = (slug, locale) => ORIGIN + packPagePath(slug, locale);
 
+// 季節のパックのお題（同梱の本文。本番では src/worker/content-pages.js が公開中のお題の本文で並べる）
+export function seasonalQuestions(slug) {
+  const byId = new Map([...LIBRARY_CATALOG.flatMap(({ questions }) => questions), ...SEASONAL_CARDS].map((card) => [String(card.id), card]));
+  return (seasonalPacks().find((pack) => pack.slug === slug)?.questionIds || []).map((id) => byId.get(id)).filter(Boolean);
+}
+
 export function matchPackPage(path) {
   const match = /^(?:\/([a-z]{2}(?:-[A-Za-z]{2,4})?))?\/challenge\/library\/([a-z0-9-]+)$/.exec(path);
+  // 季節のパック（2026-12-24）は日本語だけ。ほかの言語の住所は、ない住所として扱う
+  if (match && SEASONAL_COPY[match[2]] && [undefined, 'ja'].includes(match[1])) return { locale: 'ja', slug: match[2] };
   if (!match || !PACK_SLUGS.includes(match[2])) return null;
   return { locale: match[1] || 'ja', slug: match[2] };
 }
@@ -122,12 +133,12 @@ function questionList(questions, copy, locale = '') {
 }
 
 // 2026-12-22（見直し G4）：10問パックのページだけ、お題ごとのひとことと、実際の答えの割れ方を足す。
-function packQuestionList(questions, copy, locale) {
+function packQuestionList(questions, copy, locale, notes = PACK_NOTES[locale] || {}) {
   const parts = questionList(questions, copy, locale).split('</li>');
   return parts.map((part, index) => {
     const question = questions[index];
     if (!question) return part;
-    const note = PACK_NOTES[locale]?.[question.id];
+    const note = notes[question.id];
     const stats = locale === 'ja' ? PACK_STATS[question.id] : null;
     const top = (stats?.[0] || []).filter(([choice]) => question.choices.includes(choice));
     return part
@@ -215,8 +226,8 @@ const PACK_GUIDES_JA = Object.freeze({
   'values-future': [['question-order', '3問・5問・10問の使い分けと、問題の並べ方', '重めのお題をどこに置くか'], ['kind-questions-and-answer-check', 'みんなが楽しめる質問の選び方と、答え合わせのコツ', 'お金や将来の話をするときの気づかい'], ['couple-quiz-questions', 'カップル・夫婦で遊ぶ理解度クイズ', '二人のこれからを話すきっかけに'], ['quiz-score-meaning', '理解度クイズは何点なら高い？', '価値観が合わないと感じたときに']],
   'memories-past': [['family-quiz-questions', '家族・親子で遊ぶ理解度クイズ', '子どものころを知っている家族へ'], ['online-long-distance', '離れている友だちと遊ぶ理解度クイズ', '遠くに引っ越した幼なじみと'], ['birthday-farewell-party', '誕生日・送別会・歓迎会で使う「主役のクイズ」', '同窓会や誕生日の余興に'], ['conversation-starter-questions', '会話のきっかけになる質問60', '思い出話をもう少し続けたいときに']],
 });
-function packGuidesJa(slug) {
-  return `<ul class="wata-guide__packs wata-guide__reading" data-guide-links>${PACK_GUIDES_JA[slug].map(([key, label, when]) => `<li><a href="/guide/${key}"><span class="wata-guide__label">${keepJaTail(escapeHtml(label), 'ja')}</span></a><span>${keepJaTail(escapeHtml(when), 'ja')}</span></li>`).join('')}</ul><p><a href="/guide/">読みもの一覧 →</a></p>`;
+function packGuidesJa(slug, guides = PACK_GUIDES_JA[slug]) {
+  return `<ul class="wata-guide__packs wata-guide__reading" data-guide-links>${guides.map(([key, label, when]) => `<li><a href="/guide/${key}"><span class="wata-guide__label">${keepJaTail(escapeHtml(label), 'ja')}</span></a><span>${keepJaTail(escapeHtml(when), 'ja')}</span></li>`).join('')}</ul><p><a href="/guide/">読みもの一覧 →</a></p>`;
 }
 
 // Top page: one card per section, styled like the name form above it, on a
@@ -395,17 +406,19 @@ const PACK_OG_LOCALE = Object.freeze({ ja: 'ja_JP', en: 'en_US', es: 'es_ES', pt
 // 2026-12-05（F1 Codex 09）：questions を渡すと、その並び（作成の画面と同じ公開中のお題）で10問を出す
 export function renderPackPage(slug, locale, questions = null) {
   const copy = SEARCH_COPY[locale];
-  const pack = copy.packs[slug];
+  const seasonal = SEASONAL_COPY[slug]; // 季節のパックは日本語だけ（ほかの言語のページ・代替言語のリンクを出さない）
+  const pack = seasonal || copy.packs[slug];
+  const pageLocales = seasonal ? ['ja'] : SEARCH_COPY_LOCALES;
   const ui = copy.ui;
   const title = pack.title + ui.titleSuffix;
   const url = packPageUrl(slug, locale);
   // 2026-11-27 (Codex review 11/26 #2-2): each pack has its own share image with its title and artwork (tools/build-pack-share-images.mjs).
   const image = ORIGIN + `/assets/pack-share/${locale}-${slug}.jpg?v=20261127`;
-  const alternateOpenGraphLocales = SEARCH_COPY_LOCALES.filter((language) => language !== locale)
+  const alternateOpenGraphLocales = pageLocales.filter((language) => language !== locale)
     .map((language) => `<meta property="og:locale:alternate" content="${PACK_OG_LOCALE[language]}">`).join('');
   const libraryPath = prefix(locale) + '/challenge/library';
   const createPath = `${prefix(locale)}/challenge?pack=${encodeURIComponent(slug)}`;
-  const alternates = SEARCH_COPY_LOCALES.map((language) => `<link rel="alternate" hreflang="${language}" href="${packPageUrl(slug, language)}">`).join('')
+  const alternates = pageLocales.map((language) => `<link rel="alternate" hreflang="${language}" href="${packPageUrl(slug, language)}">`).join('')
     + `<link rel="alternate" hreflang="x-default" href="${packPageUrl(slug, 'ja')}">`;
   const structured = JSON.stringify({
     '@context': 'https://schema.org',
@@ -422,7 +435,7 @@ export function renderPackPage(slug, locale, questions = null) {
   const card = (heading, body) => `<section class="pack-card"><h2>${escapeHtml(heading)}</h2>${body}</section>`;
   const text = (value) => keepJaTail(inline(value), locale); // 2026-12-18：日本語は最後の4文字を折らない
   const list = (items) => `<ul>${items.map((item) => `<li>${text(item)}</li>`).join('')}</ul>`;
-  const languages = SEARCH_COPY_LOCALES.filter((language) => language !== locale)
+  const languages = pageLocales.filter((language) => language !== locale)
     .map((language) => `<a href="${packPagePath(slug, language)}" hreflang="${language}" lang="${language}">${escapeHtml(SEARCH_COPY[language].ui.languageName)}</a>`).join('');
   return '<!doctype html>\n'
     + `<html lang="${locale}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`
@@ -445,17 +458,17 @@ export function renderPackPage(slug, locale, questions = null) {
     + `<section class="pack-hero"><p class="eyebrow">${escapeHtml(ui.packEyebrow)}</p><h1>${escapeHtml(pack.title)}</h1><p>${text(pack.lead)}</p>`
     + `<a class="pack-create" href="${createPath}">${escapeHtml(ui.create)} ▶</a></section>`
     + card(ui.about, pack.body.map((item) => `<p>${text(item)}</p>`).join(''))
-    + card(ui.questions, `<p>${text(ui.questionsLead)}</p>${packQuestionList(questions || PACK_QUESTIONS[slug][locale], copy, locale)}`
-      + (locale === 'ja' ? `<p class="wata-guide__source">${text(`％は、${PACK_STATS_PERIOD}に作られたクイズの集計です。出題者の答えが30件以上、答えた人が50人以上あるお題だけに、多かった答えを出しています。だれが何を選んだかは出していません。`)}</p>` : ''))
+    + card(ui.questions, `<p>${text(ui.questionsLead)}</p>${packQuestionList(questions || (seasonal ? seasonalQuestions(slug) : PACK_QUESTIONS[slug][locale]), copy, locale, seasonal?.notes)}`
+      + (locale === 'ja' && (questions || (seasonal ? seasonalQuestions(slug) : PACK_QUESTIONS[slug][locale])).some(({ id }) => PACK_STATS[id]) ? `<p class="wata-guide__source">${text(`％は、${PACK_STATS_PERIOD}に作られたクイズの集計です。出題者の答えが30件以上、答えた人が50人以上あるお題だけに、多かった答えを出しています。だれが何を選んだかは出していません。`)}</p>` : ''))
     + card(ui.scenes, list(pack.scenes))
     + card(ui.tips, list(pack.tips))
     + card(ui.talk, `<p>${text(ui.talkLead)}</p>${list(pack.talk)}`)
     + card(ui.steps, `<p>${text(ui.stepsShort)}</p><p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(ui.create)} ▶</a></p>`)
     + card(PACK_SEND_COPY[locale] || PACK_SEND_COPY.en, packSendLinks(pack.title, url, slug, locale))
-    + card(ui.related, packLinks(locale, RELATED_PACKS[slug]) + `<p><a href="${libraryPath}">${escapeHtml(ui.allPacks)}</a></p>`)
-    + (locale === 'ja' ? card('このパックと一緒に読むなら', packGuidesJa(slug)) : '')
+    + card(ui.related, packLinks(locale, seasonal?.related || RELATED_PACKS[slug]) + `<p><a href="${libraryPath}">${escapeHtml(ui.allPacks)}</a></p>`)
+    + (locale === 'ja' ? card('このパックと一緒に読むなら', packGuidesJa(slug, seasonal?.guides)) : '')
     + (INTL_GUIDES[locale] ? card(INTL_GUIDES[locale].label, intlGuideLinks(locale, '')) : '')
-    + `<p class="pack-langs">${escapeHtml(ui.otherLanguages)}: ${languages}</p>`
+    + (languages ? `<p class="pack-langs">${escapeHtml(ui.otherLanguages)}: ${languages}</p>` : '')
     + `<footer class="pack-footer">${ui.footer.map(([href, label]) => `<a href="${href}">${escapeHtml(label)}</a>`).join('')}<p>${escapeHtml(ui.footnote)}</p></footer>`
     + '</main></body></html>\n';
 }
