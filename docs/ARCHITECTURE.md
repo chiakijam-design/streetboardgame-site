@@ -23,7 +23,7 @@
 | `prototype_common_data.js`・`prototype_english_common_data.js` | 既定のお題（日本語・英語）。D1 の `question_catalog` と合わせてお題ライブラリになる |
 | `analytics.js`・`global-pv.js` | 日本からの接続だけの GA4・Clarity と、Cookie を使わない Cloudflare の集計 |
 | `viewport_recovery.js`・`pack-send.js` | 画面の拡大の戻し・10問パックのページの「送る」ボタン |
-| `guide/` | 日本語の読みもの15本と一覧（英語・スペイン語・ポルトガル語の読みものは `src/content/intl-guides.js`）。1本足すときは、`guide/<名前>.html` のほかに `tools/build-js.mjs`（CSS の表）・`tools/update-sitemap-dates.mjs`・`sitemap.xml`・`llms.txt`・`src/analytics/pv-policy.js` の GUIDE_PATHS・`analytics.js` の guideRoutes（版の印もテストと一緒に上げる）・`guide/index.html` の一覧・サイトマップの数のテスト（単体と e2e）を同じ PR で直す |
+| `guide/` | 日本語の読みものと一覧。「みんなの答え」（`answers`・`answers-*`）・数字の読みもの（`data-*`）・編集方針は手で直さず、`src/content/answer-groups.js`・`answer-copy.js`・`answer-articles.js` と数字の `src/generated/answer-stats.js` から `tools/build-answer-pages.mjs` が作る（英語・スペイン語・ポルトガル語の読みものは `src/content/intl-guides.js`）。1本足すときは、`guide/<名前>.html` のほかに `tools/build-js.mjs`（CSS の表）・`tools/update-sitemap-dates.mjs`・`sitemap.xml`・`llms.txt`・`src/analytics/pv-policy.js` の GUIDE_PATHS・`analytics.js` の guideRoutes（版の印もテストと一緒に上げる）・`guide/index.html` の一覧・サイトマップの数のテスト（単体と e2e）を同じ PR で直す |
 | `terms.html`・`privacy.html`・`legal.html`・`content-guidelines.html`・`minor-policy.html`・`legal-history/` | 法務のページと、改定前の規約の控え |
 
 ## src/ ― Worker（サーバー）で動くもの
@@ -92,7 +92,7 @@
 
 | 置き場 | 中身 |
 |---|---|
-| `tools/` | 組み立て（入口は `tools/build-js.mjs`。`pnpm run build`）・訳の確かめ（`tools/check-translation-catalogs.mjs`）・サイトマップの日付（`tools/update-sitemap-dates.mjs`）・手元の試験用サーバー（`tools/test-server.mjs`。クイズは KV で動く）ほか |
+| `tools/` | 組み立て（入口は `tools/build-js.mjs`。`pnpm run build`）・訳の確かめ（`tools/check-translation-catalogs.mjs`）・サイトマップの日付（`tools/update-sitemap-dates.mjs`）・手元の試験用サーバー（`tools/test-server.mjs`。クイズは KV で動く）ほか・「みんなの答え」の数字を作り直す `tools/build-answer-stats.mjs`（集計の文は `tools/answer-stats/`。手順は AGENTS.md） |
 | `scripts/compare-bundle/` | 分ける前と後の束を比べる道具（動きを変えない移動の PR で使う） |
 | `migrations/` | `REMOTE_DB` の表の形（番号順。足すだけ）。変更の記録は [history/D1_MIGRATION_HISTORY.md](./history/D1_MIGRATION_HISTORY.md) |
 | `migrations-purchases/` | 購入用 D1 の移行の記録（LIVE 版とともに使うのをやめ、Worker にはつないでいない） |
