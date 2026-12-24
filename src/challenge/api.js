@@ -13,6 +13,8 @@ import { ENGLISH_LIBRARY_CARDS, LIBRARY_CATALOG } from '../generated/library-cat
 import { insertChallengeRoomRow, readChallengeRoomRow } from '../db/challenge-rooms.js';
 import { completionBoardUpdate, enableChallengeParticipantAutoBoard, insertChallengeParticipantRow, readChallengeParticipantRow, saveChallengeParticipantAnswersRow, saveChallengeParticipantProgressRow, saveChallengeRankingRegistrationRow, removeChallengeRankingRegistrationRow, resetChallengeParticipantAttemptRow, countChallengeParticipants, readRankedChallengeParticipants, countRankedChallengeParticipants, readChallengeAnswerRows, readManagedChallengeParticipants } from '../db/challenge-participants.js';
 import { readQuestionCatalogRowsForPlays } from '../db/question-catalog.js';
+import { groupQuizzes, groupShared, joinGroup, leaveGroup } from './groups.js';
+import { isUnsafeShareName } from './share-name.js';
 import { recordChallengeQuestionPlays, readPopularChallengeQuestionRows } from '../db/challenge-question-stats.js';
 
 // 2026-12-22（本人の指示「適切な上限に変えて」・500は担当が決めた数）：1つのクイズに参加できるのは500人まで（前は50人）。途中でやめた人も数える。
@@ -72,6 +74,13 @@ export async function handleChallengeApi(request, env, path) {
       // 2026-12-05（F1 Gemini 8）：ボードから外す操作も、載せる操作と同じ回数の枠で数える
       await enforceChallengeRateLimit(env, request.headers.get('CF-Connecting-IP'), 'ranking', CHALLENGE_PLAY_LIMITS.ranking);
       return await unregisterRankingScore(request, env, rankingMatch[1]);
+    }
+
+    // 2026-12-24（改善案10）：この仲間のクイズに並べる・外す
+    const groupMatch = path.match(/^\/api\/challenge\/rooms\/([A-Z2-9]{8})\/group$/);
+    if (groupMatch && ['POST', 'DELETE'].includes(request.method)) {
+      await enforceChallengeRateLimit(env, request.headers.get('CF-Connecting-IP'), 'ranking', CHALLENGE_PLAY_LIMITS.ranking);
+      return await changeGroup(request, env, groupMatch[1]);
     }
 
     const retryMatch = path.match(/^\/api\/challenge\/rooms\/([A-Z2-9]{8})\/retry$/);
@@ -222,7 +231,33 @@ async function getManageRoom(request, env, code) {
     participants,
     board: ranked.rows,
     ...ranked.more,
+    ...(await groupShared(env, code) ? { groupShared: true } : {}),
   });
+}
+
+// 作った人（管理の鍵）が、もとのクイズに最後まで答えていたとき（参加の鍵）だけ、同じ仲間の一覧に並べる。外すのは管理の鍵だけでよい。
+async function changeGroup(request, env, code) {
+  const room = await readRoom(env, code);
+  if (!room) return jsonResponse({ error: 'room-not-found' }, 404);
+  const manageToken = headerToken(request, 'x-challenge-manage-token');
+  if (!manageToken || !(await tokenMatches(manageToken, room.manageTokenHash || room.manageToken))) {
+    return jsonResponse({ error: 'manage-forbidden' }, 403);
+  }
+  if (request.method === 'DELETE') {
+    await leaveGroup(env, code);
+    return jsonResponse({ groupShared: false, group: await groupQuizzes(env, code) });
+  }
+  const from = String((await readJson(request)).from || '');
+  const source = /^[A-Z2-9]{8}$/.test(from) && from !== code ? await readRoom(env, from) : null;
+  if (!source) return jsonResponse({ error: 'room-not-found' }, 404);
+  const token = headerToken(request, 'x-challenge-participant-token');
+  const participant = token ? await readParticipant(env, from, token, source) : null;
+  if (!participant || (participant.completedAt == null && participant.boardBestScore == null)) {
+    return jsonResponse({ error: 'participant-forbidden' }, 403);
+  }
+  if (isUnsafeShareName(room.creatorName)) return jsonResponse({ error: 'group-name' }, 400);
+  await joinGroup(env, code, from);
+  return jsonResponse({ groupShared: true, group: await groupQuizzes(env, code) });
 }
 
 async function getRanking(request, env, code) {
@@ -983,6 +1018,12 @@ async function participantCounts(env, code, room) {
 // 2026-12-22：順位は上位 CHALLENGE_BOARD_ROWS 人まで返す。それより多い部屋では、載っている全体の人数（boardTotal）と、
 // 見ている人が載せた行より下にいるときの順位と点（boardSelf）を足す。収まる部屋では前と同じ形のまま（足す項目なし・追加の読み出しもなし）。
 async function rankedBoard(env, code, room, readSelf = () => null) {
+  // 理解度ボードと一緒に、同じ仲間が作ったクイズの一覧も返す（あるときだけ）
+  const [board, group] = await Promise.all([rankedRows(env, code, room, readSelf), groupQuizzes(env, code)]);
+  return group.length ? { ...board, more: { ...board.more, group } } : board;
+}
+
+async function rankedRows(env, code, room, readSelf) {
   const ranked = await rankedParticipants(env, code, room);
   const rows = ranked.slice(0, CHALLENGE_BOARD_ROWS);
   if (ranked.length <= CHALLENGE_BOARD_ROWS || !(await ensureD1(env))) return { rows, more: {} };

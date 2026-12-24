@@ -67,3 +67,7 @@ ledger now represents which current files have been realized.
 ## 2026-12-05
 
 - `migrations/0036_challenge_first_completed.sql`：`challenge_participants` に `first_completed_at`（初めて答え終えた時刻・再挑戦しても上書きしない）を足した。足すだけで、既存の行は空のまま（F1 見直し Gemini 1）。本番には書き出しで控えを取ってから `wrangler d1 migrations apply --remote` で当てた。
+
+## 2026-12-24
+
+- `migrations/0037_challenge_group_links.sql`：「この仲間のクイズ」の印の表 `challenge_group_links`（クイズの番号・仲間のもとの番号・日時だけ）を足した。足すだけで、既存の表は変えていない。本番には書き出しで控えを取ってから `wrangler d1 migrations apply --remote` で当てた。

@@ -15,6 +15,7 @@ import { participantCountMarkup } from '../../i18n/participant-count-copy.js';
 import { shell, errorView } from './common.js';
 import { understandingBoard } from './board.js';
 import { invitationImage, invitationKey } from '../actions/share.js';
+import { groupListView, groupPanel } from './group.js';
 
 export { manageView };
 
@@ -62,7 +63,9 @@ function manageView() {
         <p class="challenge-recent-save-message" data-testid="recent-challenge-save-message"
           role="status" aria-live="polite"></p>
       </div>
+      ${groupPanel()}
       ${understandingBoard(state.ranking, room.cards.length)}
+      ${groupListView()}
       ${hasCompletedResponses ? conversationInsights : ''}
       <div class="challenge-manage-divider"><span>回答管理</span></div>
       <div class="challenge-count" data-testid="participant-count">

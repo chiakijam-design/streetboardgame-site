@@ -311,10 +311,6 @@
     "fingerprint": "809a83458aaf1dbe",
     "lastmod": "2026-12-24"
   },
-  "https://www.streetboardgame.com/guide/daily-quiz": {
-    "fingerprint": "913843e6f5a0e6b1",
-    "lastmod": "2026-12-24"
-  },
   "https://www.streetboardgame.com/guide/answers": {
     "fingerprint": "759e3665609d8c1f",
     "lastmod": "2026-12-24"
@@ -365,6 +361,10 @@
   },
   "https://www.streetboardgame.com/guide/editorial-policy": {
     "fingerprint": "5a20b9bbb937a462",
+    "lastmod": "2026-12-24"
+  },
+  "https://www.streetboardgame.com/guide/daily-quiz": {
+    "fingerprint": "913843e6f5a0e6b1",
     "lastmod": "2026-12-24"
   },
   "https://www.streetboardgame.com/challenge/library/oshi-fan-life": {

@@ -117,11 +117,15 @@ let state = {
   questionIndex: 0,
   creatorName: quickStart?.name || '',
   nextQuizFrom: quickStart?.from || '',
+  groupFrom: quickStart?.group || '',
   participantName: '',
   participantToken: roomCode ? participantToken(roomCode) : '',
   manageToken: initialManageToken,
   participants: [],
   ranking: [],
+  groupQuizzes: [],
+  groupShared: false,
+  groupStatus: '',
   rankingTotal: 0,
   rankingSelf: null,
   participantsShown: PARTICIPANTS_STEP,
@@ -167,7 +171,7 @@ function readCreatorQuickStart(expectedMode) {
     const name = cleanPlayerName(value?.name);
     const age = Date.now() - Number(value?.createdAt || 0);
     if (value?.mode !== expectedMode || !name || age < 0 || age > 10 * 60 * 1000) return null;
-    return { name, from: value.from === 'fresh' ? 'fresh' : '' };
+    return { name, from: value.from === 'fresh' ? 'fresh' : '', group: value.from === 'fresh' && /^[A-Z2-9]{8}$/.test(value.group) ? value.group : '' };
   } catch (error) {
     return null;
   }

@@ -51,7 +51,7 @@
 
 | フォルダ | 役目 |
 |---|---|
-| `src/challenge/` | クイズの API `api.js`（D1 のないとき・試験用サーバーでは KV で動く）と、画面とサーバーの両方が使うクイズの決まり（問題数の上限などの `contract.js`・パック `packs.js`・季節の10問パック `src/challenge/seasonal-packs.js`（日本語だけ・季節の間だけトップとお題ライブラリの上に出る。次の季節の足し方はファイルの先頭）・テーマ別の「○○編」`src/challenge/theme-packs.js`（日本語だけ）・結果・共有の題・流量制限） |
+| `src/challenge/` | クイズの API `api.js`（D1 のないとき・試験用サーバーでは KV で動く）と、画面とサーバーの両方が使うクイズの決まり（問題数の上限などの `contract.js`・パック `packs.js`・季節の10問パック `src/challenge/seasonal-packs.js`（日本語だけ・季節の間だけトップとお題ライブラリの上に出る。次の季節の足し方はファイルの先頭）・テーマ別の「○○編」`src/challenge/theme-packs.js`（日本語だけ）・同じ仲間が作ったクイズの一覧 `src/challenge/groups.js`（表の読み書きは `src/db/challenge-groups.js`）・結果・共有の題・流量制限） |
 | `src/questions/` | お題の API `api.js` と、お題の一覧・言語の決まり `question-language.js`・質・安全・似たもの・はやり・運営の画面の部品 |
 | `src/admin/` | 運営のログイン（合言葉＋二段階認証・`auth.js`） |
 | `src/contact/` | お問い合わせの API |
@@ -66,8 +66,8 @@
 
 | ファイル | 役目 |
 |---|---|
-| `src/challenge-game/views/` の9ファイル（`common.js`・`create.js`・`personal.js`・`question.js`・`manage.js`・`join.js`・`result.js`・`board.js`・`library.js`） | 画面（外枠・作る・自分のお題・答える・答え合わせレポート・参加・結果・理解度ボード・お題一覧） |
-| `src/challenge-game/actions/` の4ファイル（`creator.js`・`participant.js`・`share.js`・`load.js`）と `events.js` | 操作（作る・下書き・役割の交代・参加して答える・招待・読み込み）と、ボタンの結びつけ `bindEvents` |
+| `src/challenge-game/views/` の10ファイル（`common.js`・`create.js`・`personal.js`・`question.js`・`manage.js`・`join.js`・`result.js`・`board.js`・`library.js`・`group.js`） | 画面（外枠・作る・自分のお題・答える・答え合わせレポート・参加・結果・理解度ボード・お題一覧・この仲間のクイズ） |
+| `src/challenge-game/actions/` の5ファイル（`creator.js`・`participant.js`・`share.js`・`load.js`・`group.js`）と `events.js` | 操作（作る・下書き・役割の交代・参加して答える・招待・読み込み・仲間に見せる）と、ボタンの結びつけ `bindEvents` |
 | `storage.js` | 端末への保存とリンク |
 | `copy.js` | 文言の読み出し・エラーの文・結果の称号 |
 | `analytics.js` | 画面の計測（次のクイズを作るまでの `trackNextQuiz` を含む）と広告の場面 |

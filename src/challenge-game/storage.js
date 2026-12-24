@@ -8,7 +8,7 @@ import { CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_
 // 決めていたので、起動の最初に読むときだけ値がまだなく、30日を過ぎた記録も読んでいた。ここで先に決める。
 const MANAGE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 
-export { saveCurrentProgress, saveCreatorDraft, creatorDraft, saveParticipantDraft, participantDraft, participantDraftKey, participantToken, saveParticipantToken, keepEarlierParticipant, pendingJoinKey, clearPendingJoin, boardLaterItems, saveBoardLater, forgetBoardLater, saveManageRoom, forgetManageRoom, saveRecentChallenge, paintRecentChallengeSave, manageHistory, removeStorage, challengeUrl, manageUrl, replaceManageUrl, moveAddress, watchBrowserBack, draftHasWork, earlierDrafts, keepEarlierDraft, takeEarlierDraft };
+export { saveCurrentProgress, saveCreatorDraft, creatorDraft, saveParticipantDraft, participantDraft, participantDraftKey, participantToken, saveParticipantToken, keepEarlierParticipant, pendingJoinKey, clearPendingJoin, boardLaterItems, saveBoardLater, forgetBoardLater, saveManageRoom, keepGroupSource, groupSource, forgetManageRoom, saveRecentChallenge, paintRecentChallengeSave, manageHistory, removeStorage, challengeUrl, manageUrl, replaceManageUrl, moveAddress, watchBrowserBack, draftHasWork, earlierDrafts, keepEarlierDraft, takeEarlierDraft };
 
 function saveCurrentProgress(patch) {
   if (state.mode === 'creator-answer' || state.mode === 'creator-edit') {
@@ -29,6 +29,7 @@ function saveCreatorDraft(value) {
     ...(typeof value.createKey === 'string' && value.createKey ? { createKey: value.createKey } : {}),
     // 2026-12-22：答え終わりから作り始めた印（same＝同じ問題・fresh＝新しい問題）。送り返しの一言と、作り終えた数に使う
     ...(value.nextQuizFrom ? { nextQuizFrom: value.nextQuizFrom } : {}),
+    ...(value.nextQuizFrom && value.groupFrom ? { groupFrom: value.groupFrom } : {}),
     updatedAt: Date.now(),
   });
   // 2026-12-03 (Astra #1-6): when the device cannot keep the draft (storage full or blocked), say so instead of moving on silently.
@@ -197,6 +198,20 @@ function saveManageRoom(code, token, creatorName, expiresAt) {
     ...history.filter((item) => item.code !== code),
   ].sort((left, right) => (Number(right.updatedAt) || 0) - (Number(left.updatedAt) || 0)).slice(0, MANAGE_KEEP_MAX);
   return writeStorage(MANAGE_HISTORY_KEY, next);
+}
+
+// 2026-12-24（改善案10）：作ったクイズが、どのクイズに答えたあとのものか。「この仲間に見せる」を押したときだけサーバーへ送る。
+const GROUP_SOURCE_KEY = 'watachan-challenge-group-source:v1';
+function groupSources() {
+  const value = readStorage(GROUP_SOURCE_KEY);
+  return Array.isArray(value) ? value.filter((item) => /^[A-Z2-9]{8}$/.test(item?.code) && /^[A-Z2-9]{8}$/.test(item?.from)) : [];
+}
+function keepGroupSource(code, from) {
+  if (!/^[A-Z2-9]{8}$/.test(from || '') || from === code) return;
+  writeStorage(GROUP_SOURCE_KEY, [{ code, from }, ...groupSources().filter((item) => item.code !== code)].slice(0, MANAGE_KEEP_MAX));
+}
+function groupSource(code) {
+  return groupSources().find((item) => item.code === code)?.from || '';
 }
 
 // サーバーが「ない・期限が切れた」と答えた部屋だけを、最近作った診断の一覧から外す。
