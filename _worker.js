@@ -4,6 +4,7 @@ import { GOOGLE_ANALYTICS_COUNTRIES } from './src/analytics/jp-ga4-policy.js';
 import { pvPublicPath } from './src/analytics/pv-policy.js';
 import { withSecurityHeaders, rewrittenPrivateHtmlPath } from './src/worker/security-headers.js';
 import { handleScheduled } from './src/worker/scheduled.js';
+import { inviteCardResponse } from './src/worker/invite-card-route.js';
 import { retiredPageResponse, resultQrRedirect, htmlAliasRedirect, retiredGameResponse, legacyRedirect } from './src/worker/redirects.js';
 import { workersDevAdminResponse, apiResponse } from './src/worker/api-routes.js';
 import { packPageResponse, intlGuideResponse } from './src/worker/content-pages.js';
@@ -79,6 +80,8 @@ async function handleRequest(request, env) {
     { const routed = await retiredPageResponse(request, url, path); if (routed) return routed; }
 
     { const routed = await resultQrRedirect(request, url, path); if (routed) return routed; }
+
+    { const routed = await inviteCardResponse(request, env, url, path); if (routed) return routed; }
 
     { const routed = await packPageResponse(request, env, url, rawPath, path); if (routed) return routed; }
 

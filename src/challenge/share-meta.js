@@ -2,21 +2,13 @@
 // display name into og:title / og:description / twitter:* / <title>.
 // The page stays noindex and is served no-store when personalized.
 
-import { scanQuestionSafety } from '../questions/safety.js';
+import { inviteCardName } from './invite-card.js';
 import { cleanPlayerName } from './name.js';
+import { isUnsafeShareName } from './share-name.js';
+
+export { isUnsafeShareName };
 
 const ROOM_CODE = /^[A-Z2-9]{8}$/;
-
-// Names that would spread abuse, contact details or links through link
-// previews are replaced with a generic heading (the name still shows inside
-// the game, where the creator chose it).
-const UNSAFE_LATIN_NAME = /fuck|shit|bitch|sex|porn|nude|nazi|nigg|kill|\bdie\b|https?:|www\.|\.(?:com|net|jp)\b/i;
-export function isUnsafeShareName(name) {
-  const text = String(name || '').normalize('NFKC');
-  if (UNSAFE_LATIN_NAME.test(text)) return true;
-  const { moderationFlags, personalInfoFlags } = scanQuestionSafety({ title: text });
-  return moderationFlags.length > 0 || personalInfoFlags.some((flag) => flag === 'sns-id' || flag === 'phone-number');
-}
 
 // Question counts are labels or counters so the same text also works for one question.
 function invite(sender, generic, question, instructions) {
@@ -138,6 +130,15 @@ export function roomShareCopy(locale, info) {
   return { title: copy.title(info.name, info.count), description: copy.description(info.name, info.count) };
 }
 
+// 2026-12-24（改善案5）：日本語の招待のカードの絵を、出題者の名前入りにする（src/worker/invite-card-route.js が描く）。
+// 住所に入れるのはクイズの番号だけ。描けない名前・悪い言葉の名前は、今までの共通の絵のまま。
+function roomCardImage(html, code, title) {
+  const image = `https://www.streetboardgame.com/challenge-card/${code}.png`;
+  const set = (source, key, value) => source.replace(new RegExp(`(<meta\\s+(?:property|name)="${key}"\\s+content=")[^"]*(")`, 'i'), (_, open, close) => open + value + close);
+  return [['og:image', image], ['og:image:secure_url', image], ['og:image:type', 'image/png'], ['og:image:alt', title], ['twitter:image', image], ['twitter:image:alt', title]]
+    .reduce((source, [key, value]) => set(source, key, value), html);
+}
+
 export function applyRoomShareMeta(html, locale, info, shareUrl = '') {
   if (!html || !info) return html;
   const { title, description } = roomShareCopy(locale, info);
@@ -164,5 +165,7 @@ export async function personalizeRoomPage(html, env, url, locale) {
   if (!info) return { html, personalized: false };
   const prefix = locale && locale !== 'ja' ? `/${locale}` : '';
   const shareUrl = `https://www.streetboardgame.com${prefix}/challenge?room=${encodeURIComponent(code)}`;
-  return { html: applyRoomShareMeta(html, locale, info, shareUrl), personalized: true };
+  const named = applyRoomShareMeta(html, locale, info, shareUrl);
+  const withCard = (!locale || locale === 'ja') && inviteCardName(info);
+  return { html: withCard ? roomCardImage(named, code, escapeAttribute(roomShareCopy('ja', info).title)) : named, personalized: true };
 }
