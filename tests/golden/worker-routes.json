@@ -2624,8 +2624,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 9285,
-        "sha256": "7d191ffb2b3ff94da2dff1c676a31ace78f5209032ffb76023ecaccc75768fa6",
+        "length": 9284,
+        "sha256": "e703ba58595d4c21fdca83dd148d1ed318c48c0d2e24cbc191294334a063f9d9",
         "lang": "ja",
         "title": "友だちに当ててもらえない質問・当ててもらえる質問 265のお題で比べた｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/data-hard-to-guess-questions",
@@ -2680,8 +2680,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 8091,
-        "sha256": "f812ac66a68af29b2e974ada91980e4775db2d2e0ace7dd4f9b44563d68586a5",
+        "length": 8086,
+        "sha256": "62d6f515bac34c6bd8f7482b70a64a5c9b4d8a5c9cb34b8d6c67780d63ae0dce",
         "lang": "ja",
         "title": "編集方針と数字の作り方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/editorial-policy",
