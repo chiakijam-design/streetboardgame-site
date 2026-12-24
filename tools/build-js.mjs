@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 // 2026-12-22（見直し B2・③3）：訳のデータ（data/・src/i18n/catalogs/）から配るファイルを毎回作り直す。
 // 別の手順にしていたので、訳を足したのに配るほうが古いまま出たことがあった（#134 の「メニュー」）。
 execFileSync(process.execPath, ['tools/build-translation-assets.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['tools/build-answer-pages.mjs'], { stdio: 'inherit' });
 
 const DIST_ENTRIES = {
   locale_shell: 'src/i18n/shell.js',
@@ -127,6 +128,46 @@ const HTML_STYLE_MAP = {
     'legal',
   ],
   'guide/no-answers-troubleshooting.html': [
+    'legal',
+  ],
+  // 2026-12-24：「みんなの答え」の集計と、数字の読みもの（tools/build-answer-pages.mjs が作る）
+  'guide/answers.html': [
+    'legal',
+  ],
+  'guide/answers-food.html': [
+    'legal',
+  ],
+  'guide/answers-daily-life.html': [
+    'legal',
+  ],
+  'guide/answers-school.html': [
+    'legal',
+  ],
+  'guide/answers-friends.html': [
+    'legal',
+  ],
+  'guide/answers-love.html': [
+    'legal',
+  ],
+  'guide/answers-personality.html': [
+    'legal',
+  ],
+  'guide/answers-what-if.html': [
+    'legal',
+  ],
+  'guide/answers-hobby-travel.html': [
+    'legal',
+  ],
+  'guide/data-how-many-friends-answer.html': [
+    'legal',
+  ],
+  'guide/data-hard-to-guess-questions.html': [
+    'legal',
+  ],
+  'guide/data-average-score.html': [
+    'legal',
+  ],
+  'guide/editorial-policy.html': [
     'legal',
   ],
 };

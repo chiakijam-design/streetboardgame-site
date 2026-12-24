@@ -1,0 +1,2 @@
+WITH c AS (SELECT r.code AS code, r.created_at AS at, CAST(j.key AS INTEGER) AS n, json_extract(j.value,'$.id') AS id, json_extract(j.value,'$.title') AS title, json_extract(j.value,'$.choices['||json_extract(r.answer_key_json,'$['||j.key||']')||']') AS pick FROM challenge_rooms r, json_each(r.cards_json) j WHERE json_extract(j.value,'$.id') NOT LIKE 'USR%' AND json_extract(j.value,'$.custom') IS NULL)
+SELECT id, title, pick, COUNT(*) AS n FROM c GROUP BY id, title, pick

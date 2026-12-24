@@ -118,7 +118,7 @@ a:focus-visible {
 
 .guide-page h1,
 .guide-page h2,
-.guide-page h3 { text-wrap: balance; }
+.guide-page h3 { text-wrap: balance; word-break: auto-phrase; }
 
 .guide-cta { margin-top: 18px; }
 
@@ -134,6 +134,7 @@ a:focus-visible {
   box-shadow: 3px 3px 0 var(--ink);
   font-weight: 900;
   text-decoration: none;
+  text-wrap: balance;
 }
 
 .guide-list { margin: 8px 0 0; padding: 0; list-style: none; }
@@ -144,9 +145,28 @@ a:focus-visible {
 
 .guide-list li + li { margin-top: 0; }
 
-.guide-list a { font-size: 1rem; font-weight: 900; }
+.guide-list a { display: inline-block; font-size: 1rem; font-weight: 900; text-wrap: balance; word-break: auto-phrase; }
 
 .guide-list p { margin: 4px 0 0; }
+
+/* 2026-12-24：「みんなの答え」（お題ごとの割合の棒と、数字の表） */
+.answer-period { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.legal-card .answer-list { display: grid; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
+.legal-card .answer-list li { margin: 0; padding: 12px 14px 6px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; }
+.legal-card .answer-list h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.answer-bar { display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) 3em; align-items: center; gap: 8px; min-height: 28px; }
+.answer-bar__name { font-weight: 800; line-height: 1.35; text-wrap: balance; }
+.answer-bar__track { height: 14px; border-radius: 999px; background: #f6e3ea; overflow: hidden; }
+.answer-bar__track span { display: block; height: 100%; border-radius: 999px; background: var(--pink); }
+.answer-bar:first-of-type .answer-bar__track span { background: var(--pink-deep); }
+.answer-bar b { text-align: right; }
+.legal-card .answer-meta { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.answer-meta a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.answer-table { overflow-x: auto; margin: 12px 0; }
+.answer-table table { width: 100%; border-collapse: collapse; }
+.answer-table th, .answer-table td { padding: 7px 10px; border: 1px solid #d9c5cf; text-align: left; text-wrap: balance; word-break: auto-phrase; }
+.answer-table th { background: #fff0f6; }
+@media (min-width: 760px) { .legal-card .answer-list { grid-template-columns: 1fr 1fr; } }
 
 .footer-links {
   display: flex;
