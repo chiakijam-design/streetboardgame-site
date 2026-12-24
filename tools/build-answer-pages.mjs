@@ -4,6 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { ANSWER_ARTICLES } from '../src/content/answer-articles.js';
 import { ANSWER_COPY } from '../src/content/answer-copy.js';
 import { ANSWER_GROUPS } from '../src/content/answer-groups.js';
+import { dailyQuestions } from '../src/daily-quiz/pick.js';
 import { ANSWER_STATS, ANSWER_STATS_FROM, ANSWER_STATS_TO } from '../src/generated/answer-stats.js';
 
 const ORIGIN = 'https://www.streetboardgame.com';
@@ -27,7 +28,7 @@ const helpers = {
   h: (id) => `${numbers(id)[3]}%`,
 };
 
-function shell({ path, title, heading, sub, description, lead, crumb, body, nav, items, image, eyebrow = 'みんなの答え', modified = ANSWER_STATS_TO, period = `数字は${PERIOD}に作られたクイズの集計です。` }) {
+function shell({ path, title, heading, sub, description, lead, crumb, body, nav, items, image, eyebrow = 'みんなの答え', modified = ANSWER_STATS_TO, style = '', script = '', period = `数字は${PERIOD}に作られたクイズの集計です。` }) {
   const url = `${ORIGIN}/guide/${path}`;
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Article', headline: title, description, inLanguage: 'ja', datePublished: PUBLISHED, dateModified: modified, author: { '@type': 'Person', name: '平川智章', url: `${ORIGIN}/legal` }, publisher: { '@type': 'Organization', name: 'わたし理解度診断', url: `${ORIGIN}/` }, mainEntityOfPage: url },
@@ -52,7 +53,7 @@ function shell({ path, title, heading, sub, description, lead, crumb, body, nav,
   <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
   <link rel="icon" href="/favicon.ico" />
   <script defer src="/analytics.js"></script>
-  <link rel="stylesheet" data-build-style="legal" href="/dist/legal.css" />
+  <link rel="stylesheet" data-build-style="legal" href="/dist/legal.css" />${style}
 </head>
 <body class="guide-page">
   <header class="site-header"><div class="header-inner"><a class="brand" href="/">わたし理解度診断</a><a class="home-link" href="/challenge">クイズを作る</a></div></header>
@@ -68,7 +69,7 @@ ${nav.links.map(([href, name]) => `      <li><a href="${href}">${glue(name)}</a>
     </ul></nav>
   </main>
   <footer class="site-footer"><p><a href="/">わたし理解度診断</a>｜運営者：平川智章</p><p class="footer-links"><a href="/legal">運営者情報</a><a href="/about?to=contact">お問い合わせ</a><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a></p><p class="disclaimer">本サービスはYouTube、Google、Instagramその他の外部サービスの提携・承認サービスではありません。</p></footer>
-</body>
+${script}</body>
 </html>
 `;
 }
@@ -83,7 +84,7 @@ const rank = (ids, value, text) => [...ids].sort((a, b) => value(b) - value(a) |
 const nb = (text) => text.split(/(?<=[、？・])/).map((part) => `<span class="nb">${esc(part)}</span>`).join('');
 
 const live = ANSWER_GROUPS.map((group) => ({ ...group, ids: group.ids.filter((id) => ANSWER_STATS[id]) }));
-const links = (current) => [['/guide/answers', '「みんなの答え」の入口'], ...live.filter((group) => group.slug !== current).map((group) => [`/guide/${group.slug}`, group.name]), ...ANSWER_ARTICLES.map((article) => [`/guide/${article.slug}`, article.crumb]), ['/guide/', '読みものの一覧']];
+const links = (current) => [['/guide/answers', '「みんなの答え」の入口'], ['/guide/daily-quiz', '毎日3問の答え当て'], ...live.filter((group) => group.slug !== current).map((group) => [`/guide/${group.slug}`, group.name]), ...ANSWER_ARTICLES.map((article) => [`/guide/${article.slug}`, article.crumb]), ['/guide/', '読みものの一覧']];
 const top = ([, , [[choice, share]]]) => `1位は「${esc(choice)}」${share}%`;
 
 // テーマ別の「○○編」（src/challenge/theme-packs.js）へのつなぎ
@@ -143,6 +144,9 @@ ${live.map((group) => `        <li><a href="/guide/${group.slug}">${esc(group.na
       ${p('いちばんの使い道は、クイズを作るときのお題選びです。答えがそろうお題は友だちに当ててもらいやすく、割れるお題は、あなたを知っている人だけが当てられます。当ててほしい問題から始めて、割れるお題をまぜると、点数にちょうどよく差がつきます。')}
       ${p('もうひとつは、答え合わせのあとの話のたねです。自分の答えが多いほうだったのか、めずらしいほうだったのか。少ない答えを選んでいたら、理由を話すチャンスです。')}
 
+      <h2>1人で遊ぶ</h2>
+      <p><a href="/guide/daily-quiz">みんなの答え当てクイズ</a>では、この集計から毎日3問ずつ、1位の答えを当てられ⁠ま⁠す⁠。</p>
+
       <h2>数字を使った読みもの</h2>
       <ul class="guide-list">
         <li><a href="/guide/data-how-many-friends-answer">友達クイズを送ると、何人が答えてくれる？</a>${p('作られたクイズ1,900件で、答えた人の数と、最初の1人が答えるまでの時間を数えました。')}</li>
@@ -172,4 +176,41 @@ for (const article of ANSWER_ARTICLES) {
     nav: { name: 'ほかの読みもの', links: [['/guide/answers', 'みんなの答え（お題ごとの集計）'], ...ANSWER_ARTICLES.filter((other) => other.slug !== article.slug).map((other) => [`/guide/${other.slug}`, other.crumb]), ['/guide/quiz-score-meaning', '理解度クイズは何点なら高い？'], ['/guide/', '読みものの一覧']] },
   }));
 }
+// 1人で遊べる「みんなの答え当て」（毎日3問・改善案8）。お題は <li data-qid> で置くので、審査で非公開にしたお題はここからも外れる
+const daily = dailyQuestions(ANSWER_STATS);
+const half = all.filter((id) => ANSWER_STATS[id][2][0][1] >= 50).length;
+const average = Math.round(all.reduce((sum, id) => sum + ANSWER_STATS[id][2][0][1], 0) / all.length);
+const dailyBody = `      <div id="daily-quiz" class="daily-quiz" aria-live="polite"><p>今日の3問を準備していま⁠す⁠。</p><noscript><p>この遊びには JavaScript が必要です。答えだけを見たいときは<a href="/guide/answers">「みんなの答え」の集計</a>をどうぞ。</p></noscript></div>
+      <ul id="daily-quiz-data" hidden>
+${daily.map(({ id, title, top: best, hit, choices }) => `        <li data-qid="${esc(id)}" data-daily="${esc(JSON.stringify({ title, top: best, hit, choices }))}"></li>`).join('\n')}
+      </ul>
+
+      <h2>遊び方</h2>
+      ${p('お題を1つ読んで、いちばん多くの人が選んだ答えを5つの中から当てます。自分の答えではなく、みんなの答えを予想するのがこつです。1日3問、日本時間の午前0時に入れかわります。登録も名前もいりません。')}
+
+      <h2>予想のヒント</h2>
+      ${p(`答えは思ったより割れています。${all.length}のお題を数えると、1位の答えを選んだ人は平均${average}%。1位が半数に届いたお題は${half}しかありません。「みんなこれを選ぶはず」と思った答えでも、残りの半分以上の人は別のものを選んでいます。`)}
+      ${p('自分ならどれを選ぶかを先に決めて、それから「ほかの人もそうかな」と考えてみてください。外れたときは、自分がめずらしいほうだったのかもしれません。')}
+
+      <h2>この数字は、だれの答え？</h2>
+      <p>わたし理解度診断でクイズを作った人が、自分の答えとして選んだものです。1位と2位の差が3ポイントより小さいお題は、どちらが1位か言い切れないので出していません。ここで選んだ予想は、この端末の中だけに残り、サーバーには送りません。くわしくは<a href="/guide/editorial-policy">編集方針と数字の作り方</a>⁠へ⁠。</p>`;
+await writeFile(new URL('guide/daily-quiz.html', root), shell({
+  path: 'daily-quiz', image: COMMON_IMAGE, title: 'みんなの答え当てクイズ｜1人で遊べる毎日3問', eyebrow: '1人で遊べる',
+  heading: '<span class="nb">みんなの答え</span><span class="nb">当てクイズ</span>', sub: '1人で遊べる、毎日3問',
+  description: '「1番好きなおでんは？」みんなが選んだ1位を当てる、1人で遊べる無料のクイズです。毎日3問、日本時間の午前0時に入れかわります。登録なし。正解は、実際に選ばれた答えの割合つきで見られます。',
+  lead: 'みんなが1番多く選んだ答えはどれ？ 実際の集計から、毎日3問。', body: dailyBody,
+  crumb: `<a href="/">トップ</a> › <a href="/guide/">読みもの</a> › みんなの答え当⁠て⁠`,
+  items: [['トップ', `${ORIGIN}/`], ['読みもの', `${ORIGIN}/guide/`], ['みんなの答え当て', `${ORIGIN}/guide/daily-quiz`]],
+  nav: { name: 'もっと見る', links: [['/guide/answers', 'みんなの答え（お題ごとの集計）'], ['/challenge/library', '10問パック'], ['/guide/self-quiz-questions', '自分クイズの質問例'], ['/guide/data-hard-to-guess-questions', '当ててもらえない質問']] },
+  style: `\n  <style>
+.daily-quiz{min-height:430px;scroll-margin-top:12px}.daily-quiz .daily-title{margin-top:4px;padding:0;border:0;font-size:1.35rem;outline:0;text-wrap:balance}.daily-count{margin:0;font-weight:800;color:var(--pink-deep)}
+.daily-choices{display:grid;gap:10px}.daily-choices button,.daily-go{min-height:52px;width:100%;padding:10px 14px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-weight:800;line-height:1.35;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.daily-choices button:hover{background:#fff0f6}.daily-choices button:focus-visible,.daily-go:focus-visible{outline:3px solid var(--pink-deep);outline-offset:2px}.daily-go{margin-top:6px;background:var(--ink);color:#fff;box-shadow:3px 3px 0 #5bd4e8}
+.daily-judge{margin:10px 0 6px}.daily-judge strong{display:inline-block;margin-right:8px;padding:2px 12px;border-radius:999px;background:#e9e3e6}.daily-judge.is-right strong{background:var(--yellow)}
+.legal-card .daily-rows{display:grid;gap:4px;margin:0 0 12px;padding:0;list-style:none}.legal-card .daily-rows li{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3em;align-items:center;gap:8px;margin:0;padding:5px 8px;border-radius:10px}.daily-rows .is-picked{background:#fff0f6}
+.daily-name{word-break:auto-phrase;font-weight:800;line-height:1.35;text-wrap:balance}.daily-name em{display:block;font-size:.75rem;font-style:normal;font-weight:700;color:var(--pink-deep)}.daily-share{height:14px;border-radius:999px;background:#f6e3ea;overflow:hidden}.daily-share i{display:block;height:100%;background:var(--pink)}.daily-share--none{height:auto;background:none;font-size:.82rem}.daily-rows b{text-align:right}
+.daily-next{margin:18px 0;padding:14px;border:2.5px solid var(--ink);border-radius:16px;background:#fff9d7}.legal-card .daily-next h2{margin-top:0}
+</style>`,
+  script: '<script defer data-build-entry="daily_quiz" src="/dist/daily_quiz.js"></script>\n',
+}));
 console.log(`みんなの答え ${live.length}ページ・${all.length}のお題`);

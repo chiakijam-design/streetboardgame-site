@@ -85,6 +85,7 @@
 | フォルダ | 役目 |
 |---|---|
 | `src/i18n/` | 34言語の表示。翻訳データ `catalogs/*.json`（`tools/build-translation-assets.mjs` で作る）・引き方 `runtime.js`・`shell.js`・言語の一覧と検索に出す4言語 `locales.js`・画面ごとの固定の文 `*-copy.js`・英語の昔の言いかえ（表 `legacy-ui-text.js`・決まり `legacy-patterns.js`・引き方 `legacy-copy.js`。作り直し W4）・フッターの読みもの `footer-guide-link.js` |
+| `src/daily-quiz/` | 1人で遊べる「みんなの答え当て」毎日3問。出すお題の決まり `src/daily-quiz/pick.js` と画面 `src/daily-quiz/daily_quiz.js`。ページは `tools/build-answer-pages.mjs` が作る |
 | `src/content/` | 検索に出す4言語の書き下ろしの読みもの（トップ・`/challenge`・パックのページ・英西葡の読みもの）。翻訳データを通さない。About・製品版・運営者情報に足す説明は `src/content/info-copy.js`（差し込みは `src/content/search-copy.js` の `injectInfoCopy`。言語のページを作るときは日本語の分を `removeInfoCopy` で外してからその言語の文を入れる）。10問パックと英西葡の読みものの上のメニューは `src/content/search-copy.js` の `siteMenu`。テーマ別の「○○編」の文は `src/content/theme-copy.js`、季節の10問パックの文とトップの入口は `src/content/seasonal-copy.js`（トップへの差し込みは `src/worker/static-assets.js`） |
 | `src/generated/` | 組み立てで作るファイル。手で直さない |
 

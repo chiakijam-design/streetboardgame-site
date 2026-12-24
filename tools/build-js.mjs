@@ -23,6 +23,7 @@ const DIST_ENTRIES = {
   prototype_character: 'prototype_character.jsx',
   prototype_app: 'prototype_app.jsx',
   home_entry: 'home_entry.js',
+  daily_quiz: 'src/daily-quiz/daily_quiz.js', // 1人で遊べる「みんなの答え当て」（guide/daily-quiz.html）
 };
 
 const STYLE_ENTRIES = {
@@ -49,6 +50,9 @@ const HTML_ENTRY_MAP = {
   'question_ops.html': [
     'prototype_common_data',
     'question_ops',
+  ],
+  'guide/daily-quiz.html': [
+    'daily_quiz',
   ],
 };
 
@@ -131,6 +135,9 @@ const HTML_STYLE_MAP = {
     'legal',
   ],
   // 2026-12-24：「みんなの答え」の集計と、数字の読みもの（tools/build-answer-pages.mjs が作る）
+  'guide/daily-quiz.html': [
+    'legal',
+  ],
   'guide/answers.html': [
     'legal',
   ],
@@ -177,7 +184,7 @@ const HTML_LAZY_ENTRY_MAP = {};
 await mkdir('dist', { recursive: true });
 await mkdir('assets/vendor', { recursive: true });
 
-await removeGeneratedFiles('dist', /^(locale_shell|viewport_recovery|prototype_common_data|prototype_english_common_data|challenge_game(?:-ja)?|live_challenge|qr-code|live_ops|question_ops|prototype_character|prototype_app|home_entry)(?:-[A-Z0-9]+)?\.js(?:\.map)?$/i);
+await removeGeneratedFiles('dist', /^(locale_shell|viewport_recovery|prototype_common_data|prototype_english_common_data|challenge_game(?:-ja)?|live_challenge|qr-code|live_ops|question_ops|prototype_character|prototype_app|home_entry|daily_quiz)(?:-[A-Z0-9]+)?\.js(?:\.map)?$/i);
 await removeGeneratedFiles('dist', /^(accessibility|question-card|legal|result-share)-[a-f0-9]+\.css$/i);
 await removeGeneratedFiles('assets/vendor', /^react(?:-dom)?\.production\.min(?:-[a-f0-9]+)?\.js$/i);
 await removeGeneratedFiles('assets/vendor', /^qrcode-[a-f0-9]{12}\.js$/i);
