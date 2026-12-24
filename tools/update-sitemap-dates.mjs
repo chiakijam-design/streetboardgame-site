@@ -28,6 +28,7 @@ export const SOURCES = {
   'https://www.streetboardgame.com/guide/choices-writing': [{ file: 'guide/choices-writing.html' }],
   'https://www.streetboardgame.com/guide/question-order': [{ file: 'guide/question-order.html' }],
   'https://www.streetboardgame.com/guide/family-quiz-questions': [{ file: 'guide/family-quiz-questions.html' }],
+  'https://www.streetboardgame.com/guide/streaming-video-quiz': [{ file: 'guide/streaming-video-quiz.html' }],
   'https://www.streetboardgame.com/guide/online-long-distance': [{ file: 'guide/online-long-distance.html' }],
   'https://www.streetboardgame.com/guide/birthday-farewell-party': [{ file: 'guide/birthday-farewell-party.html' }],
   'https://www.streetboardgame.com/guide/conversation-starter-questions': [{ file: 'guide/conversation-starter-questions.html' }],
