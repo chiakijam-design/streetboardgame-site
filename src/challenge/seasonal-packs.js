@@ -1,3 +1,5 @@
+import { THEME_PACKS } from './theme-packs.js';
+
 // 季節の10問パック（2026-12-24 本人 OK）。日本語の画面だけに出す。
 // - season の間（日本時間・初日と最終日を含む）だけ、トップとお題ライブラリのいちばん上に出る。過ぎたら自動で下がる。
 //   パックのページ（/challenge/library/<slug>）は一年中開ける（来年も同じ住所で使う）。
@@ -47,11 +49,23 @@ export const SEASONAL_PACKS = Object.freeze([
   },
 ]);
 
-export const SEASONAL_CARDS = Object.freeze(SEASONAL_PACKS.flatMap((pack) => pack.cards));
+// パックを選んだときだけ使うお題（季節のパックと、テーマ別の「○○編」）
+export const SEASONAL_CARDS = Object.freeze([...SEASONAL_PACKS, ...THEME_PACKS].flatMap((pack) => pack.cards));
 
 export function seasonalPacks(isEnglish = false) {
   return isEnglish ? [] : SEASONAL_PACKS.map((pack) => ({ slug: pack.slug, title: pack.title, description: pack.description,
     image: pack.image, featured: false, questionIds: pack.ids.slice(), band: pack.band, season: pack.season }));
+}
+
+// テーマ別の「○○編」（theme-packs.js）。一年中、お題ライブラリに出る
+export function themePacks(isEnglish = false) {
+  return isEnglish ? [] : THEME_PACKS.map((pack) => ({ slug: pack.slug, title: pack.title, description: pack.description,
+    image: pack.image, featured: false, questionIds: pack.ids.slice(), theme: pack.theme }));
+}
+
+// 日本語だけのパック全部（ページ・サイトマップ・共有の絵で使う）
+export function jaOnlyPacks(isEnglish = false) {
+  return [...themePacks(isEnglish), ...seasonalPacks(isEnglish)];
 }
 
 const monthDay = (now) => new Date(Number(now) + 9 * 3600000).toISOString().slice(5, 10);

@@ -21,7 +21,8 @@ import PT from './copy-pt.js';
 import { INTL_GUIDES, INTL_GUIDE_LOCALES, intlGuideKeys } from './intl-guides.js';
 import { INFO_COPY, INFO_COPY_PAGES } from './info-copy.js';
 import { SEASONAL_COPY } from './seasonal-copy.js';
-import { SEASONAL_CARDS, seasonalPacks } from '../challenge/seasonal-packs.js';
+import { THEME_COPY } from './theme-copy.js';
+import { SEASONAL_CARDS, jaOnlyPacks } from '../challenge/seasonal-packs.js';
 
 const ORIGIN = 'https://www.streetboardgame.com';
 export const SEARCH_COPY = Object.freeze({ ja: JA, en: EN, es: ES, pt: PT });
@@ -98,21 +99,24 @@ export const packPagePath = (slug, locale) => `${prefix(locale)}/challenge/libra
 export const packPageUrl = (slug, locale) => ORIGIN + packPagePath(slug, locale);
 
 // 季節のパックのお題（同梱の本文。本番では src/worker/content-pages.js が公開中のお題の本文で並べる）
+const JA_ONLY_COPY = Object.freeze({ ...SEASONAL_COPY, ...THEME_COPY });
+// 似た題材のパックから、テーマ別の「○○編」へのリンク（日本語だけ）
+const THEME_FOR_PACK = Object.freeze({ 'smartphone-social-fandom': ['oshi-fan-life'], 'values-future': ['love-story'], 'school-after-school': ['school-days'] });
 export function seasonalQuestions(slug) {
   const byId = new Map([...LIBRARY_CATALOG.flatMap(({ questions }) => questions), ...SEASONAL_CARDS].map((card) => [String(card.id), card]));
-  return (seasonalPacks().find((pack) => pack.slug === slug)?.questionIds || []).map((id) => byId.get(id)).filter(Boolean);
+  return (jaOnlyPacks().find((pack) => pack.slug === slug)?.questionIds || []).map((id) => byId.get(id)).filter(Boolean);
 }
 
 export function matchPackPage(path) {
   const match = /^(?:\/([a-z]{2}(?:-[A-Za-z]{2,4})?))?\/challenge\/library\/([a-z0-9-]+)$/.exec(path);
   // 季節のパック（2026-12-24）は日本語だけ。ほかの言語の住所は、ない住所として扱う
-  if (match && SEASONAL_COPY[match[2]] && [undefined, 'ja'].includes(match[1])) return { locale: 'ja', slug: match[2] };
+  if (match && JA_ONLY_COPY[match[2]] && [undefined, 'ja'].includes(match[1])) return { locale: 'ja', slug: match[2] };
   if (!match || !PACK_SLUGS.includes(match[2])) return null;
   return { locale: match[1] || 'ja', slug: match[2] };
 }
 
 function packTitle(slug, locale) {
-  return SEARCH_COPY[locale].packs[slug].title;
+  return (SEARCH_COPY[locale].packs[slug] || JA_ONLY_COPY[slug]).title;
 }
 
 // 2026-12-03 (Astra #2-1): an example question links to the quiz maker of the same language with that question first
@@ -149,7 +153,7 @@ function packQuestionList(questions, copy, locale, notes = PACK_NOTES[locale] ||
 
 function packLinks(locale, slugs = PACK_SLUGS) {
   const copy = SEARCH_COPY[locale];
-  return `<ul class="wata-guide__packs">${slugs.map((slug) => `<li><a href="${packPagePath(slug, locale)}">${escapeHtml(packTitle(slug, locale))}</a><span>${keepJaTail(escapeHtml(copy.packs[slug].summary), locale)}</span></li>`).join('')}</ul>`;
+  return `<ul class="wata-guide__packs">${slugs.map((slug) => `<li><a href="${packPagePath(slug, locale)}">${escapeHtml(packTitle(slug, locale))}</a><span>${keepJaTail(escapeHtml((copy.packs[slug] || JA_ONLY_COPY[slug]).summary), locale)}</span></li>`).join('')}</ul>`;
 }
 
 // 2026-12-18：日本語の文は、スマホで最後の行が1〜2文字にならないよう、最後の4文字を折らない。
@@ -408,7 +412,7 @@ const PACK_OG_LOCALE = Object.freeze({ ja: 'ja_JP', en: 'en_US', es: 'es_ES', pt
 // 2026-12-05（F1 Codex 09）：questions を渡すと、その並び（作成の画面と同じ公開中のお題）で10問を出す
 export function renderPackPage(slug, locale, questions = null) {
   const copy = SEARCH_COPY[locale];
-  const seasonal = SEASONAL_COPY[slug]; // 季節のパックは日本語だけ（ほかの言語のページ・代替言語のリンクを出さない）
+  const seasonal = JA_ONLY_COPY[slug]; // 季節のパックとテーマ別の「○○編」は日本語だけ（ほかの言語のページ・代替言語のリンクを出さない）
   const pack = seasonal || copy.packs[slug];
   const pageLocales = seasonal ? ['ja'] : SEARCH_COPY_LOCALES;
   const ui = copy.ui;
@@ -467,7 +471,7 @@ export function renderPackPage(slug, locale, questions = null) {
     + card(ui.talk, `<p>${text(ui.talkLead)}</p>${list(pack.talk)}`)
     + card(ui.steps, `<p>${text(ui.stepsShort)}</p><p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(ui.create)} ▶</a></p>`)
     + card(PACK_SEND_COPY[locale] || PACK_SEND_COPY.en, packSendLinks(pack.title, url, slug, locale))
-    + card(ui.related, packLinks(locale, seasonal?.related || RELATED_PACKS[slug]) + `<p><a href="${libraryPath}">${escapeHtml(ui.allPacks)}</a></p>`)
+    + card(ui.related, packLinks(locale, seasonal?.related || [...(locale === 'ja' ? THEME_FOR_PACK[slug] || [] : []), ...RELATED_PACKS[slug]]) + `<p><a href="${libraryPath}">${escapeHtml(ui.allPacks)}</a></p>`)
     + (locale === 'ja' ? card('このパックと一緒に読むなら', packGuidesJa(slug, seasonal?.guides)) : '')
     + (INTL_GUIDES[locale] ? card(INTL_GUIDES[locale].label, intlGuideLinks(locale, '')) : '')
     + (languages ? `<p class="pack-langs">${escapeHtml(ui.otherLanguages)}: ${languages}</p>` : '')

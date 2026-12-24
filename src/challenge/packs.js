@@ -1,4 +1,4 @@
-import { SEASONAL_CARDS, seasonalPacks } from './seasonal-packs.js';
+import { SEASONAL_CARDS, jaOnlyPacks } from './seasonal-packs.js';
 
 const PACKS = Object.freeze([
   {
@@ -198,8 +198,8 @@ export function weeklyQuestionPacks(isEnglish = false, now = Date.now()) {
 }
 
 export function questionPackBySlug(slug, isEnglish = false) {
-  // 季節のパック（2026-12-24）は、季節が過ぎても住所を知っていれば選べる
-  return [...questionPacks(isEnglish), ...seasonalPacks(isEnglish)].find((pack) => pack.slug === String(slug || '')) || null;
+  // 季節のパックとテーマ別の「○○編」（2026-12-24）。季節のパックは、季節が過ぎても住所を知っていれば選べる
+  return [...questionPacks(isEnglish), ...jaOnlyPacks(isEnglish)].find((pack) => pack.slug === String(slug || '')) || null;
 }
 
 // 2026-12-04（Astra 見直し10）：パックからクイズを始めるときの決まり（紹介のページ・作成の画面・開始の処理で共通）。

@@ -8,12 +8,13 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { SEARCH_COPY, SEARCH_COPY_LOCALES, PACK_SLUGS } from '../src/content/search-copy.js';
 import { questionPacks } from '../src/challenge/packs.js';
-import { seasonalPacks } from '../src/challenge/seasonal-packs.js';
+import { jaOnlyPacks } from '../src/challenge/seasonal-packs.js';
 import { SEASONAL_COPY } from '../src/content/seasonal-copy.js';
+import { THEME_COPY } from '../src/content/theme-copy.js';
 
 const root = new URL('../', import.meta.url);
 const only = process.argv.slice(2);
-const artBySlug = new Map([...questionPacks(false), ...seasonalPacks()].map((pack) => [pack.slug, pack.image]));
+const artBySlug = new Map([...questionPacks(false), ...jaOnlyPacks()].map((pack) => [pack.slug, pack.image]));
 await mkdir(new URL('assets/pack-share/', root), { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 let count = 0;
@@ -22,10 +23,10 @@ try {
   await page.setContent('<canvas width="1200" height="630"></canvas>');
   for (const locale of SEARCH_COPY_LOCALES) {
     const copy = SEARCH_COPY[locale];
-    for (const slug of [...PACK_SLUGS, ...(locale === 'ja' ? seasonalPacks().map((pack) => pack.slug) : [])]) {
+    for (const slug of [...PACK_SLUGS, ...(locale === 'ja' ? jaOnlyPacks().map((pack) => pack.slug) : [])]) {
       if (only.length && !only.includes(slug)) continue;
       const art = 'data:image/svg+xml;base64,' + (await readFile(new URL(artBySlug.get(slug).slice(1), root))).toString('base64');
-      const card = { locale, title: (copy.packs[slug] || SEASONAL_COPY[slug]).title, brand: copy.ui.siteName, url: 'streetboardgame.com' };
+      const card = { locale, title: (copy.packs[slug] || SEASONAL_COPY[slug] || THEME_COPY[slug]).title, brand: copy.ui.siteName, url: 'streetboardgame.com' };
       const result = await page.evaluate(async ({ card, art }) => {
         const canvas = document.querySelector('canvas');
         const ctx = canvas.getContext('2d');

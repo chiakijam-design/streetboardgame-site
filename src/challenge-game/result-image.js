@@ -2,6 +2,7 @@
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。
 import { resultQrCta, shareHashtag } from '../i18n/qr-cta-copy.js';
 import { isPerfectResult } from '../challenge/perfect.js';
+import { themeForCards } from '../challenge/theme-packs.js';
 import { createStoryCanvas } from '../platform/storyImage.js';
 import { wrapLocalizedText } from '../i18n/display-copy.js';
 import { isEnglish, languagePrefix, currentLocale, translateText, protectUserCopy } from '../i18n/runtime.js';
@@ -98,6 +99,7 @@ async function createChallengeResultCanvas(result) {
   ]);
   const tier = localizedResultTier(result);
   const participantName = String(result.participant?.name || (isEnglish ? 'Player' : '回答者'));
+  const theme = currentLocale === 'ja' ? themeForCards(result.answers.map(({ card }) => card)) : null; // 2026-12-24（改善案7）：○○編で作ったクイズ
   const creatorName = String(result.creatorName || (isEnglish ? 'Creator' : '出題者'));
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -130,9 +132,9 @@ async function createChallengeResultCanvas(result) {
   context.fillStyle = '#ffffff';
   context.font = '900 22px "Noto Sans JP", sans-serif';
   context.textAlign = 'left';
-  context.fillText(isEnglish ? 'KNOW ME QUIZ' : 'わたし理解度診断', 132, 112);
+  context.fillText(isEnglish ? 'KNOW ME QUIZ' : `わたし理解度診断${theme ? ` ${theme.name}` : ''}`, 132, 112);
   context.font = '700 25px "Noto Sans JP", sans-serif';
-  context.fillText(isEnglish ? `How well do you know ${creatorName}?` : '私のこと、ちゃんと分かってるよね？', 132, 151);
+  context.fillText(isEnglish ? `How well do you know ${creatorName}?` : theme?.question || '私のこと、ちゃんと分かってるよね？', 132, 151);
   context.font = '700 19px "Noto Sans JP", sans-serif';
   context.fillStyle = '#ffe26b';
   context.fillText(numberedCopy(isEnglish ? '10 questions made for conversation.' : '当てるより、話すための10問。', result.answers.length), 132, 184);
@@ -164,8 +166,8 @@ async function createChallengeResultCanvas(result) {
   context.textAlign = 'left';
   const scoreLabelLines = isEnglish
     ? [`${participantName} on`, `${creatorName}’s quiz`]
-    : [`${participantName}さんの`, `${creatorName}さん理解度`];
-  drawResultLines(context, scoreLabelLines, 202, 326, 42, 420);
+    : theme ? [`${participantName}さんの`, `${creatorName}さん`, theme.word] : [`${participantName}さんの`, `${creatorName}さん理解度`];
+  drawResultLines(context, scoreLabelLines, 202, theme ? 298 : 326, theme ? 40 : 42, 420);
 
   context.shadowColor = '#191919';
   context.shadowOffsetX = 8;

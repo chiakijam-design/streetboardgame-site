@@ -4,6 +4,7 @@ import { buildChallengeInviteText } from './share.js';
 import { LOCALE_DETAILS } from '../i18n/locales.js';
 import { tagShareUrl } from './resultShare.js';
 import { clipText } from '../challenge/name.js';
+import { themeForCards } from '../challenge/theme-packs.js';
 
 // Machine-generated UI translations; native review has not been performed.
 export const INVITE_SHARE_LABELS = Object.freeze({
@@ -54,6 +55,12 @@ export function challengeInvitePayload({ origin, locale, room, src = '', transla
   const creatorName = clipText(room.creatorName || '', 12);
   const count = Array.isArray(room.cards) ? room.cards.length : 10;
   // 2026-11-22（Gemini 見直し14）：10問より短いクイズも、初めて送る招待の文（役割交代の「私のことも当ててみて」は使わない）
+  // 2026-12-24（改善案7）：テーマ別の「○○編」で作ったクイズは、題と一言をその編の言葉にする（日本語だけ）
+  const theme = locale === 'ja' ? themeForCards(room.cards) : null;
+  if (theme) {
+    const text = `${creatorName}の「わたし理解度診断」${theme.name}📒\n${theme.question}\n全問答えると、表示名と点数が理解度ボードに載ります。再挑戦もOK。\n${count}問やってみて👇\n${url}`;
+    return { src, filename: 'watachan-challenge-invitation.png', title: `わたし理解度診断 ${theme.name}`, text, caption: text, url, theme };
+  }
   const text = count > 0 && count < 10
     ? shortInviteText({ locale, creatorName, url, count, translate })
     : translate(buildChallengeInviteText({ creatorName, url, isEnglish: locale === 'en' }));
@@ -103,7 +110,7 @@ export async function createChallengeInviteCanvas({ payload, creatorName, locale
   if (girlImage) ctx.drawImage(girlImage, 435, 380, 210, 252);
   ctx.fillStyle = '#191919';
   ctx.font = '700 38px "Noto Sans JP", sans-serif';
-  ctx.fillText(translate('私のこと、ちゃんと分かってるよね？'), 540, 700, 840);
+  ctx.fillText(payload.theme?.question || translate('私のこと、ちゃんと分かってるよね？'), 540, 700, 840);
   ctx.font = '700 30px "Noto Sans JP", sans-serif';
   ctx.fillText(singularCount(translate('当てるより、話すための10問。').replaceAll('10', String(questionCount)), questionCount), 540, 754, 840);
   const qr = documentRef.createElement('canvas');

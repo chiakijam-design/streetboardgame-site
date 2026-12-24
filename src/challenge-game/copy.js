@@ -3,6 +3,7 @@
 import { shareHashtag } from '../i18n/qr-cta-copy.js';
 import { shortQuizImageMessage } from '../i18n/short-quiz-image-copy.js';
 import { isPerfectResult, perfectTitle } from '../challenge/perfect.js';
+import { themeForCards } from '../challenge/theme-packs.js';
 import { getChallengeResultTier, getChallengeResultTierEnglish } from '../challenge/result.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../i18n/runtime.js';
 import { QUESTION_COUNT, state } from '../../challenge_game.js';
@@ -61,7 +62,7 @@ function resultShareText({ includeUrl = true } = {}) {
         shareHashtag(currentLocale),
       ]
     : [
-        `${state.result.creatorName}の「わたし理解度診断」で答えを予想してみた📒`,
+        `${state.result.creatorName}の「わたし理解度診断」${currentLocale === 'ja' ? themeForCards(state.result.answers.map(({ card }) => card))?.name || '' : ''}で答えを予想してみた📒`,
         'どこが当たった？答え合わせしてみて👇',
         `称号は「${tier.title}」`,
         '#わたちゃん',

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="t d">
+  <title id="t">学校編10問</title><desc id="d">黒板と机、ノートとえんぴつのイラスト</desc>
+  <rect width="640" height="360" rx="28" fill="#ffe9b8"/><path d="M0 262h640v70q0 28-28 28H28q-28 0-28-28z" fill="#d79a5b" stroke="#191919" stroke-width="7"/>
+  <g stroke="#191919" stroke-width="7"><rect x="112" y="34" width="416" height="186" rx="10" fill="#c98a4b"/><rect x="130" y="52" width="380" height="150" rx="4" fill="#2f7d5b"/><rect x="284" y="212" width="72" height="16" rx="5" fill="#fff"/></g>
+  <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="206" cy="122" r="34"/><path d="M288 96l54 54M342 96l-54 54"/><path d="M432 90l34 58h-68z"/></g>
+  <g stroke="#191919" stroke-width="7"><path d="M150 262h340l26 34H124z" fill="#f3c98b"/><path d="M160 296v64M480 296v64"/><path d="M248 244h118l14 34H234z" fill="#fff"/><path d="M307 244v34" stroke-width="5"/><path d="M408 238l66 28-6 14-66-28-10-12z" fill="#ffe36f"/></g>
+  <g stroke="#191919" stroke-width="7"><circle cx="66" cy="78" r="34" fill="#fff"/><path d="M66 56v22l14 10" fill="none"/></g><path d="M560 262v-38h44v38z" fill="#5bd4e8" stroke="#191919" stroke-width="7"/><path d="M582 224c0-28-24-34-24-34s2 28 24 34zm0 0c0-28 24-34 24-34s-2 28-24 34z" fill="#77bb62" stroke="#191919" stroke-width="5"/>
+</svg>
