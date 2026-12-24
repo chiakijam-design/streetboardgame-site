@@ -7,6 +7,7 @@ import { boardLimitCopy } from '../../i18n/board-limit-copy.js';
 import { tagShareUrl } from '../../platform/resultShare.js';
 import { languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
+import { rememberSeenAnswers } from '../../platform/new-answers.js';
 import { boardLaterItems, challengeUrl } from '../storage.js';
 import { escapeHtml } from '../copy.js';
 import { groupListView } from './group.js';
@@ -76,6 +77,7 @@ async function refreshManageBoard(roomCode, manageToken) {
   const data = await response.json();
   if (state.roomCode !== roomCode || state.mode !== 'manage') return;
   if (!response.ok) throw new Error(data.error || 'manage-forbidden');
+  rememberSeenAnswers(roomCode, data.room.completedParticipants);
   setState({
     room: data.room,
     participants: data.participants || [],

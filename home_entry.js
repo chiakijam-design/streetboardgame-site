@@ -1,4 +1,5 @@
 import { startCreatorGame } from './src/home/start.js';
+import { showNewAnswers } from './src/platform/new-answers.js';
 
 if ((window.__INITIAL_SCREEN || 'top') === 'top') {
   const input = document.getElementById('top-creator-name');
@@ -27,6 +28,7 @@ if ((window.__INITIAL_SCREEN || 'top') === 'top') {
     event.preventDefault();
     showError(startCreatorGame('challenge', input.value));
   });
+  showNewAnswers(); // 2026-12-24（改善案11）：この端末で作ったクイズに、新しく答えた人がいれば知らせる
 
 } else {
   // Only secondary information pages need the existing React application.

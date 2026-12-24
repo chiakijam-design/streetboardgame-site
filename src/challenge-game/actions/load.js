@@ -5,6 +5,7 @@ import { trackAnalyticsEvent } from '../../analytics/events.js';
 import { rememberShareArrival, sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { PARTICIPANTS_STEP, QUESTION_COUNT, roomCode, state, setState } from '../../../challenge_game.js';
 import { participantDraft, saveManageRoom, forgetManageRoom } from '../storage.js';
+import { rememberSeenAnswers } from '../../platform/new-answers.js';
 import { stopResultFeedbackSequence } from '../views/result.js';
 import { boardPatch, participantHeaders, refreshBoard } from '../views/board.js';
 
@@ -73,6 +74,7 @@ async function loadManageRoom() {
     if (response.status === 404 && data.error === 'room-not-found') forgetManageRoom(state.roomCode);
     if (!response.ok) throw new Error(data.error || 'manage-forbidden');
     saveManageRoom(state.roomCode, state.manageToken, data.room.creatorName, data.room.expiresAt);
+    rememberSeenAnswers(state.roomCode, data.room.completedParticipants);
     setState({
       loading: false,
       room: data.room,

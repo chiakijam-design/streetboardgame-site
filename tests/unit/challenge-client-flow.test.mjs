@@ -37,7 +37,7 @@ function harness() {
     structuredClone,crypto:globalThis.crypto,Uint8Array,Date,Number,Array,JSON,Map,Set,console,window:{},tagShareUrl,submissionEligibleCards,publicQuizCards,
     escapeHtml:x=>String(x).replaceAll('<','&lt;'),translateText:x=>x,shell:(...args)=>args,
     captureCreatorConsent(){},trackGamePlay(){},trackDailyResultAction(){},trackNextQuiz(){},sendShareFunnel(){},rememberShareArrival(){},
-    changedQuestionCandidates:()=>[],withSeasonalCards,saveManageRoom(){},keepGroupSource(){},groupListView:()=>"",removeStorage:key=>saved.delete(key),
+    changedQuestionCandidates:()=>[],withSeasonalCards,saveManageRoom(){},keepGroupSource(){},rememberSeenAnswers(){},groupListView:()=>"",removeStorage:key=>saved.delete(key),
     readStorage:key=>saved.get(key),saveCreatorDraft:v=>saved.set('draft',structuredClone(v)),
     shownPage:'',location:{origin:'https://local.test'},URL,URLSearchParams,
     history:{state:null,url:'',pushed:[],pushState(next,_,url){this.pushed.push(url);this.replaceState(next,_,url);},replaceState(next,_,url){this.state=next;this.url=url;}},setState:patch=>Object.assign(context.state,patch),

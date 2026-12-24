@@ -10,7 +10,7 @@ import { cleanPlayerName, clipText } from './name.js';
 import { MAX_QUIZ_QUESTIONS, AUTOMATIC_BOARD_POLICY } from './contract.js';
 import { hiddenQuestionIds } from '../questions/hidden-public.js';
 import { ENGLISH_LIBRARY_CARDS, LIBRARY_CATALOG } from '../generated/library-catalog.js';
-import { insertChallengeRoomRow, readChallengeRoomRow } from '../db/challenge-rooms.js';
+import { insertChallengeRoomRow, readChallengeRoomRow, readCompletedCounts } from '../db/challenge-rooms.js';
 import { completionBoardUpdate, enableChallengeParticipantAutoBoard, insertChallengeParticipantRow, readChallengeParticipantRow, saveChallengeParticipantAnswersRow, saveChallengeParticipantProgressRow, saveChallengeRankingRegistrationRow, removeChallengeRankingRegistrationRow, resetChallengeParticipantAttemptRow, countChallengeParticipants, readRankedChallengeParticipants, countRankedChallengeParticipants, readChallengeAnswerRows, readManagedChallengeParticipants } from '../db/challenge-participants.js';
 import { readQuestionCatalogRowsForPlays } from '../db/question-catalog.js';
 import { groupQuizzes, groupShared, joinGroup, leaveGroup } from './groups.js';
@@ -50,6 +50,12 @@ export async function handleChallengeApi(request, env, path) {
 
     if (path === '/api/challenge/library' && request.method === 'GET') {
       return await getQuestionLibrary(env);
+    }
+
+    // 2026-12-24（改善案11）：作った人のトップに出す「新しく◯人が答えました」の数
+    if (path === '/api/challenge/new-answers' && request.method === 'POST') {
+      await enforceChallengeRateLimit(env, request.headers.get('CF-Connecting-IP'), 'new-answers', 120);
+      return await getNewAnswers(request, env);
     }
 
     const roomMatch = path.match(/^\/api\/challenge\/rooms\/([A-Z2-9]{8})$/);
@@ -258,6 +264,24 @@ async function changeGroup(request, env, code) {
   if (isUnsafeShareName(room.creatorName)) return jsonResponse({ error: 'group-name' }, 400);
   await joinGroup(env, code, from);
   return jsonResponse({ groupShared: true, group: await groupQuizzes(env, code) });
+}
+
+// 管理の鍵が合うクイズ（5つまで）の、答え終えた人数だけを返す。鍵の合わないもの・期限の切れたものは黙って外す。
+async function getNewAnswers(request, env) {
+  const body = await readJson(request);
+  const asked = new Map((Array.isArray(body.rooms) ? body.rooms : []).slice(0, 5)
+    .filter((room) => /^[A-Z2-9]{8}$/.test(room?.code || '') && TOKEN_PATTERN.test(room?.token || ''))
+    .map((room) => [room.code, room.token]));
+  if (!asked.size) return jsonResponse({ rooms: [] });
+  const rows = (await ensureD1(env))
+    ? ((await readCompletedCounts(env.REMOTE_DB, [...asked.keys()], Date.now()))?.results || [])
+    : (await Promise.all([...asked.keys()].map(async (code) => {
+      const room = await readRoom(env, code);
+      return room && { code, manage_token_hash: room.manageTokenHash || room.manageToken, completed: (await participantCounts(env, code, room)).completed };
+    }))).filter(Boolean);
+  const checked = await Promise.all(rows.map(async (row) => (await tokenMatches(asked.get(row.code), row.manage_token_hash)
+    ? { code: row.code, completed: Number(row.completed) } : null)));
+  return jsonResponse({ rooms: checked.filter(Boolean) });
 }
 
 async function getRanking(request, env, code) {

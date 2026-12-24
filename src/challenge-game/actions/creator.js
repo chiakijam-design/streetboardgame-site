@@ -12,6 +12,7 @@ import { submissionSourceMode } from '../../questions/question-language.js';
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { QUESTION_COUNT, CREATOR_DRAFT_KEY, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState } from '../../../challenge_game.js';
+import { rememberSeenAnswers } from '../../platform/new-answers.js';
 import { saveCurrentProgress, saveCreatorDraft, creatorDraft, draftHasWork, keepEarlierDraft, takeEarlierDraft, moveAddress, participantToken, saveManageRoom, keepGroupSource, removeStorage, replaceManageUrl } from '../storage.js';
 import { trackDailyResultAction, trackNextQuiz } from '../analytics.js';
 import { showNameRequired } from '../views/common.js';
@@ -286,6 +287,7 @@ async function createChallengeRoom(answers) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'create-failed');
     saveManageRoom(data.code, data.manageToken, data.room.creatorName, data.room.expiresAt);
+    rememberSeenAnswers(data.code, 0);
     sendShareFunnel('created', currentLocale, data.code);
     if (state.nextQuizFrom) { trackNextQuiz('created', state.nextQuizFrom); keepGroupSource(data.code, state.groupFrom); }
     removeStorage(CREATOR_DRAFT_KEY);
