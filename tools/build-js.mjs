@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 // 別の手順にしていたので、訳を足したのに配るほうが古いまま出たことがあった（#134 の「メニュー」）。
 execFileSync(process.execPath, ['tools/build-translation-assets.mjs'], { stdio: 'inherit' });
 execFileSync(process.execPath, ['tools/build-answer-pages.mjs'], { stdio: 'inherit' });
+execFileSync(process.execPath, ['tools/build-guide-facts.mjs'], { stdio: 'inherit' });
 
 const DIST_ENTRIES = {
   locale_shell: 'src/i18n/shell.js',

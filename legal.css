@@ -168,6 +168,15 @@ a:focus-visible {
 .answer-table th { background: #fff0f6; }
 @media (min-width: 760px) { .legal-card .answer-list { grid-template-columns: 1fr 1fr; } }
 
+/* 2026-12-26：読みもののお題に付けた集計と、説明用の画面の写し */
+.q-fact { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.q-fact .nb { margin-right: 10px; }
+.q-fact-source { color: var(--muted); font-size: 13px; }
+.guide-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 520px; margin: 16px auto; }
+.guide-shots figure { margin: 0; }
+.guide-shots img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); border-radius: 14px; }
+.guide-shots figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.6; text-wrap: balance; word-break: auto-phrase; }
+
 .footer-links {
   display: flex;
   flex-wrap: wrap;

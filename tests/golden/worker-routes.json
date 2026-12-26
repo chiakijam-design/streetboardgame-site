@@ -132,8 +132,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 36877,
-        "sha256": "0bfcbc1ccca53759846c160b3ccfd28933622299b7111a7a428070681aa77bda",
+        "length": 36885,
+        "sha256": "790836476ce37ee01800f75403288205f20adaf5e0460951d49144278bb6f04b",
         "lang": "ja",
         "title": "わたし理解度診断とは？友達に答えを当ててもらう無料クイズの紹介",
         "canonical": "https://www.streetboardgame.com/about",
@@ -832,8 +832,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21601,
-        "sha256": "a589cec3fb78b28660d6656af164610c8fa3842de6dfcb37e26676cfb8d6f64d",
+        "length": 21604,
+        "sha256": "b88d19819b300c94fd546e59e80a8526b7b7c0f4026dbfa68b54cdd23223275f",
         "lang": "ja",
         "title": "初対面でも答えやすい10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/easy-first-meeting",
@@ -860,8 +860,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21028,
-        "sha256": "c4c0930a9970069b1e0afeafc200008197f0add3fbaeb103ff7bc116412be109",
+        "length": 21031,
+        "sha256": "d31f189dc071ed66d88a8a4ebcd4bca16d1692d6c9a6c4b729b9ab435e01087e",
         "lang": "ja",
         "title": "学校・放課後の10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/school-after-school",
@@ -888,8 +888,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21547,
-        "sha256": "a0762d26807f3c627c9d46c5fbab6e487c9a1158c91064df0c81b854ae00d554",
+        "length": 21550,
+        "sha256": "4fbf09f36129bc71101d8ca567baa30330dbefc75e8cc11a23ceba149cd734fe",
         "lang": "ja",
         "title": "食べものの好み10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/food-preferences",
@@ -916,8 +916,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 20280,
-        "sha256": "3cbb1675da77b90206b7c93ea08365a3cf7247c45ac487a4d0dcc23a5f22c738",
+        "length": 20283,
+        "sha256": "3f706a4e499004971b461ddd33cc32b77048e63db8a475f0b6baab8c85054490",
         "lang": "ja",
         "title": "わたしのトリセツ10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/my-manual",
@@ -944,8 +944,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 20976,
-        "sha256": "45a829a36eb35af58064d5f01905fecae4e44dec4024ae560c8fa1eb0887ac9f",
+        "length": 20979,
+        "sha256": "69ebc94edfcaadb3ac60e695d2f2325dd634fb43abbc2d8cbf271464c96f92e9",
         "lang": "ja",
         "title": "意外な一面が分かる10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/unexpected-side",
@@ -972,8 +972,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 19872,
-        "sha256": "3c0f0a7145a864db674704a77833c4b5a38185ac59bfb4d83244762dd043f699",
+        "length": 19875,
+        "sha256": "db5067c39f42b7e665ad8f73c269a638aab04331db359f6aed16d1dad64a5830",
         "lang": "ja",
         "title": "休日とおでかけの10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/holiday-outings",
@@ -1000,8 +1000,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21741,
-        "sha256": "673709bbfb52a6700a2a56dfbfda95286cd3af40a76dab17937599aa3b710216",
+        "length": 21744,
+        "sha256": "1528150b2bb78675f93f5636f9854a351c30b22d737ca1aca1d65ef08d404559",
         "lang": "ja",
         "title": "スマホ・SNS・推しの10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/smartphone-social-fandom",
@@ -1028,8 +1028,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 20867,
-        "sha256": "8185362967cff087ed299a9b69d2c1b39cce4a35c496037dd1c5b81039109cee",
+        "length": 20870,
+        "sha256": "c3b75ad70639345d52ace1b22133e6f577f612a9049cff9daa7a19dfa6a46d1c",
         "lang": "ja",
         "title": "価値観と未来の10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/values-future",
@@ -1056,8 +1056,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21395,
-        "sha256": "46a33e6df048617c44b56b20c0bdfdc88749b4ebf0587935df3d1d5660a5b552",
+        "length": 21398,
+        "sha256": "f12649d8ec16643b1ee6d821a24828ab6cdc0e3695927973a19d153addbfdd14",
         "lang": "ja",
         "title": "思い出と昔の自分10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/memories-past",
@@ -1112,8 +1112,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 20362,
-        "sha256": "bb7231284cd97367b146958bb3712f0999fefeecb99b8a521fe977e8122be019",
+        "length": 20365,
+        "sha256": "c0d9a4bf1689049970e84a56586fb4406c6447ef53cdedbf6517110f2700547c",
         "lang": "ja",
         "title": "この1年のわたし10問｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/challenge/library/my-year-in-review",
@@ -1980,8 +1980,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 13451,
-        "sha256": "be571a592ba856af46fd4cf38d1b27b90efcc19ab1b1083b61004ee03f1a01b9",
+        "length": 13448,
+        "sha256": "15b6950d686234413f731b63c8f6d2eb48b131e9f5ad38a7d86d8c47a763fe40",
         "lang": "ja",
         "title": "読みもの｜自分クイズの問題例と遊び方のヒント｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/",
@@ -2008,8 +2008,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 15591,
-        "sha256": "7a6337f808116ecd93dc10c463459e4110458d08c1208902f81bd884e7a11196",
+        "length": 19414,
+        "sha256": "8a048fe1ccbaf6da46da4c248672006a184c7b60e91890cc9c3963d13f3f4fe8",
         "lang": "ja",
         "title": "自分クイズの問題例50｜ジャンル別のお題と、盛り上がる作り方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/self-quiz-questions",
@@ -2036,8 +2036,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 10629,
-        "sha256": "fec2f2fb675be1938e2a01a2040fe0844c29100b10a962bf5a73d1f3785b811c",
+        "length": 11364,
+        "sha256": "985eea2c41d267771cac7915fc6cd19c4fa72d9c3417940da70aceecb52522b5",
         "lang": "ja",
         "title": "初対面で盛り上がる質問の選び方｜クラス替え・新しい職場・サークルで使える自分クイズ｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/first-meeting-questions",
@@ -2064,8 +2064,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 10204,
-        "sha256": "77935fcf8a4f58380002e0b1bdc7f78d81eda832a38deff863469ab4868d3a38",
+        "length": 10839,
+        "sha256": "23f75a984e739e8831574fa6007722392f3c7e69c087365c83897b34b42d0e52",
         "lang": "ja",
         "title": "カップル・夫婦で遊ぶ理解度クイズ｜相手をもっと知る質問の選び方と、けんかにならないコツ｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/couple-quiz-questions",
@@ -2092,8 +2092,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 10187,
-        "sha256": "74a0d962003c80559474dd651d9cd1350baa242e1be21ef192062c9c591167a9",
+        "length": 10714,
+        "sha256": "8712a32049858d3b6c5e283aac593a0d6d7bb3fe89cdbdad79e3d969a844be81",
         "lang": "ja",
         "title": "職場・チームのアイスブレイクに使う自分クイズ｜新メンバー紹介や朝会で使える質問と進め方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/team-icebreaker-quiz",
@@ -2148,8 +2148,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 11946,
-        "sha256": "a3a3b1bede048ee1b170dfa91a042165a8cc929cec6e82583bb213bb1abef50f",
+        "length": 14416,
+        "sha256": "488784158558f8be4bedbbab57610f7dad9f92d3482a7570ecc1c40814e27af9",
         "lang": "ja",
         "title": "友達クイズの作り方｜友だちに送るクイズを5分で作る手順と、盛り上がる問題の決め方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/friend-quiz-how-to",
@@ -2176,8 +2176,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 11571,
-        "sha256": "8007821cf3b8babfd921074524198e70c2455923b625e685faea6348ca5419ef",
+        "length": 12119,
+        "sha256": "a4c486895ed55d47ad598fd9cb4a81a9cc955b116ad7905ca372c2003ee54a80",
         "lang": "ja",
         "title": "「私のことどれだけ知ってる？」クイズとは｜遊び方と、性格診断・心理テストとのちがい｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/how-well-do-you-know-me-quiz",
@@ -2204,8 +2204,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 11742,
-        "sha256": "ba51e342cf98bedb6882d79ca56151ec7f9393fa637fa8ed84a3ae7bea0f5820",
+        "length": 12547,
+        "sha256": "e79fb5bc1aa66a650672615db9ddf8a455fa54539e63061101cc08195ae4ec88",
         "lang": "ja",
         "title": "理解度クイズは何点なら高い？｜当てずっぽうの確率から考える点数の目安と、低かったときの話し方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/quiz-score-meaning",
@@ -2260,8 +2260,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 12011,
-        "sha256": "7ef6bcc9e8db48099e0d169277982185b01fbfdfabdddee75967eb179f0d8ed5",
+        "length": 13482,
+        "sha256": "aba65bae4735b838d201db3feb112578cc3ae94420f79717d6722bb1dc356401",
         "lang": "ja",
         "title": "3問・5問・10問の使い分けと、問題の並べ方｜最後まで答えてもらえるクイズの組み立て方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/question-order",
@@ -2288,8 +2288,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 11987,
-        "sha256": "f4e133f14aa1147434d915296cb5f3d332058d489cf04ffb5a2f96d61822cefc",
+        "length": 12626,
+        "sha256": "08d0af5c5f23b2b561f6a0d9dd0e3df019db1de4814b9201e009bed5bfbd888b",
         "lang": "ja",
         "title": "家族・親子で遊ぶ理解度クイズ｜帰省・家族のグループLINE・離れて暮らす家族と楽しむ質問と進め方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/family-quiz-questions",
@@ -2344,8 +2344,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 11478,
-        "sha256": "1d8f7ceeda5d90f9f91f3118862d9201d4d3b367959f848a94189c563b608b21",
+        "length": 11919,
+        "sha256": "c0652b194022a28e204243aad6ce9665de4d1369a0658f73d6eb83a178fcd516",
         "lang": "ja",
         "title": "離れている友だちと遊ぶ理解度クイズ｜通話・オンライン飲み会・グループLINEでの進め方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/online-long-distance",
@@ -2372,8 +2372,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 12481,
-        "sha256": "f87688bc2a97877d3beb669056a6781122ab1d7265246fbb784ceb9f7298b3a2",
+        "length": 13865,
+        "sha256": "f4c0effeb5f044ec6221dde626189c9b6f233267436d26986b0a8e2f69786c6e",
         "lang": "ja",
         "title": "誕生日・送別会・歓迎会で使う「主役のクイズ」｜準備の段取りと当日の進め方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/birthday-farewell-party",
@@ -2428,8 +2428,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 12111,
-        "sha256": "57bed48460e109b1ebe37cf5d232dece8f16ebbb9f9090a7e63fcbdd693c75f5",
+        "length": 12280,
+        "sha256": "8686349e2deedc47801f36d7bbec12a33cd68b0fb8a1cd5d5b53ba21552ab9c6",
         "lang": "ja",
         "title": "答えてもらえない・盛り上がらないときの見直し方｜自分クイズでよくある8つの困りごとと直し方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/no-answers-troubleshooting",
@@ -2484,8 +2484,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 8854,
-        "sha256": "5c4023f41f820bdba232dd361d759703603a1f3823abac0faf8e348b326c5d7b",
+        "length": 8855,
+        "sha256": "ba40a7c66c8c468e3136cfcaaf3bafd1d048390251007dfbbb182f91419cfaf6",
         "lang": "ja",
         "title": "みんなの答え｜自分クイズで選ばれた答えを265のお題で集計｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/answers",
@@ -2512,8 +2512,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 21948,
-        "sha256": "711b02180643ef7c7eb3cfd18210f41a43d5bdf28c1458254d9e9f503894c1c0",
+        "length": 22026,
+        "sha256": "4a8df511aab8bd28c4813152333f92b58bc1a139070e865f3be803bab4175922",
         "lang": "ja",
         "title": "好きな食べもの・飲みもの、みんなはどれを選んだ？｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/answers-food",
@@ -2540,8 +2540,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 14834,
-        "sha256": "5e87468dce03baa2ee58d329253bde533bcb41ab25e0f3a1592240d8fbe4e3db",
+        "length": 14870,
+        "sha256": "f2a9d3d4e08a64c0a7c24846b6e0d55561075c71fdd5f22508edb5352f38afaf",
         "lang": "ja",
         "title": "朝・夜・休日、みんなはどうすごしてる？｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/answers-daily-life",
@@ -2568,8 +2568,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 11222,
-        "sha256": "242820ef3e8c7c8f27645d682da1d7e97825ea71ebd4fb3736f6193bfa0fb4e0",
+        "length": 11234,
+        "sha256": "30987c9d2c0f250c014d4d19af094e589a02037a6daefb150eaa4a9aea9772b8",
         "lang": "ja",
         "title": "学校・勉強のお題、みんなの答え｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/answers-school",
@@ -2596,8 +2596,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 13715,
-        "sha256": "b7f6c984e476728ac95108cd4fdc119219da4da509569ad6a0a8149f5c8537ed",
+        "length": 13742,
+        "sha256": "1a6f4c4ab9151da0f455d64fc12b6c96ed6b0d8c1bb817fc1af51247f4bed9ae",
         "lang": "ja",
         "title": "友だち・人づきあいのお題、みんなの答え｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/answers-friends",
@@ -2624,8 +2624,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 14311,
-        "sha256": "fc01688763e3b4c0bd27382b1a476a66d8e257c805806bb13d78a0038feda5c3",
+        "length": 14338,
+        "sha256": "145c7ac1a9c4066963dc2c70a378e1dc57d55aa5bf648988d2d98edf3a05e86a",
         "lang": "ja",
         "title": "恋愛のお題、みんなの答え｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/answers-love",
@@ -2652,8 +2652,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 19621,
-        "sha256": "963a9ffdb5d24eb8cb34098d28f9f0aac4b8821230d358643271579782205122",
+        "length": 19684,
+        "sha256": "7a17ad31b860bcb0dd322000efa7570ae3d724dd111350f3a37c322901ea615f",
         "lang": "ja",
         "title": "性格・自分のことのお題、みんなの答え｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/answers-personality",
@@ -2680,8 +2680,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 18685,
-        "sha256": "67b44b6fc9e8c9e49a4e3f4faba09891ca93e721f20f67c7ba761186c4f1f94a",
+        "length": 18739,
+        "sha256": "6e03ee68fa7d58fbcd0efc6777a19f4756e4213c5f959990e3159fd5a66eda27",
         "lang": "ja",
         "title": "もしも・夢・ほしいもののお題、みんなの答え｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/answers-what-if",
@@ -2708,8 +2708,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 17031,
-        "sha256": "59714b13264fb29836a87d49c31465838ec1064d93a69c7393e761997f5096da",
+        "length": 17079,
+        "sha256": "04072672257bbe05b034c47d87cf3685cdfeb6982e97f3d69834af62c088dc25",
         "lang": "ja",
         "title": "趣味・推し・おでかけのお題、みんなの答え｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/answers-hobby-travel",
@@ -2736,8 +2736,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 9289,
-        "sha256": "17dd768afb94dfc2bfaf107276c3f675a48ae48028835e3b600c3186498ab9ea",
+        "length": 9285,
+        "sha256": "911bc72e32ed97af830e7fdc375a79bbb37b3edd5f0091fcc61751936714b83f",
         "lang": "ja",
         "title": "友達クイズを送ると、何人が答えてくれる？ 1,900件を数えてみた｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/data-how-many-friends-answer",
@@ -2764,8 +2764,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 9433,
-        "sha256": "ed9d2eb79a7e7e9fedb131d7904374f04eb5390984dbb45435ef45386575a5b7",
+        "length": 9434,
+        "sha256": "9f60a0b6b5fdea5bf4b6ed81d0bcfb7fe565aa1d382d16a5cbf3b51895f09e16",
         "lang": "ja",
         "title": "友だちに当ててもらえない質問・当ててもらえる質問 265のお題で比べた｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/data-hard-to-guess-questions",
@@ -2792,8 +2792,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 8915,
-        "sha256": "00e3db8e27966bbf153c142af448b189c9d9ce117c41db94e0c363a69ebfb685",
+        "length": 8987,
+        "sha256": "4abdebd276d678724e6adb980cb80721e0d43094230920a78a2ae5f5546d2a08",
         "lang": "ja",
         "title": "10問の友達クイズ、平均は何点？ 4,117回分の点数を表にした｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/data-average-score",
@@ -2820,8 +2820,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 8235,
-        "sha256": "3e6f0b751db2fbd38b118b2e9ee70f917b282674520509126662c00302596043",
+        "length": 8436,
+        "sha256": "9dae55e8e93a87458b4f92ae922efad6205fa36560922a01353a031346b18a1d",
         "lang": "ja",
         "title": "編集方針と数字の作り方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/editorial-policy",
@@ -2876,8 +2876,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 24614,
-        "sha256": "c37ca1acad79b99b64fb15d5b9f01dea7a9e9e06e40c2f7c80fd5ed31e6d8041",
+        "length": 27530,
+        "sha256": "790ac8f45e8c74783fbf1d3f629ed44026952b6298c5c8c99f797d1db89d10a1",
         "lang": "en",
         "title": "40 “How Well Do You Know Me?” Questions for Friends",
         "canonical": "https://www.streetboardgame.com/en/guide/how-well-do-you-know-me-questions",
@@ -2988,8 +2988,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 24974,
-        "sha256": "184e616bb62cd545a09b3f17ea20474df5e865c3412cbd3c4990bef253eb8494",
+        "length": 27849,
+        "sha256": "0240b2cebbe5b08f7df50f82a825f206a2d217fd9f850ebc9205e357bc2ca088",
         "lang": "es",
         "title": "40 preguntas de “¿Cuánto me conoces?” para tus amigos",
         "canonical": "https://www.streetboardgame.com/es/guide/preguntas-cuanto-me-conoces",
@@ -3072,8 +3072,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 25357,
-        "sha256": "c8767b2ce46c7fdb62d462db3fce4368658f019533382251efb0291a9fed99c7",
+        "length": 28239,
+        "sha256": "aaf69240e49e5a42c2157da1ff7e4aefd52ec1b18503b7392b210144b0e7abe5",
         "lang": "pt",
         "title": "40 perguntas de “Quanto você me conhece?” para mandar aos amigos",
         "canonical": "https://www.streetboardgame.com/pt/guide/perguntas-quanto-voce-me-conhece",
@@ -5685,8 +5685,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 36877,
-        "sha256": "0bfcbc1ccca53759846c160b3ccfd28933622299b7111a7a428070681aa77bda",
+        "length": 36885,
+        "sha256": "790836476ce37ee01800f75403288205f20adaf5e0460951d49144278bb6f04b",
         "lang": "ja",
         "title": "わたし理解度診断とは？友達に答えを当ててもらう無料クイズの紹介",
         "canonical": "https://www.streetboardgame.com/about",
@@ -5804,8 +5804,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 11295,
-        "sha256": "254c90cd0c6c3b247a241dd5c602b1398f7bae1597993dd79b0f48b40c4aa587"
+        "length": 11292,
+        "sha256": "85bb428459d4f9552cf9dac5ef25cc595a4d7d418b815b12b62c57cc765709c5"
       }
     },
     "GET /robots.txt": {
@@ -5844,7 +5844,7 @@
       },
       "body": {
         "length": 13963,
-        "sha256": "658f49ee83b8b8f59106e10ea91d8085495812e004b899fd90c915cd6ceb02ae"
+        "sha256": "f32270006c09594f3989e2d623e2cafc47d4cfec20b90d3943a94f959230ca03"
       }
     },
     "GET /ads.txt": {

@@ -77,7 +77,7 @@ ${script}</body>
 const questionItem = (id) => {
   const [title, total, top, hit] = ANSWER_STATS[id];
   const bars = top.map(([choice, share]) => `<div class="answer-bar"><span class="answer-bar__name">${esc(choice)}</span><span class="answer-bar__track"><span style="width:${share}%"></span></span><b>${share}%</b></div>`).join('');
-  return `        <li data-qid="${esc(id)}"><h3>${esc(title)}</h3>${bars}<p class="answer-meta">${total}人の答え・友だちが当てた割合 ${hit}%　<a href="/challenge?question=${encodeURIComponent(id)}">このお題で作る</a></p></li>`;
+  return `        <li data-qid="${esc(id)}"><h3>${esc(title)}</h3>${bars}<p class="answer-meta">クイズ${total}件の答え・友だちが当てた割合 ${hit}%　<a href="/challenge?question=${encodeURIComponent(id)}">このお題で作る</a></p></li>`;
 };
 const rank = (ids, value, text) => [...ids].sort((a, b) => value(b) - value(a) || (a < b ? -1 : 1)).slice(0, 3)
   .map((id) => `<li data-qid="${esc(id)}"><strong>${esc(ANSWER_STATS[id][0])}</strong><br />${text(ANSWER_STATS[id])}</li>`).join('');
@@ -112,7 +112,7 @@ for (const group of live) {
       <ul>${rank(group.ids, (id) => -ANSWER_STATS[id][3], (row) => `友だちが当てた割合 ${row[3]}%`)}</ul>
 
       <h2>お題ごとの集計</h2>
-      <p>答えた人が多いお題から順に並べています。選択肢は5つで、多かった答えを3つまで。当てずっぽうで当たる割合は20⁠%⁠で⁠す⁠。</p>
+      <p>答えの数が多いお題から順に並べています。選択肢は5つで、多かった答えを3つまで。当てずっぽうで当たる割合は20⁠%⁠で⁠す⁠。</p>
       <ul class="answer-list">
 ${ordered.map(questionItem).join('\n')}
       </ul>
@@ -155,7 +155,7 @@ ${live.map((group) => `        <li><a href="/guide/${group.slug}">${esc(group.na
       </ul>
 
       <h2>数字の決まり</h2>
-      ${p('出題者の答えが30件以上、答えた友だちが50人以上、使われたクイズが20個以上あるお題だけをのせています。8件に届かなかった選択肢は出しません。名前、個人の回答、自由に書いた文、性的なお題は入れていません。作り方の全部は<a href="/guide/editorial-policy">編集方針と数字の作り方</a>に書いています。')}
+      ${p('出題者の答えが30件以上、友だちの回答が50回分以上、使われたクイズが20個以上あるお題だけをのせています。8件に届かなかった選択肢は出しません。名前、個人の回答、自由に書いた文、性的なお題は入れていません。作り方の全部は<a href="/guide/editorial-policy">編集方針と数字の作り方</a>に書いています。')}
       <p class="guide-cta"><a href="/challenge">自分のクイズを作る ▶</a></p>`;
 await writeFile(new URL('guide/answers.html', root), shell({
   path: 'answers', image: COMMON_IMAGE, title: hubTitle, heading: 'みんなの答え', sub: `<span class="nb">自分クイズで選ばれた答えを</span><span class="nb">${all.length}のお題で集計</span>`,
