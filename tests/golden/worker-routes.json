@@ -2820,8 +2820,8 @@
         "x-permitted-cross-domain-policies": "none"
       },
       "body": {
-        "length": 8436,
-        "sha256": "9dae55e8e93a87458b4f92ae922efad6205fa36560922a01353a031346b18a1d",
+        "length": 8588,
+        "sha256": "619ec46017d6fef90c87d46649b85d2049f6f9fcd41725b3d13ceec66f74460b",
         "lang": "ja",
         "title": "編集方針と数字の作り方｜わたし理解度診断",
         "canonical": "https://www.streetboardgame.com/guide/editorial-policy",
