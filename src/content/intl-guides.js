@@ -30,7 +30,7 @@ const EN = {
   packsLink: 'Browse all 10-question packs',
   articles: {
     questions: {
-      slug: 'how-well-do-you-know-me-questions',
+      slug: 'how-well-do-you-know-me-questions', modified: '2026-12-26',
       title: '40 “How Well Do You Know Me?” Questions for Friends',
       description: '40 ready-to-use questions for a quiz about yourself, grouped by theme, with tips for picking good questions and talking after the answers are revealed.',
       lead: 'Not sure what to ask? Here are 40 questions from our own question packs, grouped by theme. Each one has five answer choices, so friends can guess even if they have never asked you before.',
@@ -220,7 +220,7 @@ const ES = {
   packsLink: 'Ver todos los paquetes de 10 preguntas',
   articles: {
     questions: {
-      slug: 'preguntas-cuanto-me-conoces',
+      slug: 'preguntas-cuanto-me-conoces', modified: '2026-12-26',
       title: '40 preguntas de “¿Cuánto me conoces?” para tus amigos',
       description: '40 preguntas listas para un cuestionario sobre ti, por temas, con consejos para elegirlas bien y conversar después de ver las respuestas.',
       lead: '¿No sabes qué preguntar? Aquí tienes 40 preguntas de nuestros propios paquetes, ordenadas por tema. Cada una tiene cinco opciones, así tus amigos pueden adivinar aunque nunca te lo hayan preguntado.',
@@ -316,7 +316,7 @@ const PT = {
   packsLink: 'Ver todos os pacotes de 10 perguntas',
   articles: {
     questions: {
-      slug: 'perguntas-quanto-voce-me-conhece',
+      slug: 'perguntas-quanto-voce-me-conhece', modified: '2026-12-26',
       title: '40 perguntas de “Quanto você me conhece?” para mandar aos amigos',
       description: '40 perguntas prontas para um quiz sobre você, separadas por tema, com dicas para escolher boas perguntas e conversar depois que as respostas aparecem.',
       lead: 'Não sabe o que perguntar? Aqui estão 40 perguntas dos nossos próprios pacotes, separadas por tema. Cada uma tem cinco opções, então seus amigos conseguem chutar mesmo sem nunca ter perguntado isso a você.',

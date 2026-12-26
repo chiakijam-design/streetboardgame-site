@@ -9,6 +9,7 @@
 // - /challenge: a panel under the game, shown only on the first (name) screen
 // - /challenge/library/<pack>: one page per 10-question pack
 // `data-native-copy` keeps the browser-side translator away from this text.
+import { INTL_ANSWER_STATS, INTL_STATS_FROM, INTL_STATS_TO } from '../generated/intl-answer-stats.js';
 import { PACK_NOTES, PACK_STATS, PACK_STATS_PERIOD } from './pack-notes.js';
 import { PACK_QUESTIONS } from '../generated/pack-questions.js';
 import { LIBRARY_CATALOG } from '../generated/library-catalog.js';
@@ -170,14 +171,34 @@ export function keepJaTail(html, locale) {
   return link ? html.slice(0, link.index) + NOWRAP(link[0]) : html;
 }
 
-function section(part, locale) {
+// 2026-12-26：英・西・葡の「40の質問」の読みものに、日本語版のクイズの集計を付ける。どこの数字かを、数字の前の文で必ず言う。
+const INTL_STATS_COPY = {
+  en: { top: 'Most common answer', hit: 'friends who guessed right', note: (from, to) => `The percentages under some questions are real: they come from quizzes made with the Japanese version of this site between ${from} and ${to}. We only show a question with at least 30 quizzes and 50 guesses behind it. Picking at random is right 20% of the time, so a low number means a question even friends find hard.` },
+  es: { top: 'Respuesta más común', hit: 'amigos que acertaron', note: (from, to) => `Los porcentajes que aparecen bajo algunas preguntas son reales: salen de los quizzes creados en la versión japonesa de este sitio entre el ${from} y el ${to}. Solo los mostramos si hay al menos 30 quizzes y 50 intentos. Al azar se acierta el 20 %, así que un número bajo indica una pregunta difícil incluso para los amigos.` },
+  pt: { top: 'Resposta mais comum', hit: 'amigos que acertaram', note: (from, to) => `As porcentagens abaixo de algumas perguntas são reais: vêm dos quizzes criados na versão japonesa deste site entre ${from} e ${to}. Só mostramos quando há pelo menos 30 quizzes e 50 palpites. No chute, a chance de acertar é de 20%, então um número baixo indica uma pergunta difícil até para os amigos.` },
+};
+const intlStatsDay = (value, locale) => new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
+export const intlStatsNote = (locale) => INTL_STATS_COPY[locale].note(intlStatsDay(INTL_STATS_FROM, locale), intlStatsDay(INTL_STATS_TO, locale));
+function withIntlStats(html, questions, locale) {
+  const label = INTL_STATS_COPY[locale];
+  return html.split('</li>').map((part, index) => {
+    const question = questions[index], row = question && INTL_ANSWER_STATS[question.id];
+    if (!question) return part;
+    return part + (row ? `<span class="wata-guide__stats">${escapeHtml(label.top)}: ${escapeHtml(question.choices[row[0]])} (${row[1]}%) · ${escapeHtml(label.hit)}: ${row[2]}%</span>` : '') + '</li>';
+  }).join('');
+}
+
+function section(part, locale, stats = false) {
   const copy = SEARCH_COPY[locale];
   const text = (value) => keepJaTail(inline(value), locale);
   let html = `<h2>${escapeHtml(part.h)}</h2>`;
   for (const item of part.p || []) html += `<p>${text(item)}</p>`;
   if (part.ul) html += `<ul>${part.ul.map((item) => `<li>${text(item)}</li>`).join('')}</ul>`;
   if (part.ol) html += `<ol class="wata-guide__steps">${part.ol.map((item) => `<li>${text(item)}</li>`).join('')}</ol>`;
-  if (part.examples) html += questionList(part.examples.map(([slug, index]) => PACK_QUESTIONS[slug][locale][index]), copy, locale);
+  if (part.examples) {
+    const questions = part.examples.map(([slug, index]) => PACK_QUESTIONS[slug][locale][index]);
+    html += stats ? withIntlStats(questionList(questions, copy, locale), questions, locale) : questionList(questions, copy, locale);
+  }
   if (part.packs) html += packLinks(locale);
   if (part.faq) html += `<dl class="wata-guide__faq">${part.faq.map(([question, answer]) => `<dt>${text(question)}</dt><dd>${text(answer)}</dd>`).join('')}</dl>`;
   for (const item of part.after || []) html += `<p>${text(item)}</p>`;
@@ -466,7 +487,7 @@ export function renderPackPage(slug, locale, questions = null) {
     + `<a class="pack-create" href="${createPath}">${escapeHtml(ui.create)} ▶</a></section>`
     + card(ui.about, pack.body.map((item) => `<p>${text(item)}</p>`).join(''))
     + card(ui.questions, `<p>${text(ui.questionsLead)}</p>${packQuestionList(questions || (seasonal ? seasonalQuestions(slug) : PACK_QUESTIONS[slug][locale]), copy, locale, seasonal?.notes)}`
-      + (locale === 'ja' && (questions || (seasonal ? seasonalQuestions(slug) : PACK_QUESTIONS[slug][locale])).some(({ id }) => PACK_STATS[id]) ? `<p class="wata-guide__source">${text(`％は、${PACK_STATS_PERIOD}に作られたクイズの集計です。出題者の答えが30件以上、答えた人が50人以上あるお題だけに、多かった答えを出しています。だれが何を選んだかは出していません。`)}</p>` : ''))
+      + (locale === 'ja' && (questions || (seasonal ? seasonalQuestions(slug) : PACK_QUESTIONS[slug][locale])).some(({ id }) => PACK_STATS[id]) ? `<p class="wata-guide__source">${text(`％は、${PACK_STATS_PERIOD}に作られたクイズの集計です。出題者の答えが30件以上、友だちの回答が50回分以上あるお題だけに、多かった答えを出しています。だれが何を選んだかは出していません。`)}</p>` : ''))
     + card(ui.scenes, list(pack.scenes))
     + card(ui.tips, list(pack.tips))
     + card(ui.talk, `<p>${text(ui.talkLead)}</p>${list(pack.talk)}`)
@@ -531,7 +552,7 @@ export function renderIntlGuide(locale, key) {
   const createPath = prefix(locale) + '/challenge';
   const libraryPath = prefix(locale) + '/challenge/library';
   const body = article
-    ? article.parts.map((part) => card(section(part, locale))).join('')
+    ? article.parts.map((part, index) => card(section(part, locale, key === 'questions') + (key === 'questions' && index === 0 ? `<p>${escapeHtml(intlStatsNote(locale))}</p>` : ''))).join('')
       + card(`<p class="wata-guide__cta"><a href="${createPath}">${escapeHtml(guide.playNow)} ▶</a></p><p><a href="${libraryPath}">${escapeHtml(guide.packsLink)}</a></p>`)
       + card(intlGuideLinks(locale))
     : (guide.indexParts || []).map((part) => card(section(part, locale))).join('')

@@ -23,7 +23,7 @@
 | `prototype_common_data.js`・`prototype_english_common_data.js` | 既定のお題（日本語・英語）。D1 の `question_catalog` と合わせてお題ライブラリになる |
 | `analytics.js`・`global-pv.js` | 日本からの接続だけの GA4・Clarity と、Cookie を使わない Cloudflare の集計 |
 | `viewport_recovery.js`・`pack-send.js` | 画面の拡大の戻し・10問パックのページの「送る」ボタン |
-| `guide/` | 日本語の読みものと一覧。「みんなの答え」（`answers`・`answers-*`）・数字の読みもの（`data-*`）・編集方針は手で直さず、`src/content/answer-groups.js`・`answer-copy.js`・`answer-articles.js` と数字の `src/generated/answer-stats.js` から `tools/build-answer-pages.mjs` が作る（英語・スペイン語・ポルトガル語の読みものは `src/content/intl-guides.js`）。1本足すときは、`guide/<名前>.html` のほかに `tools/build-js.mjs`（CSS の表）・`tools/update-sitemap-dates.mjs`・`sitemap.xml`・`llms.txt`・`src/analytics/pv-policy.js` の GUIDE_PATHS・`analytics.js` の guideRoutes（版の印もテストと一緒に上げる）・`guide/index.html` の一覧・サイトマップの数のテスト（単体と e2e）を同じ PR で直す |
+| `guide/` | 日本語の読みものと一覧。「みんなの答え」（`answers`・`answers-*`）・数字の読みもの（`data-*`）・編集方針は手で直さず、`src/content/answer-groups.js`・`answer-copy.js`・`answer-articles.js` と数字の `src/generated/answer-stats.js` から `tools/build-answer-pages.mjs` が作る。手書きの読みもののお題には `tools/build-guide-facts.mjs` が同じ数字を付ける（決まりは AGENTS.md「読みものの数字と日付」。画面の写しは `assets/guide/`）（英語・スペイン語・ポルトガル語の読みものは `src/content/intl-guides.js`）。1本足すときは、`guide/<名前>.html` のほかに `tools/build-js.mjs`（CSS の表）・`tools/update-sitemap-dates.mjs`・`sitemap.xml`・`llms.txt`・`src/analytics/pv-policy.js` の GUIDE_PATHS・`analytics.js` の guideRoutes（版の印もテストと一緒に上げる）・`guide/index.html` の一覧・サイトマップの数のテスト（単体と e2e）を同じ PR で直す |
 | `terms.html`・`privacy.html`・`legal.html`・`content-guidelines.html`・`minor-policy.html`・`legal-history/` | 法務のページと、改定前の規約の控え |
 
 ## src/ ― Worker（サーバー）で動くもの

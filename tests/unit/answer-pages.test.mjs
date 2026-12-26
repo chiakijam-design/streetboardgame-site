@@ -38,7 +38,7 @@ test('ページは今の数字から作ったもので、お題の行には非�
     assert.ok(ANSWER_COPY[group.slug], group.slug);
     for (const id of group.ids.filter((id) => ANSWER_STATS[id])) {
       const item = html.match(new RegExp(`<li data-qid="${id}"><h3>[\\s\\S]*?</li>`))?.[0] || '';
-      assert.ok(item.includes(`${ANSWER_STATS[id][1]}人の答え`) && item.includes(`割合 ${ANSWER_STATS[id][3]}%`), `${group.slug} ${id}`);
+      assert.ok(item.includes(`${ANSWER_STATS[id][1]}件の答え`) && item.includes(`割合 ${ANSWER_STATS[id][3]}%`), `${group.slug} ${id}`);
     }
     assert.doesNotMatch(html, /undefined|NaN/);
   }

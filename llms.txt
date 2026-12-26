@@ -14,7 +14,7 @@ A free browser quiz about how well your friends know you. The creator picks 1–
 
 ## 読みもの / Articles (Japanese)
 
-- [読みもの一覧](https://www.streetboardgame.com/guide/): はじめての人向けの説明、問題の作り方、相手ごとの遊び方、会話と答え合わせの記事15本の一覧。
+- [読みもの一覧](https://www.streetboardgame.com/guide/): はじめての人向けの説明、問題の作り方、相手ごとの遊び方、会話と答え合わせの記事の一覧。
 - [自分クイズの問題例50](https://www.streetboardgame.com/guide/self-quiz-questions): 何を出せばいいか迷う人向け。ジャンル別の問題例と、選択肢の作り方。
 - [初対面で盛り上がる質問の選び方](https://www.streetboardgame.com/guide/first-meeting-questions): クラス替え・新しい職場・サークルで自己紹介に使いたい人向け。
 - [カップル・夫婦で遊ぶ理解度クイズ](https://www.streetboardgame.com/guide/couple-quiz-questions): パートナーと遊ぶときの質問の選び方と、けんかにならないコツ。
