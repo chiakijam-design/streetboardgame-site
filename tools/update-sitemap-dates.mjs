@@ -86,7 +86,7 @@ function headText(html) {
 export function pageText(html) {
   const head = [/<title>[^<]*<\/title>/, /<meta name="description"[^>]*>/].map((re) => (html.match(re) || [''])[0].replace(/^<title>|<\/title>$/g, '')).join('\n');
   const at = html.indexOf('<main');
-  const main = (at < 0 ? html : html.slice(at, html.indexOf('</main>', at))).split(/<(?:script|style)\b[^]*?<\/(?:script|style)>/).join('');
+  const main = (at < 0 ? html : html.slice(at, html.indexOf('</main>', at))).split(/<(?:script|style)\b[^]*?<\/(?:script|style)\b[^>]*>/i).join('');
   return head + '\n' + main.replace(/(公開日|更新日)：\d+年\d+月\d+日｜?/g, '').split(/<[^<>]*>/).join('\n').replace(/\u2060/g, '').replace(/\s+/g, ' ').trim();
 }
 
