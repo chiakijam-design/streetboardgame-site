@@ -60,9 +60,8 @@ test('ない住所の案内ページ（404）は、33言語とも日本語が残
   assert.equal(others.length, 33);
   for (const locale of others) {
     const page = await (await renderNotFound(new Request(`https://www.streetboardgame.com/${locale}/nai`), env, locale)).text();
-    const visible = page.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>/g, '');
     const japanese = locale.startsWith('zh') ? /[ぁ-んァ-ヶ]+/g : /[ぁ-んァ-ヶ一-龠]+/g;
-    assert.deepEqual(visible.match(japanese) || [], [], locale);
+    assert.deepEqual(page.match(japanese) || [], [], locale);
   }
 });
 
