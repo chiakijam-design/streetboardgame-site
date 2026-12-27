@@ -92,5 +92,8 @@ export function jaPhraseHtml(locale, text) {
   const invite = 'さんからの挑戦';
   const phrases = JA_PHRASE_TABLE[text] || (String(text).endsWith(invite) && [text.slice(0, -invite.length), invite]);
   if (locale !== 'ja' || !phrases || phrases.join('') !== text) return escapeHtml(text);
-  return phrases.map((phrase) => `<span style="display:inline-block">${escapeHtml(phrase)}</span>`).join('');
+  // 2026-12-28：名前は幅より長いときだけ途中で折る（区切りのない12文字の名前が画面の右で切れ、ページが横に動いていた）
+  // ひらがなだけ・カタカナだけ・英数字だけの名前は語の区切りがないので、最後の1〜2文字だけが次の行に残らないよう、2行の長さをそろえる
+  const wrap = (phrase) => (JA_PHRASE_TABLE[text] ? '' : `;max-width:100%;overflow-wrap:anywhere${/^(?:[ぁ-んー]+|[ァ-ヶー]+|[\x21-\x7e]+)$/.test(phrase) && phrase !== invite ? ';word-break:break-all;text-wrap:balance' : ''}`);
+  return phrases.map((phrase) => `<span style="display:inline-block${wrap(phrase)}">${escapeHtml(phrase)}</span>`).join('');
 }

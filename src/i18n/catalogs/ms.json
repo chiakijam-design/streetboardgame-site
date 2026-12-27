@@ -2616,7 +2616,8 @@
     "m4b1a6bbf3c17d7": "Berbincang dengan penjaga sebelum menggunakan ciri berbayar, dan jangan gunakan kad orang lain tanpa izin.",
     "m92483e7a3d147b": "Gunakan imej keputusan dan laporan semakan jawapan untuk berbual tentang sebab jawapan sepadan dan apa yang mengejutkan.",
     "m0532508c1426b3": "Apabila menerima permintaan sah di bawah undang-undang daripada mahkamah, polis, pejabat cukai atau pihak berkuasa awam lain",
-    "m208b1a45d7ea25": "URL mungkin berubah atau halaman dibuang. Pilih permainan yang anda mahu dari halaman utama.",
+    "m33384e416fbd1d": "URL mungkin berubah atau halaman dibuang. Anda boleh mencipta kuiz dari halaman utama.",
+    "m31e573a603a84f": "Ke mana seterusnya",
     "m2ca159af018299": "Jangan cipta kandungan seksual, buli, serangan rupa, diskriminasi, ancaman atau kandungan menyalahi undang-undang.",
     "mac4fd337048c7b": "hanya kandungan yang dihantar untuk kemungkinan penerbitan boleh disunting, diluluskan dan dipaparkan dalam pustaka bersama.",
     "mf96bc77a23f5f7": "Mesej sokongan disembunyikan kerana pelanggaran terma, undang-undang, keselamatan, laporan atau moderasi penstrim",
@@ -2629,7 +2630,7 @@
     "m40fa2b67cc23a6": "LIVE dicipta, tetapi calon soalan penerbitan tidak dapat dihantar kerana ralat sambungan.",
     "mb5ad674287ef74": "nama, e-mel, mesej, alamat IP, data Cookie, halaman, perujuk, maklumat peranti dan log ralat/keselamatan.",
     "m6e75bc51fcdcee": "Saya ingin mendaftar sebagai penstrim LIVE.\n\nPerkhidmatan penstriman:\nURL akaun/saluran penstriman:\nTujuan penggunaan:",
-    "m052ddad04b785e": "Halaman yang anda cari tidak ditemui. Cipta kuiz standard atau siaran LIVE dari halaman utama.",
+    "m22d230e0f220be": "Halaman yang anda cari tidak ditemui. Anda boleh mencipta kuiz dari halaman utama.",
     "m4ce29fe4d25967": "Penjaga boleh meminta pendedahan, pembetulan, penggantungan atau pemadaman maklumat anak mereka melalui",
     "m4f2eae7b3e3738": "Menerangkan maklumat yang dikumpul, keterlihatan, tujuan, pihak dilantik, tempoh penyimpanan dan pilihan pengguna.",
     "mc79478191c3662": "Cipta kuiz, kongsi URL penyertaan dan kod QR, bandingkan kesemua 10 jawapan dan lihat laporan semakan jawapan secara percuma.",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Bagi setiap soalan, ketik butang berwarna untuk jawapan yang anda rasa dipilih oleh pembuat kuiz.",
     "ma544c665d5c4f1": "Di akhir, anda akan melihat berapa yang betul dan sama ada setiap soalan betul atau salah.",
     "m6d971a7305e2f9": "Selepas selesai, nama paparan dan skor anda dimasukkan secara automatik ke papan kefahaman kuiz itu. Jika mencuba lagi dari peranti yang sama, skor terbaik akan dikekalkan.",
-    "mecc3353180b19e": "Melalui “Teka jawapan saya juga”, anda boleh membuat kuiz sendiri dengan soalan yang sama atau yang baharu.",
+    "m14250391d4ea7c": "Melalui “Teka jawapan saya juga”, anda boleh membuat kuiz sendiri dengan soalan yang sama. Untuk soalan lain, pilih “Cipta dengan soalan baharu”.",
     "m54a2dd7d411a32": "Selepas menjawab: skrin penganjur",
     "m9cd3b17bfae2d6": "Peranti pembuat kuiz memaparkan skrin penganjur yang menghimpunkan status penyertaan, papan kefahaman dan jawapan semua orang.",
     "m5b3093c7ed83da": "Apabila dua orang atau lebih telah menjawab semua soalan, soalan yang sesuai untuk memulakan perbualan akan dipaparkan. Ini bukan untuk kedudukan, tetapi untuk mencari topik perbualan selepas menyemak jawapan.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Cuba jawapan lain",
     "m5ffaa2a25986e4": "Sesetengah soalan dalam pek ini sedang disemak, jadi soalan lain akan melengkapkannya hingga 10. Anda boleh menyunting setiap soalan dan pilihan.",
     "m6f3443ca32a164": "Menu",
-    "meb2e3c8415b3c3": "Orang lain menjawab pada peranti ini"
+    "meb2e3c8415b3c3": "Orang lain menjawab pada peranti ini",
+    "m6497bc2e8941d9": "1 BETUL",
+    "m7bb0b678e34ad1": "2 BETUL",
+    "m6df8318957cadd": "3 BETUL",
+    "me1c1e43bd8789f": "TINGGAL 1"
   }
 }

@@ -2591,7 +2591,8 @@
     "m6f88f1fbc14121": "Munkamenet-rekonstrukciós adatok 30 nap; kattintásösszesítések, hőtérképek és kedvenc munkamenetek legfeljebb 9 hónap",
     "ma0435704552359": "A kép ezen az eszközön készül. Neved és eredményképed nem tárolódik további példányban a szerveren.",
     "mb1da4b5d9cd86d": "Legfeljebb 80 karakter. Ne adj meg teljes nevet, iskolát, közösségi azonosítót vagy más azonosító adatot.",
-    "m208b1a45d7ea25": "Az URL megváltozhatott vagy az oldal megszűnhetett. Válassz játékot a kezdőlapon.",
+    "m33384e416fbd1d": "Az URL megváltozhatott vagy az oldal megszűnhetett. A kezdőlapon készíthetsz kvízt.",
+    "m31e573a603a84f": "Hová tovább?",
     "m91e59d3bf248bd": "A kvízed elkészült, de hálózati hiba miatt a jelölt kérdések nem küldhetők be.",
     "m4b1a6bbf3c17d7": "Fizetős funkciók előtt egyeztess gondviselőddel, és soha ne használj más kártyát engedély nélkül.",
     "m940a518b7d6534": "Más tartalom, amely észszerűen jogsértést vagy felhasználók, különösen kiskorúak biztonságát veszélyeztetheti",
@@ -2612,7 +2613,7 @@
     "m6e75bc51fcdcee": "LIVE-közvetítőként szeretnék regisztrálni.\n\nKözvetítési szolgáltatás:\nFiók/csatorna URL:\nTervezett használat:",
     "mb5ad674287ef74": "név, e-mail, üzenet, IP-cím, Cookie-adatok, oldalak, hivatkozó, eszközadatok és hiba-/biztonsági naplók.",
     "mdadc5b04dd4560": "streetboardgame.com Közzétételi kérelem Japán meghatározott kereskedelmi ügyletekről szóló törvényének 11. cikke alapján",
-    "m052ddad04b785e": "A keresett oldal nem található. Készíts normál vagy LIVE-kvízt a kezdőlapon.",
+    "m22d230e0f220be": "A keresett oldal nem található. A kezdőlapon készíthetsz kvízt.",
     "mc79478191c3662": "Ingyen készíts kvízt, ossz meg csatlakozási URL-t és QR-kódot, hasonlítsd össze a 10 választ és nézd a jelentést.",
     "m4ce29fe4d25967": "Gondviselők gyermekük adatainak közlését, javítását, felfüggesztését vagy törlését itt kérhetik:",
     "m1c0d57cccaca0b": "Használat megértése, kiesések helyreállítása, jogosulatlan hozzáférés észlelése és minőség/biztonság javítása",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Minden kérdésnél koppints annak a válasznak a színes gombjára, amelyet szerinted a kvíz készítője választott.",
     "ma544c665d5c4f1": "A végén látod, hány találatod volt, és kérdésenként azt is, hogy jó vagy rossz volt-e.",
     "m6d971a7305e2f9": "A befejezés után a megjelenítendő neved és a pontszámod automatikusan felkerül a kvíz megértési táblájára. Ha ugyanarról az eszközről újra próbálod, a legjobb pontszám marad meg.",
-    "mecc3353180b19e": "Az „Találd ki az én válaszaimat is” gombbal saját kvízt készíthetsz ugyanazokkal vagy új kérdésekkel.",
+    "m14250391d4ea7c": "A „Találd ki az én válaszaimat is” gombbal saját kvízt készíthetsz ugyanezekkel a kérdésekkel. Ha másokat szeretnél, válaszd ezt: „Létrehozás új kérdésekkel”.",
     "m54a2dd7d411a32": "A válaszok után: a szervező képernyője",
     "m9cd3b17bfae2d6": "A kvíz készítőjének eszközén megjelenik a szervezői képernyő, ahol egy helyen látható a részvétel állapota, a megértési tábla és mindenki válasza.",
     "m5b3093c7ed83da": "Ha legalább két ember minden kérdésre válaszolt, megjelennek a beszélgetésindításra alkalmas kérdések. Nem rangsorolásra való, hanem arra, hogy a válaszok összevetése után legyen miről beszélgetni.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Másik válasz kipróbálása",
     "m5ffaa2a25986e4": "A csomag néhány kérdése ellenőrzés alatt áll, ezért más kérdésekkel egészül ki 10-re. Minden kérdést és lehetőséget szerkeszthetsz.",
     "m6f3443ca32a164": "Menü",
-    "meb2e3c8415b3c3": "Válaszoljon valaki más ezen az eszközön"
+    "meb2e3c8415b3c3": "Válaszoljon valaki más ezen az eszközön",
+    "m6497bc2e8941d9": "1 TALÁLAT",
+    "m7bb0b678e34ad1": "2 TALÁLAT",
+    "m6df8318957cadd": "3 TALÁLAT",
+    "me1c1e43bd8789f": "MÉG 1"
   }
 }

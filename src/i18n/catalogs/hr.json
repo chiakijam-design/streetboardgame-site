@@ -2325,7 +2325,8 @@
     "m335d6709e64eb1": "Ako ostane UKLJUČENO, ovo vlastito ili uređeno pitanje bit će poslano operateru kao prijedlog za objavu.",
     "m6f88f1fbc14121": "Podaci za rekonstrukciju sesija: 30 dana; zbirni podaci o klikovima, toplinske karte i omiljene sesije: do 9 mjeseci",
     "mb1da4b5d9cd86d": "Do 80 znakova. Nemojte navoditi puno ime, školu, ID na društvenim mrežama ili druge podatke za identifikaciju.",
-    "m208b1a45d7ea25": "URL se možda promijenio ili je stranica uklonjena. Odaberite željenu igru na početnoj stranici.",
+    "m33384e416fbd1d": "URL se možda promijenio ili je stranica uklonjena. Kviz možete izraditi na početnoj stranici.",
+    "m31e573a603a84f": "Kamo dalje",
     "m235ada6631204a": "Pristali ste poslati pitanja, ali nije bilo novih ili uređenih pitanja za pregled.",
     "m8d72fdf6549286": "Što ste dobro znali: pregled odgovora novi je početak, a još ima mnogo toga za otkriti.",
     "m270c056879a536": "Što ste dobro znali: točno ste protumačili „{0}” — tu se pokazala vaša moć zapažanja.",
@@ -2404,7 +2405,7 @@
     "m87536f77d38086": "Dobro ih razumijete, ostalo je jedno otkriće.\nTaj posljednji odgovor može započeti novi razgovor.",
     "mb8d08128411ee4": "Prvi odgovor savršeno se podudarao.\nŠto više razgovarate, bolje ćete se razumjeti.",
     "m7269ddfe327ffa": "Kviz je izrađen, ali predložena pitanja nisu poslana jer su otkriveni mogući osobni podaci.",
-    "m052ddad04b785e": "Tražena stranica nije pronađena. Na početnoj stranici izradite standardni kviz ili kviz za LIVE prijenos.",
+    "m22d230e0f220be": "Tražena stranica nije pronađena. Kviz možete izraditi na početnoj stranici.",
     "mdbae90996bad54": "Stranica koja sažima informacije o operateru, cijenama, načinima plaćanja i sadržaju plaćenih funkcija.",
     "m4b1a6bbf3c17d7": "Prije korištenja plaćenih funkcija savjetujte se sa skrbnikom i nikada ne koristite tuđu karticu bez dopuštenja.",
     "m91615ba0fe9b4e": "Mnogo toga razumijete, ali još ima što otkriti. Uživajte i u dva iznenađujuća odgovora.",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Kod svakog pitanja dodirnite obojeni gumb odgovora za koji mislite da ga je autor kviza odabrao.",
     "ma544c665d5c4f1": "Na kraju vidite koliko ste pogodili te za svako pitanje je li točno ili netočno.",
     "m6d971a7305e2f9": "Nakon završetka vaše ime za prikaz i rezultat automatski se pojavljuju na ploči razumijevanja kviza. Ako pokušate ponovno s istog uređaja, ostaje najbolji rezultat.",
-    "mecc3353180b19e": "Gumbom „Pogodi i moje odgovore” možete napraviti vlastiti kviz s istim ili novim pitanjima.",
+    "m14250391d4ea7c": "Gumbom „Pogodi i moje odgovore” možete napraviti vlastiti kviz s istim pitanjima. Za druga pitanja odaberite „Izradi s novim pitanjima”.",
     "m54a2dd7d411a32": "Nakon odgovora: zaslon organizatora",
     "m9cd3b17bfae2d6": "Na uređaju autora kviza prikazuje se zaslon organizatora sa stanjem sudjelovanja, pločom razumijevanja i odgovorima svih na jednom mjestu.",
     "m5b3093c7ed83da": "Kad dvije ili više osoba odgovore na sva pitanja, prikazuju se pitanja pogodna za početak razgovora. Nije riječ o poretku, nego o pronalaženju tema za razgovor nakon usporedbe odgovora.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Isprobaj drugi odgovor",
     "m5ffaa2a25986e4": "Neka pitanja u ovom paketu su na provjeri, pa će ga druga pitanja dopuniti do 10. Možete urediti svako pitanje i mogućnost.",
     "m6f3443ca32a164": "Izbornik",
-    "meb2e3c8415b3c3": "Neka netko drugi odgovori na ovom uređaju"
+    "meb2e3c8415b3c3": "Neka netko drugi odgovori na ovom uređaju",
+    "m6497bc2e8941d9": "1 POGODAK",
+    "m7bb0b678e34ad1": "2 POGOTKA",
+    "m6df8318957cadd": "3 POGOTKA",
+    "me1c1e43bd8789f": "JOŠ 1"
   }
 }

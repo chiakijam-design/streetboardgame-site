@@ -1336,7 +1336,8 @@
     "m6cb78ab1c6bdad": "ACTUALIZAR",
     "md092a6d4224045": "Actualizando el juego",
     "m937d7571c36cef": "Actualizando tablero de cuánto te conocen…",
-    "m208b1a45d7ea25": "Es posible que la URL haya cambiado o que la página se haya eliminado. Elige el juego que quieras desde la página de inicio.",
+    "m33384e416fbd1d": "Es posible que la URL haya cambiado o que la página se haya eliminado. Puedes crear un cuestionario desde la página de inicio.",
+    "m31e573a603a84f": "Adónde ir ahora",
     "mb7f3ebc4636dc0": "Envía una URL y responde cuando quieras",
     "m8a77bf881bf6b1": "Usa la actividad reciente para añadir una pregunta a tu cuestionario.",
     "m9edfccf06fb87c": "Usar las mismas 10 preguntas: ahora yo seré el creador",
@@ -1686,7 +1687,7 @@
     "m0f7ec6590a510c": "Formulario de contacto",
     "mab7ed8d6369b14": "Contenido de la consulta",
     "mc466949d319f82": "¿Qué me alegraría encontrar en mi comida para llevar?",
-    "m052ddad04b785e": "No se encontró la página que buscas. Desde el inicio puedes crear un cuestionario estándar o en directo.",
+    "m22d230e0f220be": "No se encontró la página que buscas. Puedes crear un cuestionario desde la página de inicio.",
     "md16d59c9275883": "¿Qué compraría en un festival?",
     "me0cbac625908e4": "Humor",
     "m200771fe064922": "Dibujar",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "En cada pregunta, toca el botón de color de la respuesta que crees que eligió quien creó la quiz.",
     "ma544c665d5c4f1": "Al terminar verás cuántas acertaste y si cada pregunta fue correcta o no.",
     "m6d971a7305e2f9": "Al completar las respuestas, tu nombre visible y tu puntuación aparecen automáticamente en el tablero de comprensión de esa quiz. Si lo intentas de nuevo desde el mismo dispositivo, se guarda tu mejor puntuación.",
-    "mecc3353180b19e": "Con «Adivina también mis respuestas», puedes hacer tu propia quiz con las mismas preguntas o con otras nuevas.",
+    "m14250391d4ea7c": "Con «Adivina también mis respuestas», puedes hacer tu propio cuestionario con las mismas preguntas. Para usar otras, elige «Crear con preguntas nuevas».",
     "m54a2dd7d411a32": "Después de las respuestas: la pantalla del organizador",
     "m9cd3b17bfae2d6": "En el dispositivo de quien creó la quiz aparece una pantalla de organizador con el estado de participación, el tablero de comprensión y las respuestas de todos.",
     "m5b3093c7ed83da": "Cuando dos o más personas han respondido todas las preguntas, se muestran preguntas que sirven para iniciar conversaciones. No es para competir por puestos, sino para encontrar temas de conversación después de comparar respuestas.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Probar otra respuesta",
     "m5ffaa2a25986e4": "Algunas preguntas de este paquete están en revisión, así que otras preguntas lo completarán hasta 10. Puedes editar todas las preguntas y opciones.",
     "m6f3443ca32a164": "Menú",
-    "meb2e3c8415b3c3": "Que responda otra persona en este dispositivo"
+    "meb2e3c8415b3c3": "Que responda otra persona en este dispositivo",
+    "m6497bc2e8941d9": "1 ACIERTO",
+    "m7bb0b678e34ad1": "2 ACIERTOS",
+    "m6df8318957cadd": "3 ACIERTOS",
+    "me1c1e43bd8789f": "FALTA 1"
   }
 }

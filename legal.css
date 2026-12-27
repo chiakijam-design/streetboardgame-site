@@ -120,6 +120,22 @@ a:focus-visible {
 .guide-page h2,
 .guide-page h3 { text-wrap: balance; word-break: auto-phrase; }
 
+/* 2026-12-28：規約などの5ページと記事の表も文節で折る（最後の行が「す。」「ん。」「つ」だけになっていた） */
+html[lang="ja"] body:not(.guide-page) .page-shell,
+html[lang="ja"] .site-footer p,
+html[lang="ja"] .guide-page .data-table { word-break: auto-phrase; overflow-wrap: break-word; }
+
+html[lang="ja"] body:not(.guide-page) .page-shell :where(p, li, dt, dd, td),
+html[lang="ja"] .site-footer p,
+html[lang="ja"] .guide-page .data-table td { text-wrap: pretty; }
+
+html[lang="ja"] body:not(.guide-page) .page-shell :where(h1, h2, h3, th, summary) { text-wrap: balance; }
+
+/* 「プライバシーポリシー」を1行に */
+@media (max-width: 340px) {
+  html[lang="ja"] body:not(.guide-page) .page-shell h1 { font-size: 1.5rem; }
+}
+
 .guide-cta { margin-top: 18px; }
 
 .guide-cta a {

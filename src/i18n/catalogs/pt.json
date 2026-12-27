@@ -1348,7 +1348,8 @@
     "m6cb78ab1c6bdad": "ATUALIZAR",
     "md092a6d4224045": "A atualizar o jogo",
     "m937d7571c36cef": "A atualizar o quadro de quanto te conhecem…",
-    "m208b1a45d7ea25": "O link pode ter mudado ou a página pode ter sido removida. Escolha o jogo na página inicial.",
+    "m33384e416fbd1d": "O link pode ter mudado ou a página pode ter sido removida. Você pode criar um quiz na página inicial.",
+    "m31e573a603a84f": "Para onde ir agora",
     "mb7f3ebc4636dc0": "Envie um link e responda quando quiser",
     "m8a77bf881bf6b1": "Usa a atividade recente para adicionar uma pergunta ao questionário.",
     "m9edfccf06fb87c": "Usar as mesmas 10 perguntas: agora serei o criador",
@@ -1686,7 +1687,7 @@
     "m0f7ec6590a510c": "Formulário de contato",
     "mab7ed8d6369b14": "Conteúdo da consulta",
     "mc466949d319f82": "O que gostaria de encontrar na lancheira?",
-    "m052ddad04b785e": "A página não foi encontrada. Na página inicial você pode criar um quiz.",
+    "m22d230e0f220be": "A página não foi encontrada. Você pode criar um quiz na página inicial.",
     "md16d59c9275883": "O que eu compraria em um festival?",
     "me0cbac625908e4": "Humor",
     "m200771fe064922": "Desenhar",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Em cada pergunta, toque no botão colorido da resposta que acha que quem criou o quiz escolheu.",
     "ma544c665d5c4f1": "No final, veja quantas acertou e, em cada pergunta, se acertou ou não.",
     "m6d971a7305e2f9": "Ao concluir, o seu nome de exibição e a pontuação aparecem automaticamente no quadro de quanto te conhecem desse quiz. Se tentar outra vez no mesmo dispositivo, fica a melhor pontuação.",
-    "mecc3353180b19e": "Com «Tente adivinhar minhas respostas também», pode fazer o seu próprio quiz com as mesmas perguntas ou com novas.",
+    "m14250391d4ea7c": "Com «Tente adivinhar minhas respostas também», você pode fazer o seu próprio quiz com as mesmas perguntas. Para usar outras, escolha «Criar com novas perguntas».",
     "m54a2dd7d411a32": "Depois das respostas: a tela do organizador",
     "m9cd3b17bfae2d6": "No dispositivo de quem criou o quiz aparece uma tela do organizador com o estado de participação, o quadro de quanto te conhecem e as respostas de todos.",
     "m5b3093c7ed83da": "Quando duas ou mais pessoas tiverem respondido a todas as perguntas, aparecem perguntas que servem de ponto de partida para conversar. Não é para competir por lugares, mas para encontrar assuntos depois de comparar as respostas.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Tentar outra resposta",
     "m5ffaa2a25986e4": "Algumas perguntas deste pacote estão em revisão, então outras perguntas vão completá-lo até 10. Você pode editar todas as perguntas e opções.",
     "m6f3443ca32a164": "Menu",
-    "meb2e3c8415b3c3": "Outra pessoa responde neste aparelho"
+    "meb2e3c8415b3c3": "Outra pessoa responde neste aparelho",
+    "m6497bc2e8941d9": "1 ACERTO",
+    "m7bb0b678e34ad1": "2 ACERTOS",
+    "m6df8318957cadd": "3 ACERTOS",
+    "me1c1e43bd8789f": "FALTA 1"
   }
 }

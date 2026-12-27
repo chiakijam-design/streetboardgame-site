@@ -2616,7 +2616,8 @@
     "m4b1a6bbf3c17d7": "Hỏi người giám hộ trước khi dùng tính năng trả phí, và không bao giờ dùng thẻ của người khác khi chưa được phép.",
     "m92483e7a3d147b": "Dùng ảnh kết quả và báo cáo đánh giá câu trả lời để nói về lý do trùng khớp và điều làm bạn bất ngờ.",
     "m0532508c1426b3": "Khi nhận được yêu cầu hợp pháp theo luật từ tòa án, cảnh sát, cơ quan thuế hoặc cơ quan công quyền khác",
-    "m208b1a45d7ea25": "URL có thể đã thay đổi hoặc trang đã bị xóa. Chọn trò chơi bạn muốn từ trang chủ.",
+    "m33384e416fbd1d": "URL có thể đã thay đổi hoặc trang đã bị xóa. Bạn có thể tạo câu đố từ trang chủ.",
+    "m31e573a603a84f": "Đi đâu tiếp theo",
     "m2ca159af018299": "Không tạo nội dung tình dục, bắt nạt, công kích ngoại hình, phân biệt đối xử, đe dọa hoặc bất hợp pháp.",
     "mac4fd337048c7b": "chỉ nội dung gửi để xem xét đăng mới có thể được chỉnh sửa, duyệt và hiển thị trong thư viện dùng chung.",
     "mf96bc77a23f5f7": "Tin nhắn ủng hộ bị ẩn vì vi phạm điều khoản, pháp luật, an toàn, báo cáo hoặc kiểm duyệt của người phát trực tiếp",
@@ -2629,7 +2630,7 @@
     "m40fa2b67cc23a6": "Đã tạo LIVE, nhưng không gửi được câu hỏi đề xuất đăng vì lỗi kết nối.",
     "mb5ad674287ef74": "tên, email, tin nhắn, địa chỉ IP, dữ liệu Cookie, trang, nguồn giới thiệu, thông tin thiết bị và nhật ký lỗi/bảo mật.",
     "m6e75bc51fcdcee": "Tôi muốn đăng ký làm người phát trực tiếp LIVE.\n\nDịch vụ phát trực tiếp:\nURL tài khoản/kênh phát:\nMục đích sử dụng:",
-    "m052ddad04b785e": "Không tìm thấy trang bạn cần. Tạo câu đố bản thường hoặc phát trực tiếp LIVE từ trang chủ.",
+    "m22d230e0f220be": "Không tìm thấy trang bạn cần. Bạn có thể tạo câu đố từ trang chủ.",
     "m4ce29fe4d25967": "Người giám hộ có thể yêu cầu công bố, sửa, ngừng sử dụng hoặc xóa thông tin của con mình qua",
     "m4f2eae7b3e3738": "Giải thích thông tin thu thập, khả năng hiển thị, mục đích, bên nhận ủy thác, thời hạn lưu giữ và lựa chọn của người dùng.",
     "mc79478191c3662": "Tạo câu đố, chia sẻ URL tham gia và mã QR, so sánh cả 10 câu và xem báo cáo đánh giá câu trả lời miễn phí.",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Ở mỗi câu, chạm vào nút màu của đáp án mà bạn nghĩ người tạo quiz đã chọn.",
     "ma544c665d5c4f1": "Khi xong, bạn sẽ thấy mình đúng bao nhiêu câu và từng câu đúng hay sai.",
     "m6d971a7305e2f9": "Khi hoàn thành, tên hiển thị và điểm của bạn tự động được đưa lên bảng thấu hiểu của quiz đó. Nếu thử lại trên cùng thiết bị, điểm cao nhất sẽ được giữ.",
-    "mecc3353180b19e": "Với “Đoán cả câu trả lời của tôi nhé”, bạn có thể tự tạo quiz bằng câu hỏi cũ hoặc câu hỏi mới.",
+    "m14250391d4ea7c": "Với “Đoán cả câu trả lời của tôi nhé”, bạn có thể tự tạo câu đố bằng chính các câu hỏi này. Muốn dùng câu hỏi khác, hãy chọn “Tạo với câu hỏi mới”.",
     "m54a2dd7d411a32": "Sau khi trả lời: màn hình người tổ chức",
     "m9cd3b17bfae2d6": "Thiết bị của người tạo quiz hiển thị màn hình người tổ chức, gom tình trạng tham gia, bảng thấu hiểu và câu trả lời của mọi người vào một chỗ.",
     "m5b3093c7ed83da": "Khi có từ 2 người trở lên trả lời hết các câu, những câu hỏi hợp để mở đầu câu chuyện sẽ hiện ra. Tính năng này không để xếp hạng mà để tìm chuyện để nói sau khi đối chiếu đáp án.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Thử câu trả lời khác",
     "m5ffaa2a25986e4": "Một số câu hỏi trong bộ này đang được xem xét, nên câu hỏi khác sẽ được thêm cho đủ 10. Bạn có thể chỉnh sửa mọi câu hỏi và lựa chọn.",
     "m6f3443ca32a164": "Menu",
-    "meb2e3c8415b3c3": "Người khác trả lời trên thiết bị này"
+    "meb2e3c8415b3c3": "Người khác trả lời trên thiết bị này",
+    "m6497bc2e8941d9": "ĐÚNG 1",
+    "m7bb0b678e34ad1": "ĐÚNG 2",
+    "m6df8318957cadd": "ĐÚNG 3",
+    "me1c1e43bd8789f": "CÒN 1"
   }
 }

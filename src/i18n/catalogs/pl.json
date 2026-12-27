@@ -2325,7 +2325,8 @@
     "m335d6709e64eb1": "Jeśli pozostawisz opcję WŁ., to własne lub zmienione pytanie zostanie przesłane operatorowi jako propozycja do publikacji.",
     "m6f88f1fbc14121": "Dane odtwarzania sesji: 30 dni; zbiorcze dane kliknięć, mapy cieplne i ulubione sesje: do 9 miesięcy",
     "mb1da4b5d9cd86d": "Do 80 znaków. Nie podawaj imienia i nazwiska, szkoły, identyfikatora w mediach społecznościowych ani innych danych umożliwiających identyfikację.",
-    "m208b1a45d7ea25": "Adres URL mógł się zmienić lub strona została usunięta. Wybierz grę na stronie głównej.",
+    "m33384e416fbd1d": "Adres URL mógł się zmienić lub strona została usunięta. Quiz możesz utworzyć na stronie głównej.",
+    "m31e573a603a84f": "Dokąd przejść",
     "m235ada6631204a": "Wyrażono zgodę na przesłanie pytań, ale nie było nowych ani zmienionych pytań do sprawdzenia.",
     "m8d72fdf6549286": "Co dobrze znasz: omówienie odpowiedzi to nowy początek, a do odkrycia pozostało jeszcze wiele.",
     "m270c056879a536": "Co dobrze znasz: trafnie odczytujesz „{0}” — tu widać Twoją spostrzegawczość.",
@@ -2404,7 +2405,7 @@
     "m87536f77d38086": "Dobrze rozumiesz tę osobę, zostało jedno odkrycie.\nTa ostatnia odpowiedź może rozpocząć nową rozmowę.",
     "mb8d08128411ee4": "Pierwsza odpowiedź pasowała idealnie.\nIm więcej rozmawiacie, tym lepiej się zrozumiecie.",
     "m7269ddfe327ffa": "Quiz został utworzony, ale proponowane pytania nie zostały przesłane, ponieważ wykryto możliwe dane osobowe.",
-    "m052ddad04b785e": "Nie znaleziono szukanej strony. Utwórz standardowy quiz lub quiz do transmisji LIVE na stronie głównej.",
+    "m22d230e0f220be": "Nie znaleziono szukanej strony. Quiz możesz utworzyć na stronie głównej.",
     "mdbae90996bad54": "Strona podsumowująca informacje o operatorze, cenach, metodach płatności i możliwościach płatnych funkcji.",
     "m4b1a6bbf3c17d7": "Przed użyciem płatnych funkcji skonsultuj się z opiekunem i nigdy nie używaj cudzej karty bez pozwolenia.",
     "m91615ba0fe9b4e": "Wiele już rozumiesz, ale są jeszcze odkrycia. Cieszcie się też dwoma zaskakującymi odpowiedziami.",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Przy każdym pytaniu dotknij kolorowego przycisku z odpowiedzią, którą według ciebie wybrał autor quizu.",
     "ma544c665d5c4f1": "Na końcu zobaczysz, ile odpowiedzi trafiłeś, oraz wynik każdego pytania.",
     "m6d971a7305e2f9": "Po ukończeniu twoja nazwa wyświetlana i wynik automatycznie trafiają na tablicę zrozumienia tego quizu. Jeśli spróbujesz ponownie na tym samym urządzeniu, zostanie najlepszy wynik.",
-    "mecc3353180b19e": "Przyciskiem „Zgadnij też moje odpowiedzi” możesz zrobić własny quiz z tymi samymi lub nowymi pytaniami.",
+    "m14250391d4ea7c": "Przyciskiem „Zgadnij też moje odpowiedzi” możesz zrobić własny quiz z tymi samymi pytaniami. Jeśli wolisz inne, wybierz „Utwórz z nowymi pytaniami”.",
     "m54a2dd7d411a32": "Po odpowiedziach: ekran organizatora",
     "m9cd3b17bfae2d6": "Na urządzeniu autora quizu pojawia się ekran organizatora ze stanem udziału, tablicą zrozumienia i odpowiedziami wszystkich w jednym miejscu.",
     "m5b3093c7ed83da": "Gdy co najmniej dwie osoby odpowiedzą na wszystkie pytania, pojawią się pytania, od których łatwo zacząć rozmowę. To nie ranking — funkcja pomaga znaleźć tematy do rozmowy po porównaniu odpowiedzi.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Spróbuj innej odpowiedzi",
     "m5ffaa2a25986e4": "Część pytań z tego zestawu jest sprawdzana, więc inne pytania uzupełnią go do 10. Możesz edytować każde pytanie i opcję.",
     "m6f3443ca32a164": "Menu",
-    "meb2e3c8415b3c3": "Niech ktoś inny odpowie na tym urządzeniu"
+    "meb2e3c8415b3c3": "Niech ktoś inny odpowie na tym urządzeniu",
+    "m6497bc2e8941d9": "1 TRAFIENIE",
+    "m7bb0b678e34ad1": "2 TRAFIENIA",
+    "m6df8318957cadd": "3 TRAFIENIA",
+    "me1c1e43bd8789f": "JESZCZE 1"
   }
 }

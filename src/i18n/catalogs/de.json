@@ -1469,7 +1469,8 @@
     "m6cb78ab1c6bdad": "AKTUALISIEREN",
     "md092a6d4224045": "Spiel wird aktualisiert",
     "m937d7571c36cef": "Verständnisboard wird aktualisiert …",
-    "m208b1a45d7ea25": "Die URL wurde möglicherweise geändert oder die Seite entfernt. Wähle dein Spiel auf der Startseite.",
+    "m33384e416fbd1d": "Die URL wurde möglicherweise geändert oder die Seite entfernt. Auf der Startseite kannst du ein Quiz erstellen.",
+    "m31e573a603a84f": "Wohin jetzt?",
     "mb7f3ebc4636dc0": "URL senden und jederzeit antworten",
     "m8a77bf881bf6b1": "Nutze aktuelle Aktivitäten, um eine Frage zu deinem Quiz hinzuzufügen.",
     "m9edfccf06fb87c": "Dieselben 10 Fragen verwenden – jetzt bin ich der Ersteller",
@@ -1681,7 +1682,7 @@
     "m0f7ec6590a510c": "Kontaktformular",
     "mab7ed8d6369b14": "Deine Anfrage",
     "mc466949d319f82": "Was würdest du gern in deiner Lunchbox finden?",
-    "m052ddad04b785e": "Die gesuchte Seite wurde nicht gefunden. Erstelle auf der Startseite ein normales oder LIVE-Quiz.",
+    "m22d230e0f220be": "Die gesuchte Seite wurde nicht gefunden. Auf der Startseite kannst du ein Quiz erstellen.",
     "md16d59c9275883": "Was würdest du auf einem Fest kaufen?",
     "me0cbac625908e4": "Komödie",
     "m200771fe064922": "Zeichnen",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Tippe bei jeder Frage auf den farbigen Button der Antwort, die die erstellende Person deiner Meinung nach gewählt hat.",
     "ma544c665d5c4f1": "Am Ende siehst du, wie viele Fragen du richtig hattest, und für jede Frage, ob sie richtig oder falsch war.",
     "m6d971a7305e2f9": "Nach dem Abschluss erscheinen dein Anzeigename und deine Punktzahl automatisch auf dem Verständnis-Board des Quiz. Spielst du auf demselben Gerät erneut, bleibt deine Bestpunktzahl stehen.",
-    "mecc3353180b19e": "Mit „Errate auch meine Antworten“ kannst du selbst ein Quiz mit denselben oder neuen Fragen erstellen.",
+    "m14250391d4ea7c": "Mit „Errate auch meine Antworten“ kannst du selbst ein Quiz mit denselben Fragen erstellen. Für andere Fragen wähle „Mit neuen Fragen erstellen“.",
     "m54a2dd7d411a32": "Nach dem Auflösen: der Bildschirm für Veranstalter",
     "m9cd3b17bfae2d6": "Auf dem Gerät der erstellenden Person erscheint ein Veranstalter-Bildschirm mit Teilnahmestatus, Verständnis-Board und allen Antworten an einem Ort.",
     "m5b3093c7ed83da": "Haben mindestens zwei Personen alle Fragen beantwortet, werden Fragen angezeigt, die sich gut als Gesprächsanlass eignen. Es geht nicht um eine Rangliste, sondern darum, nach dem Auflösen Gesprächsstoff zu finden.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Andere Antwort probieren",
     "m5ffaa2a25986e4": "Einige Fragen dieses Pakets werden gerade geprüft, daher wird mit anderen Fragen auf 10 aufgefüllt. Jede Frage und Antwortmöglichkeit kann bearbeitet werden.",
     "m6f3443ca32a164": "Menü",
-    "meb2e3c8415b3c3": "Jemand anderes antwortet auf diesem Gerät"
+    "meb2e3c8415b3c3": "Jemand anderes antwortet auf diesem Gerät",
+    "m6497bc2e8941d9": "1 TREFFER",
+    "m7bb0b678e34ad1": "2 TREFFER",
+    "m6df8318957cadd": "3 TREFFER",
+    "me1c1e43bd8789f": "NOCH 1"
   }
 }

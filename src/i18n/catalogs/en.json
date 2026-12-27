@@ -1497,7 +1497,8 @@
     "mda96d809da8764": "Connecting to Stripe…",
     "meacfa7e3ee4d33": "Credit card payments through Stripe",
     "m967a59f0ded8b4": "Could not open Stripe checkout. Please try again.",
-    "m208b1a45d7ea25": "The URL may have changed or the page may have been removed. Choose the game you want from the home page.",
+    "m33384e416fbd1d": "The URL may have changed or the page may have been removed. You can create a quiz from the home page.",
+    "m31e573a603a84f": "Where to go next",
     "mb7f3ebc4636dc0": "Send a URL and answer whenever you like",
     "m0d5223132fb533": "Like the web Standard and LIVE modes, this card game values conversations sparked by comparing answers more than competing over correct answers.",
     "m889cd7549c3e32": "YouTube, Instagram, Stripe, and other external services have their own terms of use, age requirements, and privacy policies. If these provisions differ from external service conditions, follow the stricter age, consent, and safety requirements. These provisions and",
@@ -1554,7 +1555,7 @@
     "mab7ed8d6369b14": "Your inquiry",
     "md34dcdb802d580": "Sushi",
     "mc466949d319f82": "What would you be happy to find in your lunchbox?",
-    "m052ddad04b785e": "The page you are looking for could not be found. Create a standard or LIVE streaming quiz from the home page.",
+    "m22d230e0f220be": "The page you are looking for could not be found. You can create a quiz from the home page.",
     "md16d59c9275883": "What would you buy at a festival?",
     "me0cbac625908e4": "Comedy",
     "m200771fe064922": "Drawing",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "For each question, tap the colored button for the answer you think the creator chose.",
     "ma544c665d5c4f1": "When you finish, you’ll see how many you got right, plus whether each question was right or wrong.",
     "m6d971a7305e2f9": "When you finish, your display name and score are added to that quiz’s Understanding Board automatically. If you try again on the same device, your best score is kept.",
-    "mecc3353180b19e": "With “Guess my answers too”, you can make your own quiz with the same questions or new ones.",
+    "m14250391d4ea7c": "With “Guess my answers too”, you can make your own quiz with the same questions. For different questions, choose “Create with new questions”.",
     "m54a2dd7d411a32": "After the answers: the organizer screen",
     "m9cd3b17bfae2d6": "The creator’s device shows an organizer screen with participation status, the Understanding Board and everyone’s answers in one place.",
     "m5b3093c7ed83da": "Once two or more people have answered every question, questions that make good conversation starters are shown. This isn’t for ranking — it’s for finding things to talk about after checking answers.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Try another answer",
     "m5ffaa2a25986e4": "Some questions in this pack are under review, so other questions will fill it up to 10. You can edit every question and choice.",
     "m6f3443ca32a164": "Menu",
-    "meb2e3c8415b3c3": "Someone else answers on this device"
+    "meb2e3c8415b3c3": "Someone else answers on this device",
+    "m6497bc2e8941d9": "1 HIT",
+    "m7bb0b678e34ad1": "2 HITS",
+    "m6df8318957cadd": "3 HITS",
+    "me1c1e43bd8789f": "1 DISCOVERY"
   }
 }

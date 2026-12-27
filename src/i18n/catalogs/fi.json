@@ -1468,7 +1468,8 @@
     "m6cb78ab1c6bdad": "PÄIVITÄ",
     "md092a6d4224045": "Päivitetään peliä",
     "m937d7571c36cef": "Päivitetään tuntemustaulua…",
-    "m208b1a45d7ea25": "URL on ehkä muuttunut tai sivu poistettu. Valitse peli etusivulta.",
+    "m33384e416fbd1d": "URL on ehkä muuttunut tai sivu poistettu. Voit luoda visan etusivulta.",
+    "m31e573a603a84f": "Mihin seuraavaksi",
     "mb7f3ebc4636dc0": "Lähetä URL ja vastaa milloin haluat",
     "m8a77bf881bf6b1": "Lisää yksi kysymys visaasi viimeaikaisen toiminnan perusteella.",
     "m9edfccf06fb87c": "Käytä samoja 10 kysymystä — nyt minä olen tekijä",
@@ -1680,7 +1681,7 @@
     "m0f7ec6590a510c": "Yhteydenottolomake",
     "mab7ed8d6369b14": "Yhteydenottosi",
     "mc466949d319f82": "Mikä ilahduttaisi lounasrasiassasi?",
-    "m052ddad04b785e": "Sivua ei löytynyt. Luo tavallinen tai LIVE-visa etusivulta.",
+    "m22d230e0f220be": "Sivua ei löytynyt. Voit luoda visan etusivulta.",
     "md16d59c9275883": "Mitä ostaisit festivaalilla?",
     "me0cbac625908e4": "Komedia",
     "m200771fe064922": "Piirtäminen",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Napauta jokaisessa kysymyksessä sen vastauksen värillistä painiketta, jonka uskot visan tekijän valinneen.",
     "ma544c665d5c4f1": "Lopuksi näet, montako osui oikein, sekä jokaisen kysymyksen tuloksen.",
     "m6d971a7305e2f9": "Kun olet valmis, näyttönimesi ja pisteesi lisätään automaattisesti visan ymmärryslistalle. Jos yrität uudelleen samalla laitteella, paras tuloksesi jää voimaan.",
-    "mecc3353180b19e": "”Arvaa myös minun vastaukseni” -painikkeella voit tehdä oman visan samoilla tai uusilla kysymyksillä.",
+    "m14250391d4ea7c": "”Arvaa myös minun vastaukseni” -painikkeella voit tehdä oman visan samoilla kysymyksillä. Jos haluat muita kysymyksiä, valitse ”Luo uusilla kysymyksillä”.",
     "m54a2dd7d411a32": "Vastausten jälkeen: järjestäjän näkymä",
     "m9cd3b17bfae2d6": "Visan tekijän laitteella näkyy järjestäjän näkymä, jossa ovat osallistumistilanne, ymmärryslista ja kaikkien vastaukset yhdessä paikassa.",
     "m5b3093c7ed83da": "Kun vähintään kaksi henkilöä on vastannut kaikkiin kysymyksiin, näytetään kysymyksiä, joista on helppo aloittaa keskustelu. Tarkoitus ei ole kilpailla sijoituksista vaan löytää puheenaiheita vastausten vertailun jälkeen.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Kokeile toista vastausta",
     "m5ffaa2a25986e4": "Osa paketin kysymyksistä on tarkistettavana, joten muut kysymykset täydentävät sen 10:een. Voit muokata jokaista kysymystä ja vaihtoehtoa.",
     "m6f3443ca32a164": "Valikko",
-    "meb2e3c8415b3c3": "Anna toisen vastata tällä laitteella"
+    "meb2e3c8415b3c3": "Anna toisen vastata tällä laitteella",
+    "m6497bc2e8941d9": "1 OIKEIN",
+    "m7bb0b678e34ad1": "2 OIKEIN",
+    "m6df8318957cadd": "3 OIKEIN",
+    "me1c1e43bd8789f": "VIELÄ 1"
   }
 }

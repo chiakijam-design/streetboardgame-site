@@ -1469,7 +1469,8 @@
     "m6cb78ab1c6bdad": "OPPDATER",
     "md092a6d4224045": "Oppdaterer spillet",
     "m937d7571c36cef": "Oppdaterer forståelsesbrettet…",
-    "m208b1a45d7ea25": "URL-en kan være endret eller siden fjernet. Velg spillet på forsiden.",
+    "m33384e416fbd1d": "URL-en kan være endret eller siden fjernet. Du kan lage en quiz fra forsiden.",
+    "m31e573a603a84f": "Gå videre",
     "mb7f3ebc4636dc0": "Send en URL og svar når du vil",
     "m8a77bf881bf6b1": "Bruk nylig aktivitet til å legge til ett spørsmål i quizen din.",
     "m9edfccf06fb87c": "Bruk de samme 10 spørsmålene — nå er jeg skaperen",
@@ -1681,7 +1682,7 @@
     "m0f7ec6590a510c": "Kontaktskjema",
     "mab7ed8d6369b14": "Henvendelsen din",
     "mc466949d319f82": "Hva ville du bli glad for i matboksen?",
-    "m052ddad04b785e": "Siden kunne ikke finnes. Lag en standard- eller LIVE-quiz fra forsiden.",
+    "m22d230e0f220be": "Siden kunne ikke finnes. Du kan lage en quiz fra forsiden.",
     "md16d59c9275883": "Hva ville du kjøpe på en festival?",
     "me0cbac625908e4": "Komedie",
     "m200771fe064922": "Tegne",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Trykk ved hvert spørsmål på den fargede knappen for svaret du tror quizlageren valgte.",
     "ma544c665d5c4f1": "Til slutt ser du hvor mange du fikk riktig, og om hvert spørsmål var riktig eller feil.",
     "m6d971a7305e2f9": "Når du er ferdig, legges visningsnavnet og poengsummen din automatisk på quizens forståelsestavle. Prøver du igjen fra samme enhet, beholdes den beste poengsummen.",
-    "mecc3353180b19e": "Med «Gjett svarene mine også» kan du lage din egen quiz med de samme eller nye spørsmål.",
+    "m14250391d4ea7c": "Med «Gjett svarene mine også» kan du lage din egen quiz med de samme spørsmålene. Vil du bruke andre, velger du «Lag med nye spørsmål».",
     "m54a2dd7d411a32": "Etter svarene: arrangørskjermen",
     "m9cd3b17bfae2d6": "På quizlagerens enhet vises en arrangørskjerm med deltakerstatus, forståelsestavlen og alles svar samlet.",
     "m5b3093c7ed83da": "Når to eller flere har svart på alle spørsmålene, vises spørsmål som egner seg til å starte en prat. Det handler ikke om rangering, men om å finne noe å snakke om etter at svarene er sammenlignet.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Prøv et annet svar",
     "m5ffaa2a25986e4": "Noen av pakkens spørsmål blir gjennomgått, så andre spørsmål fyller opp til 10. Du kan redigere hvert spørsmål og alternativ.",
     "m6f3443ca32a164": "Meny",
-    "meb2e3c8415b3c3": "La en annen svare på denne enheten"
+    "meb2e3c8415b3c3": "La en annen svare på denne enheten",
+    "m6497bc2e8941d9": "1 RIKTIG",
+    "m7bb0b678e34ad1": "2 RIKTIGE",
+    "m6df8318957cadd": "3 RIKTIGE",
+    "me1c1e43bd8789f": "1 IGJEN"
   }
 }

@@ -1090,8 +1090,8 @@
       ]
     },
     {
-      "id": "mecc3353180b19e",
-      "source": "「私のことも当ててみて」から、同じ問題か新しい問題で、今度は自分がクイズを作れます。",
+      "id": "m14250391d4ea7c",
+      "source": "「私のことも当ててみて」から、同じ問題で、今度は自分がクイズを作れます。別の問題で作るときは「新しいお題で作る」を選びます。",
       "contexts": [
         "prototype_app.jsx"
       ]
@@ -10717,8 +10717,15 @@
       ]
     },
     {
-      "id": "m208b1a45d7ea25",
-      "source": "URLが変わったか、ページが削除された可能性があります。トップページから遊びたいゲームを選んでください。",
+      "id": "m33384e416fbd1d",
+      "source": "URLが変わったか、ページが削除された可能性があります。トップページから理解度診断を作れます。",
+      "contexts": [
+        "404.html:body"
+      ]
+    },
+    {
+      "id": "m31e573a603a84f",
+      "source": "404ページからの移動先",
       "contexts": [
         "404.html:body"
       ]
@@ -12408,8 +12415,8 @@
       ]
     },
     {
-      "id": "m052ddad04b785e",
-      "source": "お探しのページは見つかりませんでした。トップページから通常版またはライブ配信版のクイズを作れます。",
+      "id": "m22d230e0f220be",
+      "source": "お探しのページは見つかりませんでした。トップページから理解度診断を作れます。",
       "contexts": [
         "404.html:description"
       ]
@@ -25123,6 +25130,34 @@
       "source": "この端末で別の人が答える",
       "contexts": [
         "challenge_game.js"
+      ]
+    },
+    {
+      "id": "m6497bc2e8941d9",
+      "source": "1 HIT",
+      "contexts": [
+        "src/challenge/result.js"
+      ]
+    },
+    {
+      "id": "m7bb0b678e34ad1",
+      "source": "2 HITS",
+      "contexts": [
+        "src/challenge/result.js"
+      ]
+    },
+    {
+      "id": "m6df8318957cadd",
+      "source": "3 HITS",
+      "contexts": [
+        "src/challenge/result.js"
+      ]
+    },
+    {
+      "id": "me1c1e43bd8789f",
+      "source": "1 DISCOVERY",
+      "contexts": [
+        "src/challenge/result.js"
       ]
     }
   ]

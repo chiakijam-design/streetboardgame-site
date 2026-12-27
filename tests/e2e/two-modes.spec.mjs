@@ -782,6 +782,9 @@ test('出題者画面は共有を先頭にし、順位を使わず問題別の�
   await expect(insights.locator('[data-insight-kind] .challenge-choice-counts li')).toHaveCount(15);
   await expect(insights).toContainText('1人（25%）');
   await expect(insights).toContainText('3人（75%）');
+  // 2026-12-28：パソコンで選択肢の文字の場所が13〜18pxしかなく、1文字ずつ縦に並んで人数と重なっていた
+  const narrowest = () => insights.locator('[data-insight-kind] .challenge-choice-counts li').evaluateAll((items) => Math.min(...items.map((item) => item.querySelector('span').clientWidth)));
+  expect(await narrowest()).toBeGreaterThan(100);
   expect(await page.evaluate(() => {
     const insightsElement = document.querySelector('[data-testid="host-conversation-insights"]');
     const shareElement = document.querySelector('[data-testid="challenge-share-screen"]');

@@ -137,6 +137,18 @@ footer a {
   }
 }
 
+/* 2026-12-28：「だいだい」が長い4言語（uk は12文字）は、5列を同じ幅にすると色名が枠の外へ出る。
+   名前の長さに合わせて列の幅を分け、すき間を詰めて、どの幅でも折らずに枠の中へ収める */
+:where(html[lang="uk"], html[lang="pl"], html[lang="hu"], html[lang="ru"]) .challenge-color-choices {
+  grid-template-columns: repeat(5, auto) !important;
+  gap: 2px !important;
+}
+
+:where(html[lang="uk"], html[lang="pl"], html[lang="hu"], html[lang="ru"]) .challenge-color-choice span {
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+}
+
 .challenge-answer-pad-heading small,
 .challenge-answer-pad > p,
 .challenge-choice small,
