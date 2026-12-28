@@ -2325,7 +2325,8 @@
     "m335d6709e64eb1": "Pokud ponecháte ZAPNUTO, tato vlastní nebo upravená otázka bude odeslána provozovateli jako návrh ke zveřejnění.",
     "m6f88f1fbc14121": "Data rekonstrukce relací 30 dní; souhrny kliknutí, teplotní mapy a oblíbené relace až 9 měsíců",
     "mb1da4b5d9cd86d": "Až 80 znaků. Neuvádějte celé jméno, školu, ID na sociálních sítích ani jiné identifikační údaje.",
-    "m208b1a45d7ea25": "URL se mohla změnit nebo byla stránka odstraněna. Vyberte si hru na úvodní stránce.",
+    "m33384e416fbd1d": "URL se mohla změnit nebo byla stránka odstraněna. Kvíz můžete vytvořit na úvodní stránce.",
+    "m31e573a603a84f": "Kam dál",
     "m235ada6631204a": "Souhlasili jste s odesláním otázek, ale nebyly žádné nové ani upravené otázky ke kontrole.",
     "m8d72fdf6549286": "Co jste dobře znali: rozbor odpovědí je nový začátek a stále je co objevovat.",
     "m270c056879a536": "Co jste dobře znali: správně jste odhadli „{0}“ — ukázali jste svůj pozorovací talent.",
@@ -2404,7 +2405,7 @@
     "m87536f77d38086": "Dobře jim rozumíte, zbývá jeden objev.\nPoslední odpověď může začít nový rozhovor.",
     "mb8d08128411ee4": "První odpověď se dokonale shodovala.\nČím více si povídáte, tím lépe si porozumíte.",
     "m7269ddfe327ffa": "Kvíz byl vytvořen, ale navržené otázky nebyly odeslány, protože byly zjištěny možné osobní údaje.",
-    "m052ddad04b785e": "Hledaná stránka nebyla nalezena. Na úvodní stránce vytvořte standardní kvíz nebo kvíz pro přenos LIVE.",
+    "m22d230e0f220be": "Hledaná stránka nebyla nalezena. Kvíz můžete vytvořit na úvodní stránce.",
     "mdbae90996bad54": "Stránka shrnující provozovatele, ceny, platební metody a obsah placených funkcí.",
     "m4b1a6bbf3c17d7": "Před použitím placených funkcí se poraďte s opatrovníkem a nikdy nepoužívejte cizí kartu bez svolení.",
     "m91615ba0fe9b4e": "Hodně už rozumíte, ale je ještě co objevit. Užijte si i dvě překvapivé odpovědi.",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "U každé otázky klepněte na barevné tlačítko odpovědi, kterou podle vás zvolil autor kvízu.",
     "ma544c665d5c4f1": "Na konci uvidíte, kolik jste uhodli, a u každé otázky, zda byla správně, nebo špatně.",
     "m6d971a7305e2f9": "Po dokončení se vaše zobrazované jméno a skóre automaticky zobrazí na tabuli porozumění daného kvízu. Když to zkusíte znovu ze stejného zařízení, zůstane nejlepší skóre.",
-    "mecc3353180b19e": "Tlačítkem „Hádej také moje odpovědi“ můžete vytvořit vlastní kvíz se stejnými nebo novými otázkami.",
+    "m14250391d4ea7c": "Tlačítkem „Hádej také moje odpovědi“ můžete vytvořit vlastní kvíz se stejnými otázkami. Pro jiné otázky zvolte „Vytvořit s novými otázkami“.",
     "m54a2dd7d411a32": "Po odpovědích: obrazovka pořadatele",
     "m9cd3b17bfae2d6": "Na zařízení autora kvízu se zobrazí obrazovka pořadatele se stavem účasti, tabulí porozumění a odpověďmi všech na jednom místě.",
     "m5b3093c7ed83da": "Jakmile dva nebo více lidí odpoví na všechny otázky, zobrazí se otázky, které se hodí k zahájení rozhovoru. Nejde o žebříček, ale o nalezení témat k hovoru po porovnání odpovědí.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Zkusit jinou odpověď",
     "m5ffaa2a25986e4": "Některé otázky této sady se kontrolují, proto se doplní jinými otázkami na 10. Můžete upravit každou otázku i možnost.",
     "m6f3443ca32a164": "Menu",
-    "meb2e3c8415b3c3": "Ať odpoví někdo jiný na tomto zařízení"
+    "meb2e3c8415b3c3": "Ať odpoví někdo jiný na tomto zařízení",
+    "m6497bc2e8941d9": "1 SHODA",
+    "m7bb0b678e34ad1": "2 SHODY",
+    "m6df8318957cadd": "3 SHODY",
+    "me1c1e43bd8789f": "JEŠTĚ 1"
   }
 }

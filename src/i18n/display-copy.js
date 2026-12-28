@@ -19,14 +19,37 @@ export function editedQuestionValue(value, original, translate) {
   return edited === String(translate(original)).trim() ? original : edited;
 }
 
+// 2026-12-28：句読点・閉じる括弧を行の頭に、開く括弧を行の最後に置かない（「…、」の「、」だけが次の行の頭に出ていた）。
+// 前に空白があって後ろに文字が続くもの（“ ¿ など）と開く括弧は後ろの語へ、ほかの記号は前の語へ付ける。
+function joinPunctuation(segments) {
+  const units = [];
+  let opening = '';
+  segments.forEach((segment, index) => {
+    const next = segments[index + 1];
+    const touchesNext = next !== undefined && next.trim() && !/^\p{P}/u.test(next);
+    const afterSpace = !units.length || !units.at(-1).trim();
+    if (/^\p{P}+$/u.test(segment)) {
+      if (touchesNext && (afterSpace || opening || /^[\p{Ps}\p{Pi}]/u.test(segment))) { opening += segment; return; }
+      if (units.length > 1 && afterSpace && !opening) units.splice(-2, 2, units.at(-2) + units.at(-1) + segment);
+      else if (units.length && !opening) units[units.length - 1] += segment;
+      else opening += segment;
+      return;
+    }
+    units.push(opening + segment);
+    opening = '';
+  });
+  if (opening) units.push(opening);
+  return units;
+}
+
 // Preserve all copy while choosing word boundaries for scripts that have them.
 // The drawing layer fits long lines to its available width; no text is omitted.
 export function wrapLocalizedText(text, locale, maxLines) {
   const value = String(text || '').replace(/\s+/g, ' ').trim();
   if (!value) return [];
-  const segments = typeof Intl.Segmenter === 'function'
+  const segments = joinPunctuation(typeof Intl.Segmenter === 'function'
     ? [...new Intl.Segmenter(locale, { granularity: 'word' }).segment(value)].map((part) => part.segment)
-    : value.split(/(\s+)/);
+    : value.split(/(\s+)/));
   const target = Math.ceil(Array.from(value).length / maxLines);
   const lines = [];
   let line = '';

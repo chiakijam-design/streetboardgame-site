@@ -1460,7 +1460,8 @@
     "m6cb78ab1c6bdad": "ACTUALISER",
     "md092a6d4224045": "Actualisation du jeu",
     "m937d7571c36cef": "Actualisation du tableau…",
-    "m208b1a45d7ea25": "L'URL a peut-être changé ou la page a été supprimée. Choisissez un jeu depuis l'accueil.",
+    "m33384e416fbd1d": "L'URL a peut-être changé ou la page a été supprimée. Vous pouvez créer un quiz depuis l’accueil.",
+    "m31e573a603a84f": "Où aller ensuite",
     "mb7f3ebc4636dc0": "Envoyez un lien et répondez quand vous voulez",
     "m8a77bf881bf6b1": "Ajoutez une question à partir de l'activité récente.",
     "m9edfccf06fb87c": "Utiliser les mêmes 10 questions — à moi de créer",
@@ -1695,7 +1696,7 @@
     "m9663a193ebe351": "Fourniture d'images originales haute qualité, téléchargements acheteurs et nouveaux téléchargements",
     "mab7ed8d6369b14": "Votre demande",
     "mc466949d319f82": "Que seriez-vous heureux de trouver dans votre déjeuner ?",
-    "m052ddad04b785e": "Page introuvable. Créez un quiz standard ou LIVE depuis l'accueil.",
+    "m22d230e0f220be": "Page introuvable. Vous pouvez créer un quiz depuis l’accueil.",
     "md16d59c9275883": "Qu'achèteriez-vous à une fête ?",
     "me0cbac625908e4": "Comédie",
     "m200771fe064922": "Dessin",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Pour chaque question, touchez le bouton de couleur de la réponse que la personne qui a créé le quiz a choisie selon vous.",
     "ma544c665d5c4f1": "À la fin, vous voyez combien de bonnes réponses vous avez, ainsi que le résultat de chaque question.",
     "m6d971a7305e2f9": "Une fois terminé, votre nom affiché et votre score apparaissent automatiquement sur le tableau de compréhension du quiz. Si vous réessayez depuis le même appareil, votre meilleur score est conservé.",
-    "mecc3353180b19e": "Avec « Devine aussi mes réponses », vous pouvez faire votre propre quiz avec les mêmes questions ou de nouvelles.",
+    "m14250391d4ea7c": "Avec « Devine aussi mes réponses », vous pouvez faire votre propre quiz avec les mêmes questions. Pour en utiliser d’autres, choisissez « Créer avec de nouvelles questions ».",
     "m54a2dd7d411a32": "Après les réponses : l’écran de l’organisateur",
     "m9cd3b17bfae2d6": "L’appareil de la personne qui a créé le quiz affiche un écran d’organisateur qui regroupe la participation, le tableau de compréhension et les réponses de chacun.",
     "m5b3093c7ed83da": "Quand au moins deux personnes ont répondu à toutes les questions, des questions propices à la conversation s’affichent. Ce n’est pas un classement : c’est pour trouver de quoi parler après avoir comparé les réponses.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Essayer une autre réponse",
     "m5ffaa2a25986e4": "Certaines questions de ce pack sont en cours de vérification ; d'autres questions compléteront jusqu'à 10. Toutes les questions et choix sont modifiables.",
     "m6f3443ca32a164": "Menu",
-    "meb2e3c8415b3c3": "Faire répondre quelqu’un d’autre sur cet appareil"
+    "meb2e3c8415b3c3": "Faire répondre quelqu’un d’autre sur cet appareil",
+    "m6497bc2e8941d9": "1 JUSTE",
+    "m7bb0b678e34ad1": "2 JUSTES",
+    "m6df8318957cadd": "3 JUSTES",
+    "me1c1e43bd8789f": "ENCORE 1"
   }
 }

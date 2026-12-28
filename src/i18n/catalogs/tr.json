@@ -2591,7 +2591,8 @@
     "m6f88f1fbc14121": "Oturum yeniden oluşturma verileri 30 gün; tıklama toplamları, ısı haritaları ve favori oturumlar en fazla 9 ay",
     "ma0435704552359": "Görsel bu cihazda oluşturulur. Adın ve sonuç görselin ayrıca sunucuda saklanmaz.",
     "mb1da4b5d9cd86d": "En fazla 80 karakter. Tam ad, okul, sosyal medya kimliği veya diğer tanımlayıcı bilgileri ekleme.",
-    "m208b1a45d7ea25": "URL değişmiş veya sayfa kaldırılmış olabilir. Ana sayfadan istediğin oyunu seç.",
+    "m33384e416fbd1d": "URL değişmiş veya sayfa kaldırılmış olabilir. Ana sayfadan quiz oluşturabilirsin.",
+    "m31e573a603a84f": "Nereye gitmek istersin?",
     "m91e59d3bf248bd": "Quizin oluşturuldu, ancak ağ hatası nedeniyle aday sorular gönderilemedi.",
     "m4b1a6bbf3c17d7": "Ücretli özelliklerden önce velinle görüş, başkasının kartını izinsiz asla kullanma.",
     "m940a518b7d6534": "Hakları ihlal etme veya özellikle küçükler olmak üzere kullanıcıların güvenliğine zarar verme riski makul olan diğer içerik",
@@ -2612,7 +2613,7 @@
     "m6e75bc51fcdcee": "LIVE yayıncısı olarak kaydolmak istiyorum.\n\nYayın hizmeti:\nYayın hesabı/kanal URL'si:\nKullanım amacı:",
     "mb5ad674287ef74": "Ad, e-posta, mesaj, IP adresi, Cookie verileri, sayfalar, yönlendiren, cihaz bilgileri ve hata/güvenlik günlükleri.",
     "mdadc5b04dd4560": "streetboardgame.com Japonya Belirli Ticari İşlemler Kanunu Madde 11 kapsamında açıklama talebi",
-    "m052ddad04b785e": "Aradığın sayfa bulunamadı. Ana sayfadan normal veya LIVE yayın quizi oluştur.",
+    "m22d230e0f220be": "Aradığın sayfa bulunamadı. Ana sayfadan quiz oluşturabilirsin.",
     "mc79478191c3662": "Ücretsiz quiz oluştur, katılım URL ve QR kodlarını paylaş, 10 cevabı karşılaştır ve değerlendirme raporlarını gör.",
     "m4ce29fe4d25967": "Veliler çocuklarının bilgilerinin açıklanması, düzeltilmesi, durdurulması veya silinmesini şuradan isteyebilir:",
     "m1c0d57cccaca0b": "Kullanımı anlama, kesintilerden kurtarma, yetkisiz erişimi tespit ve kalite/güvenliği iyileştirme",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Her soruda, quizi hazırlayanın seçtiğini düşündüğünüz cevabın renkli düğmesine dokunun.",
     "ma544c665d5c4f1": "Sonunda kaç doğru yaptığınızı ve her sorunun doğru mu yanlış mı olduğunu görürsünüz.",
     "m6d971a7305e2f9": "Bitirdiğinizde görünen adınız ve puanınız otomatik olarak o quizin anlama panosuna eklenir. Aynı cihazdan tekrar denerseniz en yüksek puanınız kalır.",
-    "mecc3353180b19e": "“Benim yanıtlarımı da tahmin et” ile aynı veya yeni sorularla kendi quizinizi yapabilirsiniz.",
+    "m14250391d4ea7c": "“Benim yanıtlarımı da tahmin et” ile aynı sorularla kendi quizini yapabilirsin. Başka sorular için “Yeni sorularla oluştur” seçeneğini kullan.",
     "m54a2dd7d411a32": "Cevaplardan sonra: düzenleyici ekranı",
     "m9cd3b17bfae2d6": "Quizi hazırlayanın cihazında katılım durumunu, anlama panosunu ve herkesin cevaplarını bir arada gösteren düzenleyici ekranı açılır.",
     "m5b3093c7ed83da": "İki veya daha fazla kişi tüm soruları cevapladığında, sohbet başlatmaya uygun sorular gösterilir. Bu sıralama için değil, cevaplar karşılaştırıldıktan sonra konuşacak konu bulmak içindir.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Başka bir cevap dene",
     "m5ffaa2a25986e4": "Bu paketin bazı soruları inceleniyor, bu yüzden diğer sorularla 10’a tamamlanacak. Her soruyu ve seçeneği düzenleyebilirsin.",
     "m6f3443ca32a164": "Menü",
-    "meb2e3c8415b3c3": "Bu cihazda başka biri yanıtlasın"
+    "meb2e3c8415b3c3": "Bu cihazda başka biri yanıtlasın",
+    "m6497bc2e8941d9": "1 DOĞRU",
+    "m7bb0b678e34ad1": "2 DOĞRU",
+    "m6df8318957cadd": "3 DOĞRU",
+    "me1c1e43bd8789f": "1 KALDI"
   }
 }

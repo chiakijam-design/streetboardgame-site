@@ -1469,7 +1469,8 @@
     "m6cb78ab1c6bdad": "BIJWERKEN",
     "md092a6d4224045": "Spel bijwerken",
     "m937d7571c36cef": "Inzichtbord bijwerken…",
-    "m208b1a45d7ea25": "De URL kan zijn veranderd of de pagina verwijderd. Kies je spel op de homepage.",
+    "m33384e416fbd1d": "De URL kan zijn veranderd of de pagina verwijderd. Op de homepage kun je een quiz maken.",
+    "m31e573a603a84f": "Waar wil je heen?",
     "mb7f3ebc4636dc0": "Stuur een URL en antwoord wanneer je wilt",
     "m8a77bf881bf6b1": "Gebruik recente activiteit om één vraag aan je quiz toe te voegen.",
     "m9edfccf06fb87c": "Dezelfde 10 vragen gebruiken — nu ben ik de maker",
@@ -1681,7 +1682,7 @@
     "m0f7ec6590a510c": "Contactformulier",
     "mab7ed8d6369b14": "Je vraag",
     "mc466949d319f82": "Wat zou je graag in je lunchbox vinden?",
-    "m052ddad04b785e": "De gezochte pagina is niet gevonden. Maak vanaf de startpagina een gewone quiz of een LIVE-quiz.",
+    "m22d230e0f220be": "De gezochte pagina is niet gevonden. Op de homepage kun je een quiz maken.",
     "md16d59c9275883": "Wat zou je op een festival kopen?",
     "me0cbac625908e4": "Komedie",
     "m200771fe064922": "Tekenen",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Tik bij elke vraag op de gekleurde knop van het antwoord dat de maker volgens jou heeft gekozen.",
     "ma544c665d5c4f1": "Aan het eind zie je hoeveel je er goed had en per vraag of die goed of fout was.",
     "m6d971a7305e2f9": "Als je klaar bent, komen je weergavenaam en score automatisch op het begripsbord van die quiz. Probeer je het opnieuw op hetzelfde apparaat, dan blijft je beste score staan.",
-    "mecc3353180b19e": "Met ‘Raad ook mijn antwoorden’ maak je zelf een quiz met dezelfde of nieuwe vragen.",
+    "m14250391d4ea7c": "Met ‘Raad ook mijn antwoorden’ maak je zelf een quiz met dezelfde vragen. Wil je andere vragen, kies dan ‘Maken met nieuwe vragen’.",
     "m54a2dd7d411a32": "Na de antwoorden: het scherm voor de organisator",
     "m9cd3b17bfae2d6": "Op het apparaat van de maker verschijnt een organisatorscherm met de deelnamestatus, het begripsbord en ieders antwoorden bij elkaar.",
     "m5b3093c7ed83da": "Zodra twee of meer mensen alle vragen hebben beantwoord, verschijnen vragen die goed zijn om een gesprek mee te beginnen. Het gaat niet om een ranglijst, maar om gespreksstof na het vergelijken van de antwoorden.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Probeer een ander antwoord",
     "m5ffaa2a25986e4": "Sommige vragen van dit pakket worden nagekeken, dus andere vragen vullen het aan tot 10. Je kunt elke vraag en keuze bewerken.",
     "m6f3443ca32a164": "Menu",
-    "meb2e3c8415b3c3": "Iemand anders laten antwoorden op dit apparaat"
+    "meb2e3c8415b3c3": "Iemand anders laten antwoorden op dit apparaat",
+    "m6497bc2e8941d9": "1 GOED",
+    "m7bb0b678e34ad1": "2 GOED",
+    "m6df8318957cadd": "3 GOED",
+    "me1c1e43bd8789f": "NOG 1"
   }
 }

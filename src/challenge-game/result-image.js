@@ -5,6 +5,7 @@ import { isPerfectResult } from '../challenge/perfect.js';
 import { themeForCards } from '../challenge/theme-packs.js';
 import { createStoryCanvas } from '../platform/storyImage.js';
 import { wrapLocalizedText } from '../i18n/display-copy.js';
+import { resultScoreLabel } from '../i18n/result-label-copy.js';
 import { isEnglish, languagePrefix, currentLocale, translateText, protectUserCopy } from '../i18n/runtime.js';
 import { localizedCanvasContext } from '../i18n/canvas-copy.js';
 import { loadQRCode } from '../platform/qr-loader.js';
@@ -149,7 +150,9 @@ async function createChallengeResultCanvas(result) {
   context.fillStyle = tier.tagColor;
   context.font = '900 21px "Noto Sans JP", sans-serif';
   context.textAlign = 'center';
-  context.fillText(tier.tag, 848, 125);
+  // 日英以外は訳した札の長さがまちまちなので、枠の中に収める
+  if (['ja', 'en'].includes(currentLocale)) context.fillText(tier.tag, 848, 125);
+  else context.fillText(tier.tag, 848, 125, 152);
 
   context.fillStyle = '#fff8f1';
   resultRoundRect(context, 140, 248, 800, 344, 30);
@@ -164,9 +167,12 @@ async function createChallengeResultCanvas(result) {
   context.fillStyle = tier.perfect ? '#a87400' : '#ec4683';
   context.font = '700 31px "Noto Sans JP", sans-serif';
   context.textAlign = 'left';
-  const scoreLabelLines = isEnglish
+  // 2026-12-28：日英以外は、その言語の言い方で出す（英語の「○○ on」のままだった）。名前の入った行なので、このあとの訳の対象から外す
+  const localizedLabel = resultScoreLabel(currentLocale, participantName, creatorName);
+  if (localizedLabel) protectUserCopy(localizedLabel);
+  const scoreLabelLines = localizedLabel || (isEnglish
     ? [`${participantName} on`, `${creatorName}’s quiz`]
-    : theme ? [`${participantName}さんの`, `${creatorName}さん`, theme.word] : [`${participantName}さんの`, `${creatorName}さん理解度`];
+    : theme ? [`${participantName}さんの`, `${creatorName}さん`, theme.word] : [`${participantName}さんの`, `${creatorName}さん理解度`]);
   drawResultLines(context, scoreLabelLines, 202, theme ? 298 : 326, theme ? 40 : 42, 420);
 
   context.shadowColor = '#191919';

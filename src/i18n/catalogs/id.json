@@ -2616,7 +2616,8 @@
     "m4b1a6bbf3c17d7": "Konsultasikan dengan wali sebelum menggunakan fitur berbayar, dan jangan gunakan kartu orang lain tanpa izin.",
     "m92483e7a3d147b": "Gunakan gambar hasil dan laporan ulasan jawaban untuk membicarakan alasan kecocokan dan hal yang mengejutkan.",
     "m0532508c1426b3": "Saat menerima permintaan sah berdasarkan hukum dari pengadilan, polisi, kantor pajak, atau otoritas publik lainnya",
-    "m208b1a45d7ea25": "URL mungkin berubah atau halaman dihapus. Pilih permainan yang kamu inginkan dari beranda.",
+    "m33384e416fbd1d": "URL mungkin berubah atau halaman dihapus. Kamu bisa membuat kuis dari beranda.",
+    "m31e573a603a84f": "Lanjut ke mana",
     "m2ca159af018299": "Jangan buat konten seksual, perundungan, serangan terhadap penampilan, diskriminatif, mengancam, atau ilegal.",
     "mac4fd337048c7b": "hanya konten yang diajukan untuk kemungkinan publikasi yang dapat diedit, disetujui, dan ditampilkan di pustaka bersama.",
     "mf96bc77a23f5f7": "Pesan dukungan disembunyikan karena pelanggaran ketentuan, hukum, keselamatan, laporan, atau moderasi streamer",
@@ -2629,7 +2630,7 @@
     "m40fa2b67cc23a6": "LIVE dibuat, tetapi kandidat pertanyaan untuk publikasi tidak dapat dikirim karena kesalahan koneksi.",
     "mb5ad674287ef74": "nama, email, pesan, alamat IP, data Cookie, halaman, perujuk, informasi perangkat, serta log kesalahan/keamanan.",
     "m6e75bc51fcdcee": "Saya ingin mendaftar sebagai streamer LIVE.\n\nLayanan streaming:\nURL akun/kanal streaming:\nTujuan penggunaan:",
-    "m052ddad04b785e": "Halaman yang kamu cari tidak ditemukan. Buat kuis standar atau siaran LIVE dari beranda.",
+    "m22d230e0f220be": "Halaman yang kamu cari tidak ditemukan. Kamu bisa membuat kuis dari beranda.",
     "m4ce29fe4d25967": "Wali dapat meminta pengungkapan, koreksi, penghentian penggunaan, atau penghapusan informasi anak mereka melalui",
     "m4f2eae7b3e3738": "Menjelaskan informasi yang dikumpulkan, visibilitas, tujuan, pihak yang ditugaskan, jangka waktu penyimpanan, dan pilihan pengguna.",
     "mc79478191c3662": "Buat kuis, bagikan URL bergabung dan kode QR, bandingkan semua 10 jawaban, dan lihat laporan ulasan jawaban secara gratis.",
@@ -3095,7 +3096,7 @@
     "m86e5b2da8fa4d0": "Di setiap pertanyaan, ketuk tombol berwarna untuk jawaban yang menurutmu dipilih pembuat kuis.",
     "ma544c665d5c4f1": "Di akhir, kamu akan melihat berapa yang benar dan apakah tiap pertanyaan benar atau salah.",
     "m6d971a7305e2f9": "Setelah selesai, nama tampilan dan skormu otomatis masuk ke papan pemahaman kuis itu. Jika mencoba lagi dari perangkat yang sama, skor terbaik yang disimpan.",
-    "mecc3353180b19e": "Lewat “Tebak jawabanku juga”, kamu bisa membuat kuis sendiri dengan pertanyaan yang sama atau yang baru.",
+    "m14250391d4ea7c": "Lewat “Tebak jawabanku juga”, kamu bisa membuat kuis sendiri dengan pertanyaan yang sama. Untuk pertanyaan lain, pilih “Buat dengan pertanyaan baru”.",
     "m54a2dd7d411a32": "Setelah menjawab: layar penyelenggara",
     "m9cd3b17bfae2d6": "Perangkat pembuat kuis menampilkan layar penyelenggara berisi status partisipasi, papan pemahaman, dan jawaban semua orang di satu tempat.",
     "m5b3093c7ed83da": "Setelah dua orang atau lebih menjawab semua pertanyaan, akan muncul pertanyaan yang cocok untuk memulai obrolan. Ini bukan untuk peringkat, melainkan untuk menemukan bahan obrolan setelah mencocokkan jawaban.",
@@ -3464,6 +3465,10 @@
     "mcc90dab0c07ade": "Coba jawaban lain",
     "m5ffaa2a25986e4": "Beberapa pertanyaan dalam paket ini sedang ditinjau, jadi pertanyaan lain akan melengkapinya hingga 10. Kamu dapat mengedit setiap pertanyaan dan pilihan.",
     "m6f3443ca32a164": "Menu",
-    "meb2e3c8415b3c3": "Orang lain menjawab di perangkat ini"
+    "meb2e3c8415b3c3": "Orang lain menjawab di perangkat ini",
+    "m6497bc2e8941d9": "1 BENAR",
+    "m7bb0b678e34ad1": "2 BENAR",
+    "m6df8318957cadd": "3 BENAR",
+    "me1c1e43bd8789f": "SISA 1"
   }
 }

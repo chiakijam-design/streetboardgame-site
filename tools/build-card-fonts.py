@@ -32,6 +32,9 @@ CATALOG_URL = 'https://www.streetboardgame.com/api/questions/catalog'
 DATA_FILES = [
     'prototype_common_data.js', 'prototype_english_common_data.js',
     'src/generated/library-catalog.js', 'src/challenge/packs.js', 'src/challenge/examples.js',
+    # 2026-12-28：季節のお題と○○編が抜けていて、漢字23字が別の書体で出ていた。お題のファイルを足したらここにも足す
+    # （tests/unit/card-font-coverage.test.mjs が、お題の文字が一覧にあるかを確かめる）
+    'src/challenge/seasonal-packs.js', 'src/challenge/theme-packs.js',
 ]
 BASE = (
     ''.join(chr(c) for c in range(0x20, 0x7F))
@@ -51,6 +54,10 @@ def japanese(text):
     return {c for c in text if '　' <= c <= '鿿' or '＀' <= c <= '￯'}
 
 
+def outside_ascii(text):
+    return {c for c in text if ord(c) > 0x7E}
+
+
 def card_chars(offline):
     chars = set(CHAR_LIST.read_text(encoding='utf-8').strip()) if CHAR_LIST.exists() else set()
     for name in DATA_FILES:
@@ -62,9 +69,16 @@ def card_chars(offline):
         with urllib.request.urlopen(request, timeout=30) as response:
             catalog = json.load(response)
         for question in catalog.get('questions', []):
-            chars |= japanese(question.get('title', '') + ''.join(question.get('choices', [])))
+            # みんなのお題は顔文字の Д や ω も使う
+            chars |= outside_ascii(question.get('title', '') + ''.join(question.get('choices', [])))
     chars -= set(BASE)
-    CHAR_LIST.write_text(''.join(sorted(chars)) + '\n', encoding='utf-8')
+    # 元の書体にない字（絵文字など）は一覧に入れない。端末の字で出る
+    known = TTFont(SOURCE).getBestCmap()
+    missing = {c for c in chars if ord(c) not in known}
+    if missing:
+        print('not in the source font (shown in the device font):', ' '.join(f'U+{ord(c):04X}' for c in sorted(missing)))
+    chars -= missing
+    CHAR_LIST.write_text(''.join(sorted(chars)) + '\n', encoding='utf-8', newline='\n')
     return BASE + ''.join(sorted(chars))
 
 
@@ -80,7 +94,9 @@ def home_chars():
 def build(chars, out):
     options = subset.Options()
     options.flavor = 'woff2'
-    options.layout_features = ['*']
+    # カードは横書きだけなので、縦書き用の字と表は入れない（2026-12-22 に書体を軽くしたときと同じ中身）
+    options.layout_features = []
+    options.drop_tables += ['GSUB', 'GPOS', 'GDEF', 'vhea', 'vmtx', 'prep', 'fpgm', 'cvt ']
     options.name_IDs = ['*']
     options.notdef_outline = True
     font = TTFont(SOURCE)

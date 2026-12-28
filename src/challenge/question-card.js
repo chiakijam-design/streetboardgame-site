@@ -26,13 +26,43 @@ function cardTitle(card) {
   return String(card?.title || card?.text || '');
 }
 
+// 日本語の文を2行に分ける場所（2026-12-28）。文字数の半分で切ると「休み時／間」のように語の途中で折れていたので、
+// 真ん中に近い語の区切りで折る。助詞・語尾・小さい字・句読点・数え方（3|つ）を行の頭に、開く括弧を行の最後に置かない。
+// 片方が長くなりすぎるとカードからはみ出すので、どちらの行も LINE_LIMIT 字（全角）までに収まる場所を先に選ぶ。
+const LINE_LIMIT = 15;
+const lineLength = (text) => Array.from(text).reduce((sum, char) => sum + (/[\u0020-\u007e\uff61-\uff9f]/.test(char) ? 0.55 : 1), 0);
+const FUNCTION_WORD = /^(?:[はがをにのとでもやへかねよなさてただばれるらりずくけ]|とい|から|まで|より|だけ|など|しか|でも|には|では|とは|って|たら|たり|たい|ない|なら|ます|です|した|して|する|てる|いる|ある|なる|こと|もの|とき|ため|よう|そう)$/;
+function japaneseBreak(text) {
+  const middle = Math.ceil(text.length / 2);
+  if (typeof Intl.Segmenter !== 'function') return middle;
+  let best = { cut: middle, cost: Infinity };
+  let previous = '';
+  for (const { segment, index } of new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)) {
+    if (index > 0) {
+      const [first, second] = [lineLength(text.slice(0, index)), lineLength(text.slice(index))];
+      let cost = Math.abs(first - second) + Math.max(0, first - LINE_LIMIT, second - LINE_LIMIT) * 50;
+      if (/^[\p{Pe}\p{Pf}\p{Po}\sー〜～々ぁぃぅぇぉっゃゅょァィゥェォッャュョ%％]/u.test(segment) || /[\p{Ps}\p{Pi}]$/u.test(previous)) cost += 200;
+      else if (FUNCTION_WORD.test(segment) && !/^よ[かくいり]/.test(text.slice(index)) || /^[おご]$|[0-9０-９]$/.test(previous)) cost += 100;
+      else if (/^[ぁ-ん]+$/.test(segment)) cost += /^こと/.test(segment) ? 14 : 6;
+      else if (/^(?:[日後方人]|[時事]に?)$/.test(segment) && /[うくぐすつぶむるいた]$/.test(previous)) cost += 8; // 「選ぶ／時に」
+      // 「待ち／受け」「推し／活」「テーマ／カラー」のような、ひと続きの言葉の間
+      else if (/[一-龠][きぎしちびみりいえけげせてねべめれ]$/.test(previous) && /^[一-龠]/.test(segment) || /[ァ-ヶー]$/.test(previous) && /^[ァ-ヶ]/.test(segment)) cost += 10;
+      else if (/[ァ-ヶー一-龠々]$/.test(previous)) cost += 4;
+      if (/^(?:[はがをでて]|から|たら|なら)$|に$/.test(previous)) cost -= 3;
+      if (cost < best.cost) best = { cut: index, cost };
+    }
+    previous = segment;
+  }
+  return best.cut;
+}
+
 function splitLine(value, limit, locale = 'ja') {
   const text = String(value || '').trim();
   if (text.length <= limit) return [text];
   // 2026-11-25（Gemini 見直し3）：英語も単語の区切りで折り返す（文字数の半分で切ると単語の途中で分かれていた）
   if (locale !== 'ja') return wrapLocalizedText(text, locale, 2);
-  const preferredBreak = Math.ceil(text.length / 2);
-  return [text.slice(0, preferredBreak), text.slice(preferredBreak)];
+  const cut = japaneseBreak(text);
+  return [text.slice(0, cut), text.slice(cut)];
 }
 
 function textElement(lines, { x, y, size, lineGap = 44, className = '', locale = 'ja', fitWidth = 0 }) {
