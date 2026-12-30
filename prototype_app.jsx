@@ -129,7 +129,8 @@ export function TopPage() {
         position: 'relative',
         zIndex: 1,
       }}>
-        <div style={{ width: '42%', maxWidth: 210, marginRight: -42, zIndex: 2 }}>
+        {/* 2026-12-31：絵の透明な所が左のカードにかぶさるので、押したのは下のカードへ通す */}
+        <div style={{ width: '42%', maxWidth: 210, marginRight: -42, zIndex: 2, pointerEvents: 'none' }}>
           <Girl
             variant="full"
             height={310}
@@ -239,11 +240,16 @@ function CommonCardStack() {
   return (
     <div aria-hidden="true" style={{ position: 'relative', width: '58%', maxWidth: 300, height: 215 }}>
       {cards.map(([title, choices], index) => (
-        <div
+        // 2026-12-31：カードを押す人が多いので、作る画面へのリンクにする（見た目は同じ。キーボードと読み上げは下のボタンを使う）
+        <a
           key={title}
+          href="/challenge"
+          tabIndex={-1}
           className="top-question-card"
           data-testid="top-question-card"
           style={{
+            display: 'block',
+            textDecoration: 'none',
             position: 'absolute',
             top: [22, 0, 30][index],
             left: [0, '28%', '52%'][index],
@@ -392,7 +398,7 @@ export function ChallengeGuide() {
       title: '安心して遊ぶために',
       items: [
         '名前や自作の問題には、本名・学校名・住所など個人が分かる内容を入れないでください。',
-        '自作・編集した問題は、作成時の設定がオンのままなら掲載候補として運営へ送られ、運営が編集して他の利用者へ公開することがあります。送りたくない場合は作成時にオフにしてください。',
+        '自作・編集した問題は、問題ごとに送ると選んだときだけ掲載候補として運営へ送られ、運営が編集して他の利用者へ公開することがあります。選ばなければ送られません。',
         '性的な内容、いじめ、容姿への攻撃、差別的な表現は審査の対象です。',
       ],
       link: { href: '/content-guidelines', label: 'コンテンツ・肖像権ガイドラインを見る' },
@@ -1052,7 +1058,8 @@ function ContactForm() {
   };
 
   return (
-    <form onSubmit={submit} style={{ display: 'grid', gap: 12, marginTop: 16 }}>
+    // 2026-12-31：送ったあとに次の文を書き始めたら、もう1通送れるようにする（同じ内容の二度押しは今までどおり止まる）。
+    <form onSubmit={submit} onInput={() => { if (sent) setStatus('idle'); }} style={{ display: 'grid', gap: 12, marginTop: 16 }}>
       <input type="hidden" name="_subject" value={contactSubject} />
       {(
         <>
@@ -1389,19 +1396,6 @@ function Header({ title, label }) {
   );
 }
 
-function Panel({ children, dark = false }) {
-  return (
-    <section style={{
-      padding: 16,
-      background: dark ? theme.black : theme.white,
-      color: dark ? theme.white : theme.black,
-      border: `3px solid ${theme.black}`,
-      borderRadius: 14,
-      boxShadow: '4px 4px 0 #1A1A1A',
-    }}>{children}</section>
-  );
-}
-
 function HomeLink() {
   return <a href="/" style={{ ...primaryButton(), display: 'flex', textDecoration: 'none' }}>トップページへ戻る</a>;
 }
@@ -1506,10 +1500,6 @@ function primaryButton() {
 
 function secondaryButton() {
   return { width: '100%', minHeight: 48, padding: '10px 14px', border: `2.5px solid ${theme.black}`, borderRadius: 12, background: theme.white, color: theme.black, boxShadow: `3px 3px 0 ${theme.yellow}`, fontFamily: theme.body, fontSize: 14, fontWeight: 900, lineHeight: 1.35, textAlign: 'center', cursor: 'pointer' };
-}
-
-function noticeStyle() {
-  return { margin: '8px 0 1px', padding: '9px 10px', border: `2px solid ${theme.black}`, borderRadius: 10, background: '#FFF9D7', color: theme.black, fontSize: 12, lineHeight: 1.6, textAlign: 'left', fontWeight: 900 };
 }
 
 function srOnly() {

@@ -130,7 +130,7 @@ export default {
         ['How long does the organizer link work?', 'It is stored on this device and stops working after 30 days. It shows everyone\'s answers, so do not share it.'],
         ['Do players need to install anything?', 'No. Any phone or computer browser works.'],
         ['Is there a limit on players?', 'Up to 500 people can answer one quiz.'],
-        ['What happens to questions I write?', 'If you leave the sharing setting on, your question may be sent to us as a suggestion and, after editing, added to the library for other players. Turn the setting off when you create it if you would rather keep it private.'],
+        ['What happens to questions I write?', 'They are sent to us as suggestions only if you choose to send them, question by question. After editing, we may add them to the library for other players. If you don’t choose this, they are not sent.'],
       ],
       after: ['More detail is on the [how-to-play page](/en/challenge-guide).'],
     },

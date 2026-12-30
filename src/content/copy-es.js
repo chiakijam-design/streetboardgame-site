@@ -130,7 +130,7 @@ export default {
         ['¿Cuánto dura el enlace de organizador?', 'Se guarda en este dispositivo y deja de funcionar a los 30 días. Muestra las respuestas de todos, así que no lo compartas.'],
         ['¿Los jugadores tienen que instalar algo?', 'No. Funciona en el navegador de cualquier celular o computadora.'],
         ['¿Hay límite de jugadores?', 'Hasta 500 personas pueden responder un mismo quiz.'],
-        ['¿Qué pasa con las preguntas que escribo?', 'Si dejas activada la opción para compartir, tu pregunta puede llegarnos como sugerencia y, después de editarla, sumarse a la biblioteca para otros jugadores. Si prefieres que no, desactívala al crearla.'],
+        ['¿Qué pasa con las preguntas que escribo?', 'Solo nos llegan como sugerencia si eliges enviarlas, pregunta por pregunta. Después de editarlas, podemos sumarlas a la biblioteca para otros jugadores. Si no lo eliges, no se envían.'],
       ],
       after: ['Encontrarás más detalles en la [página de cómo jugar](/es/challenge-guide).'],
     },
