@@ -1,4 +1,6 @@
 // Browser-local templates only. Answers, names and quiz capabilities never belong here.
+import { randomId } from '../core/old-browsers.js';
+
 export const PERSONAL_QUESTIONS_KEY = 'watachan:my-questions:v1';
 export const PERSONAL_QUESTIONS_LIMIT = 30;
 export const PERSONAL_HISTORY_LIMIT = 10;
@@ -54,7 +56,7 @@ export function changePersonalQuestions(storage, operation) {
         if (!operation.allowEviction) throw new Error('limit');
         items.shift();
       }
-      const id = operation.id || duplicate?.id || globalThis.crypto.randomUUID();
+      const id = operation.id || duplicate?.id || randomId();
       const previous = items[index];
       const history = previous ? JSON.stringify(questionTemplate(previous)) === JSON.stringify(template) ? previous.history
         : [questionTemplate(previous), ...previous.history].slice(0, PERSONAL_HISTORY_LIMIT) : [];

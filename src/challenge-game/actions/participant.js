@@ -4,23 +4,16 @@ import { currentLocale } from '../../i18n/runtime.js';
 import { trackAnalyticsEvent, trackGamePlay } from '../../analytics/events.js';
 import { sendShareFunnel } from '../../analytics/client-share-funnel.js';
 import { AUTOMATIC_BOARD_POLICY, quizFeedbackSoundPlayer, state, setState } from '../../../challenge_game.js';
-import { saveCurrentProgress, saveCreatorDraft, saveParticipantDraft, participantDraftKey, participantToken, saveParticipantToken, keepEarlierParticipant, removeStorage, pendingJoinKey, clearPendingJoin } from '../storage.js';
+import { saveCreatorDraft, saveParticipantDraft, participantDraftKey, participantToken, saveParticipantToken, keepEarlierParticipant, removeStorage, pendingJoinKey, clearPendingJoin } from '../storage.js';
 import { showNameRequired } from '../views/common.js';
 import { captureCreatorConsent, createChallengeRoom } from './creator.js';
 import { loadResult } from './load.js';
 import { answeredQuestionCount } from '../../challenge/length.js';
 import { cleanPlayerName } from '../../challenge/name.js';
 
-export { dailyResultAttempt, previousQuestion, answerQuestion, joinRoom, retryChallenge, startNextPerson };
+export { dailyResultAttempt, answerQuestion, joinRoom, retryChallenge, startNextPerson };
 
 let dailyResultAttempt = 0;
-
-function previousQuestion() {
-  if (state.questionIndex <= 0) return;
-  const questionIndex = state.questionIndex - 1;
-  setState({ questionIndex });
-  saveCurrentProgress({ questionIndex });
-}
 
 async function answerQuestion(choice) {
   if (state.loading || state.finishCount || !Number.isInteger(choice) || choice < 0 || choice > 4) return;
@@ -48,6 +41,9 @@ async function answerQuestion(choice) {
       return setState(next);
     }
     trackGamePlay('challenge', 'creator');
+    // 2026-12-31：作成の通信が失敗しても、最後の問題の答えが画面と下書きに残るように、送る前に入れておく。
+    state.answers = answers;
+    saveCreatorDraft(state);
     return createChallengeRoom(answers);
   }
 }

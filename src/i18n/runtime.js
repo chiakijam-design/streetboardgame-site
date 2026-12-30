@@ -52,7 +52,7 @@ export function translateText(value) {
   // The public guide is rendered again by React. Resolve its revised fixed
   // question-count copy through the existing catalog, after private-copy protection.
   if(raw.includes('1〜10問')){
-    const previous=raw.replaceAll('1〜10問','10問');
+    const previous=raw.split('1〜10問').join('10問');
     const translated=translateText(previous);
     if(translated!==previous)return translated.replace(/10/g,'1–10');
   }

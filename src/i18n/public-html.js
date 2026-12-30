@@ -74,7 +74,7 @@ export function localizePublicHtml(html, data, requestUrl, publicLocales = TARGE
   });
   if (isHome && locale !== 'ja') {
     let sampleIndex = 0;
-    output = output.replace(/(<div\b[^>]*\bdata-testid="top-question-card"[^>]*>)[\s\S]*?<p class="notebook-card-accessible-choices">([^<]*)<\/p><ol class="notebook-card-accessible-choices">([\s\S]*?)<\/ol>/g,
+    output = output.replace(/(<a\b[^>]*\bdata-testid="top-question-card"[^>]*>)[\s\S]*?<p class="notebook-card-accessible-choices">([^<]*)<\/p><ol class="notebook-card-accessible-choices">([\s\S]*?)<\/ol>/g,
       (sample, open, title, list) => {
         const choices = [...list.matchAll(/<li>([^<]*)<\/li>/g)].map((item) => decode(item[1]));
         if (choices.length !== 5) return sample;

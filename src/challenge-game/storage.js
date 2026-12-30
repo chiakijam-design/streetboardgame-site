@@ -11,7 +11,7 @@ const MANAGE_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 export { saveCurrentProgress, saveCreatorDraft, creatorDraft, saveParticipantDraft, participantDraft, participantDraftKey, participantToken, saveParticipantToken, keepEarlierParticipant, pendingJoinKey, clearPendingJoin, boardLaterItems, saveBoardLater, forgetBoardLater, saveManageRoom, keepGroupSource, groupSource, forgetManageRoom, saveRecentChallenge, paintRecentChallengeSave, manageHistory, removeStorage, challengeUrl, manageUrl, replaceManageUrl, moveAddress, watchBrowserBack, draftHasWork, earlierDrafts, keepEarlierDraft, takeEarlierDraft };
 
 function saveCurrentProgress(patch) {
-  if (state.mode === 'creator-answer' || state.mode === 'creator-edit') {
+  if (state.mode === 'creator-edit') {
     saveCreatorDraft({ ...state, ...patch });
   } else if (state.mode === 'participant-answer') {
     saveParticipantDraft({ ...state, ...patch });

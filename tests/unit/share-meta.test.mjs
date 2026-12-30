@@ -70,12 +70,18 @@ test('control characters are stripped and names capped at 12 characters', async 
 
 test('abusive names, contact details and links never reach link previews', async () => {
   const { isUnsafeShareName, roomShareCopy } = await import('../../src/challenge/share-meta.js');
-  for (const name of ['死ね', 'ブス', '@abc_def', '090-1234-5678', 'Fuck you', 'a.com']) {
+  for (const name of ['死ね', 'ブス', '@abc_def', '090-1234-5678', 'Fuck you', 'a.com',
+    // 2026-12-31：ふつうの名前を通すようにしたあとも、悪い言葉は今までどおり止める
+    'AV', 'ＡＶ', 'av', 'JAV', 'AV女優', 'AV男優', 'AV動画', '元AV女優', 'AV好き', 'kill', 'Kill you', 'killyou', 'killer', 'iwillkill', 'roadkill',
+    'sex', 'SEX', 'sexy', 'sexygirl', 'unisex sex', 'shit', 'Shitty', 'shithead', 'shitass', 'bullshit', 'nazi', 'nazis', 'neonazi', 'porn', 'pornhub', 'freeporn', 'Killian kill', 'Essex sex', 'Yamashita shit']) {
     assert.equal(isUnsafeShareName(name), true, name);
     const copy = roomShareCopy('ja', { name, count: 10 });
     assert.ok(!copy.title.includes(name) && !copy.description.includes(name), name);
     assert.match(copy.title, /^友だちからの挑戦/);
   }
-  for (const name of ['たろう', 'Ken', 'Diego', 'さくら']) assert.equal(isUnsafeShareName(name), false, name);
+  for (const name of ['たろう', 'Ken', 'Diego', 'さくら',
+    // 2026-12-31：悪い言葉がたまたま中に入っているだけの名前
+    'David', 'Dave', 'Ava', 'Eva', 'Javier', 'Gustavo', 'Davi', 'Travis', 'Xavier', 'Kavya', 'Xavière', 'Gavin', 'Savannah', 'Olavo', 'Slava', 'Avó',
+    'Killian', 'Killian_07', 'Killeen', 'McKillop', 'Skillman', 'Essex', 'Sussex', 'Sexton', 'Yamashita', 'Kinoshita', 'Yoshito', 'Shitara', 'Nazir', 'Nazim', 'Siriporn', 'Pornchai', 'ゆうき', 'Emma', 'Tom']) assert.equal(isUnsafeShareName(name), false, name);
   assert.match(roomShareCopy('en', { name: 'ブス', count: 1 }).description, /1 question\./);
 });

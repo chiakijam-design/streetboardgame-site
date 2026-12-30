@@ -27,7 +27,7 @@ const SINGULAR_FIXES = {
   it: [[/\b1 domande\b/g, '1 domanda'], [/\b1 risposte\b/g, '1 risposta']],
 };
 function numberedCopy(source, count) {
-  const text = translateText(source).replaceAll('10', String(count));
+  const text = translateText(source).split('10').join(String(count));
   if (Number(count) !== 1) return text;
   return (SINGULAR_FIXES[currentLocale] || []).reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
 }

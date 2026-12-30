@@ -75,8 +75,8 @@ function shortInviteText({ locale, creatorName, url, count, translate }) {
   if (locale === 'pt') return `Quanto você conhece ${creatorName}? ${one ? 'Adivinhe minha resposta a 1 pergunta' : `Adivinhe minhas ${count} respostas`} 👇\n${url}`;
   // 名前や住所の中の「10」は変えない（いったん印に置き換えて訳し、問題数だけを直してから戻す）
   const NAME = '\u2060N\u2060', LINK = '\u2060U\u2060';
-  const translated = singularCount(translate(buildChallengeInviteText({ creatorName: NAME, url: LINK, isEnglish: false })).replaceAll('10', String(count)), count);
-  return translated.replaceAll(NAME, creatorName).replaceAll(LINK, url);
+  const translated = singularCount(translate(buildChallengeInviteText({ creatorName: NAME, url: LINK, isEnglish: false })).split('10').join(String(count)), count);
+  return translated.split(NAME).join(creatorName).split(LINK).join(url);
 }
 
 // 1問のときに「1 questions」などにしない（主な言語の複数形を単数に）
@@ -112,7 +112,7 @@ export async function createChallengeInviteCanvas({ payload, creatorName, locale
   ctx.font = '700 38px "Noto Sans JP", sans-serif';
   ctx.fillText(payload.theme?.question || translate('私のこと、ちゃんと分かってるよね？'), 540, 700, 840);
   ctx.font = '700 30px "Noto Sans JP", sans-serif';
-  ctx.fillText(singularCount(translate('当てるより、話すための10問。').replaceAll('10', String(questionCount)), questionCount), 540, 754, 840);
+  ctx.fillText(singularCount(translate('当てるより、話すための10問。').split('10').join(String(questionCount)), questionCount), 540, 754, 840);
   const qr = documentRef.createElement('canvas');
   const QRCode = await loadQRCode();
   await QRCode.toCanvas(qr, tagShareUrl(payload.url, 'save', 'invite_qr', 'qr'), { width: 360, margin: 2, errorCorrectionLevel: 'M' });

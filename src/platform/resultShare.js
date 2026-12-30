@@ -127,6 +127,20 @@ let busy = null;
 let releaseActive = null;
 // A restored page must not retain disabled controls from a departed OS sheet.
 globalThis.window?.addEventListener('pagehide', () => releaseActive?.());
+// 2026-12-31：端末の共有の画面から返事が返らないブラウザで、ボタンが全部押せないまま残るのを防ぐ。
+// この画面に戻った（見えた・さわった）あと、数秒たっても返事がなければ解く。後から来た返事は actionToken がちがうので数えない。
+const SHARE_RETURN_MS = 3000;
+let returnTimer = 0;
+function releaseAfterReturn() {
+  if (!busy || returnTimer || globalThis.document?.visibilityState === 'hidden') return;
+  const waiting = busy;
+  returnTimer = setTimeout(() => {
+    returnTimer = 0;
+    if (busy === waiting) releaseActive?.();
+  }, SHARE_RETURN_MS);
+}
+for (const type of ['focus', 'pageshow', 'pointerdown', 'touchstart']) globalThis.window?.addEventListener(type, releaseAfterReturn, { passive: true });
+globalThis.document?.addEventListener?.('visibilitychange', releaseAfterReturn);
 export function bindResultShare(root, { getPayload, translate, beforeAction = () => true, track = () => {} }) {
   const controls = root.querySelector('[data-result-share-controls]');
   if (!controls) return;
@@ -154,6 +168,8 @@ export function bindResultShare(root, { getPayload, translate, beforeAction = ()
       if (busy !== actionToken) return;
       busy = null;
       releaseActive = null;
+      clearTimeout(returnTimer);
+      returnTimer = 0;
       if (controls.isConnected) buttons.forEach((item, index) => { item.disabled = disabled[index]; });
     };
     releaseActive = release;

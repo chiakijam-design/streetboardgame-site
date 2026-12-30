@@ -1,25 +1,40 @@
 // クイズの画面：画面のボタンと入力欄に操作を結びつける（bindEvents）。
 // 2026-12-04（作り直し W2）：challenge_game.js から中身を変えずに移した。分け方は docs/refactor/wata-split.md。
 import { answeredQuestionCount, answerGapBeforeLater } from '../challenge/length.js';
+import { copyPlainData } from '../core/old-browsers.js';
 import { bindResultShare } from '../platform/resultShare.js';
 import { challengeInvitePayload } from '../platform/inviteShare.js';
 import { currentLocale, translateText } from '../i18n/runtime.js';
 import { trackAnalyticsEvent } from '../analytics/events.js';
-import { app, state, setState, reportQuestion } from '../../challenge_game.js';
+import { app, state, setState, reportQuestion, questionShownAt } from '../../challenge_game.js';
 import { saveBoardLater, forgetBoardLater, saveRecentChallenge } from './storage.js';
 import { trackChallengeShare, trackDailyResultAction, trackNextQuiz, trackShareButtonPress } from './analytics.js';
 import { resultSharePayload } from './result-image.js';
 import { bindPersonalLibrary } from './views/personal.js';
 import { refreshBoard } from './views/board.js';
 import { startCreate, captureCreatorConsent, saveCreatorQuestionEdit, cancelCreatorQuestionEdit, skipCreatorQuestion, jumpQuestion, previousBuilderQuestion, resumeCreate, resumeEarlierDraft, deleteEarlierDraft, deleteCreatorDraft, createChallengeRoom, submitCreatorQuestionCandidates, startRoleSwap, startFreshQuiz } from './actions/creator.js';
-import { previousQuestion, answerQuestion, joinRoom, retryChallenge, startNextPerson } from './actions/participant.js';
+import { answerQuestion, joinRoom, retryChallenge, startNextPerson } from './actions/participant.js';
 import { invitationImage, invitationKey, copyValue, retryInvitationImage } from './actions/share.js';
 import { changeGroup } from './actions/group.js';
 import { refreshManageRoom, showMoreParticipants } from './actions/load.js';
 
 export { bindEvents };
 
+// 2026-12-31：二度押しの2回目が次の問題の答えになるのを防ぐ。2回目を「押し始めた」のが、次の問題が出る前か、
+// 出てから0.25秒より前なら二度押しとみなす（押し終わりで測ると、ゆっくりめの二度押しを見のがす）。
+// それより後の押しは、続けて押していても新しい答えとして受ける（前は0.4秒以内に続けて押すと、答えが入らず同じ問題に残っていた）。
+const DOUBLE_PRESS_MS = 250;
+let pressStartedAt = 0;
+let watchingPress = false;
+function watchPressStart() {
+  if (watchingPress) return;
+  watchingPress = true;
+  document.addEventListener('pointerdown', (event) => { pressStartedAt = event.timeStamp; }, { capture: true, passive: true });
+}
+const isDoublePress = (event) => event.detail > 1 && pressStartedAt - questionShownAt < DOUBLE_PRESS_MS;
+
 function bindEvents() {
+  watchPressStart();
   bindPersonalLibrary();
   document.querySelector('[data-action="reload-page"]')?.addEventListener('click', () => location.reload());
   const resultDetails = app.querySelector('[data-testid="challenge-result-details"]');
@@ -36,13 +51,14 @@ function bindEvents() {
   document.querySelector('[data-action="skip-question"]')?.addEventListener('click', skipCreatorQuestion);
   document.querySelector('[data-action="edit-question"]')?.addEventListener('click', () => {
     captureCreatorConsent();
-    const original = structuredClone(state.cards[state.questionIndex]);
+    const original = copyPlainData(state.cards[state.questionIndex]);
     const cards = state.cards.slice();
     cards[state.questionIndex] = { ...original, personalQuestion:true, personalSubmissionConsent:original.personalQuestion === true && original.personalSubmissionConsent === true };
     setState({
       cards,
       editingQuestion: true,
       editingOriginalCard: original,
+      editingOriginalAnswer: state.answers[state.questionIndex],
       error: '',
     });
     // 2026-11-21 (Codex review #18): keep the keyboard position — move into the question field.
@@ -51,7 +67,7 @@ function bindEvents() {
   document.querySelector('[data-action="custom-question"]')?.addEventListener('click', () => {
     captureCreatorConsent();
     const cards = state.cards.slice();
-    const original = structuredClone(cards[state.questionIndex]);
+    const original = copyPlainData(cards[state.questionIndex]);
     cards[state.questionIndex] = {
       id: `USR${Date.now()}${state.questionIndex}`,
       sourceId: '',
@@ -61,7 +77,7 @@ function bindEvents() {
       title: '',
       choices: ['', '', '', '', ''],
     };
-    setState({ cards, editingQuestion: true, editingOriginalCard: original, error: '' });
+    setState({ cards, editingQuestion: true, editingOriginalCard: original, editingOriginalAnswer: state.answers[state.questionIndex], error: '' });
     document.getElementById('builder-question')?.focus();
   });
   document.querySelector('[data-action="save-question-edit"]')?.addEventListener('click', saveCreatorQuestionEdit);
@@ -70,7 +86,7 @@ function bindEvents() {
   document.querySelectorAll('[data-action="builder-answer"]').forEach((button) => {
     const questionIndex = state.questionIndex;
     button.addEventListener('click', (event) => {
-      if (event.detail > 1 || state.questionIndex !== questionIndex) return;
+      if (isDoublePress(event) || state.questionIndex !== questionIndex) return;
       answerQuestion(Number(button.dataset.choice));
     });
   });
@@ -88,7 +104,6 @@ function bindEvents() {
   document.querySelector('[data-action="delete-draft"]')?.addEventListener('click', deleteCreatorDraft);
   document.querySelectorAll('[data-action="resume-earlier"]').forEach((button) => button.addEventListener('click', () => resumeEarlierDraft(Number(button.dataset.index))));
   document.querySelectorAll('[data-action="delete-earlier"]').forEach((button) => button.addEventListener('click', () => deleteEarlierDraft(Number(button.dataset.index))));
-  document.querySelector('[data-action="previous-question"]')?.addEventListener('click', previousQuestion);
   document.querySelectorAll('[data-action="jump-question"]').forEach((button) => {
     button.addEventListener('click', () => jumpQuestion(button.dataset.kind, Number(button.dataset.index)));
   });
@@ -96,11 +111,11 @@ function bindEvents() {
     const questionIndex = state.questionIndex;
     button.addEventListener('click', (event) => {
       // A fast response may render the next question before the second click lands.
-      if (event.detail > 1 || state.questionIndex !== questionIndex) return;
+      if (isDoublePress(event) || state.questionIndex !== questionIndex) return;
       answerQuestion(Number(button.dataset.choice));
     });
   });
-  document.querySelectorAll('[data-action="copy-url"], [data-action="copy-ranking"]').forEach((button) => {
+  document.querySelectorAll('[data-action="copy-url"]').forEach((button) => {
     button.addEventListener('click', () => copyValue(button));
   });
   document.querySelector('[data-action="save-recent-challenge"]')?.addEventListener('click', saveRecentChallenge);

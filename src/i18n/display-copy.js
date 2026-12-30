@@ -27,10 +27,10 @@ function joinPunctuation(segments) {
   segments.forEach((segment, index) => {
     const next = segments[index + 1];
     const touchesNext = next !== undefined && next.trim() && !/^\p{P}/u.test(next);
-    const afterSpace = !units.length || !units.at(-1).trim();
+    const afterSpace = !units.length || !units[units.length - 1].trim();
     if (/^\p{P}+$/u.test(segment)) {
       if (touchesNext && (afterSpace || opening || /^[\p{Ps}\p{Pi}]/u.test(segment))) { opening += segment; return; }
-      if (units.length > 1 && afterSpace && !opening) units.splice(-2, 2, units.at(-2) + units.at(-1) + segment);
+      if (units.length > 1 && afterSpace && !opening) units.splice(-2, 2, units[units.length - 2] + units[units.length - 1] + segment);
       else if (units.length && !opening) units[units.length - 1] += segment;
       else opening += segment;
       return;

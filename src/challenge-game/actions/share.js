@@ -18,9 +18,7 @@ async function copyValue(button) {
   const copied = await copyText(value);
   if (copied) {
     button.textContent = 'コピーしました';
-    trackChallengeShare('copy', button.dataset.action === 'copy-ranking'
-      ? 'challenge_board'
-      : 'challenge_invite');
+    trackChallengeShare('copy', 'challenge_invite');
     return;
   }
   setState({ error: 'copy-failed' });
