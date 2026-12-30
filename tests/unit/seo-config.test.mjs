@@ -69,8 +69,8 @@ test('sitemapは正規URL・正確な更新日だけを掲載する', async () =
     'https://www.streetboardgame.com/en/challenge-guide',
   ]) assert.equal(lastModifiedByUrl.get(updatedUrl), '2026-11-27', updatedUrl);
   assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/challenge'), '2026-12-22'); // 2026-12-22：参加の上限を500人に
-  // 2026-12-05（F1 Gemini 13）：英語のクイズ作成ページに英語の読みもののリンクを足した
-  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/en/challenge'), '2026-12-22');
+  // 2026-12-31：英語のクイズ作成ページの、自作のお題の扱いの答えを直した
+  assert.equal(lastModifiedByUrl.get('https://www.streetboardgame.com/en/challenge'), '2026-12-31');
   // Search-indexed locales only: ja (no prefix), en, es and pt (2026-11-15).
   assert.equal(locations.some((location) => /^https:\/\/www\.streetboardgame\.com\/(?!(?:en|es|pt)\/)[a-z]{2}(?:-[A-Za-z]+)?\//.test(location)), false);
   assert.equal(locationSet.has('https://www.streetboardgame.com/es/challenge'), true);

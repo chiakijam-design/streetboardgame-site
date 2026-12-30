@@ -47,7 +47,7 @@
 | `not-found.js` | ない住所の案内ページ（404・訳つき） |
 | `static-assets.js` | 静的なファイルとキャッシュの決まり。どの段にも当たらない住所は `assetResponse` が返す |
 
-`src/db/`：D1 の文（SQL）を表ごとに1ファイル（表の名前の `_` を `-` にした名前・作り直し W3）。`challenge-rooms.js`・`challenge-participants.js`・`challenge-question-stats.js`・`question-catalog.js`・`question-submissions.js`・`question-submission-flags.js`・`question-submission-limits.js`・`question-selection-stats.js`・`question-selection-events.js`・`question-reports.js`・`question-reporter-restrictions.js`・`question-report-rate-limits.js`。お題の表の準備は `question-schema.js`。
+`src/db/`：D1 の文（SQL）を表ごとに1ファイル（表の名前の `_` を `-` にした名前・作り直し W3）。`challenge-rooms.js`・`challenge-participants.js`・`challenge-question-stats.js`・`question-catalog.js`・`question-submissions.js`・`question-submission-flags.js`・`question-submission-limits.js`・`question-selection-stats.js`・`question-selection-events.js`・`question-reports.js`（運営が公開に戻した時刻の表 `question_report_reviews` もここで読む。書くのは `question-catalog.js`）・`question-reporter-restrictions.js`・`question-report-rate-limits.js`。お題の表の準備は `question-schema.js`。
 
 | フォルダ | 役目 |
 |---|---|
@@ -77,7 +77,7 @@
 |---|---|
 | `src/home/` | トップから作成の画面へ進む |
 | `src/platform/` | 共有・画像の保存・QR（初めて使うときに読み込む）・音・振動・端末への保存・作った人への「新しく◯人が答えました」`src/platform/new-answers.js`・アプリ版（Capacitor） |
-| `src/core/`・`src/components/` | 点数の数え方・答えの見直しの分類と、結果の答えの詳しい表示の形 |
+| `src/core/`・`src/components/` | 点数の数え方・答えの見直しの分類と、結果の答えの詳しい表示の形・古い端末にない命令の代わり `src/core/old-browsers.js` |
 | `src/product/` | 製品版（カードゲーム）の情報 |
 
 ## src/ ― 文言と読みもの
