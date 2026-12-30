@@ -1312,13 +1312,21 @@
       {
         "step": "やり直す：Aさんもう一度（まだ答えていない）",
         "request": "POST /api/challenge/rooms/<room#1>/retry",
-        "status": 409,
+        "status": 200,
         "headers": {
           "cache-control": "no-store",
           "content-type": "application/json; charset=UTF-8"
         },
         "body": {
-          "error": "answers-not-submitted"
+          "participant": {
+            "name": "Aさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": true,
+            "boardAutomatic": true,
+            "boardBestScore": 2
+          }
         }
       },
       {
@@ -3408,13 +3416,21 @@
       {
         "step": "やり直す：Aさんもう一度（まだ答えていない）",
         "request": "POST /api/challenge/rooms/<room#1>/retry",
-        "status": 409,
+        "status": 200,
         "headers": {
           "cache-control": "no-store",
           "content-type": "application/json; charset=UTF-8"
         },
         "body": {
-          "error": "answers-not-submitted"
+          "participant": {
+            "name": "Aさん",
+            "submitted": false,
+            "answerCount": 0,
+            "score": null,
+            "rankingParticipating": true,
+            "boardAutomatic": true,
+            "boardBestScore": 2
+          }
         }
       },
       {

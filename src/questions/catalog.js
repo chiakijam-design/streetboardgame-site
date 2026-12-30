@@ -1,3 +1,5 @@
+import { randomId } from '../core/old-browsers.js';
+
 export const QUESTION_VIEW_HISTORY_KEY = 'watachan:question-view-history:v1';
 const MAX_QUESTION_VIEW_HISTORY = 500;
 const QUESTION_DEVICE_KEY = 'watachan:question-device:v1';
@@ -41,10 +43,10 @@ export async function loadQuestionTrendMetrics(language = 'ja') {
       headers: { accept: 'application/json' },
       cache: 'no-store',
     });
-    if (!response.ok) return { weeklySelections: [], recentApprovals: [], liveResponses: [] };
+    if (!response.ok) return { weeklySelections: [], recentApprovals: [] };
     return await response.json();
   } catch (error) {
-    return { weeklySelections: [], recentApprovals: [], liveResponses: [] };
+    return { weeklySelections: [], recentApprovals: [] };
   }
 }
 
@@ -103,7 +105,7 @@ function getOrCreateQuestionDeviceId() {
   try {
     const current = storage.getItem(QUESTION_DEVICE_KEY);
     if (/^[A-Za-z0-9_-]{16,120}$/.test(current || '')) return current;
-    const value = crypto.randomUUID().replace(/-/g, '');
+    const value = randomId().replace(/-/g, '');
     storage.setItem(QUESTION_DEVICE_KEY, value);
     return value;
   } catch (error) {

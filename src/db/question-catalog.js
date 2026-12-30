@@ -23,6 +23,7 @@ export function readNonApprovedQuestionIds(db) {
   return db.prepare("SELECT question_id FROM question_catalog WHERE status <> 'approved'").all();
 }
 
+// 2026-12-31：上限は 1000 から 5000 へ（今は約730行）。古い行が落ちると、無効にした標準のお題が運営の画面で「採用」に見える。
 export function readQuestionCatalogForOperations(db) {
   return db.prepare(`
       SELECT q.question_id, q.source_kind, q.source_ref, q.title, q.category, q.choices_json, q.status,
@@ -32,7 +33,7 @@ export function readQuestionCatalogForOperations(db) {
         (SELECT MAX(reported_at) FROM question_reports r WHERE r.question_id = q.question_id) AS last_reported_at
       FROM question_catalog q
       ORDER BY q.updated_at DESC
-      LIMIT 1000
+      LIMIT 5000
     `).all();
 }
 
@@ -70,7 +71,23 @@ export function approvedQuestionCatalogInsertStatement(db, questionId, sourceRef
     `).bind(questionId, sourceRef, title, category, choicesJson, useChallenge, useLive, createdAt, updatedAt, submissionId, questionId);
 }
 
-export function saveQuestionCatalogRow(db, questionId, sourceKind, sourceRef, title, category, choicesJson, status, useChallenge, useLive, createdAt, updatedAt) {
+// 2026-12-31：運営の画面が読んだときの更新時刻（expectedUpdatedAt）と今の行がちがえば保存しない（変わった行は0）。
+// 読んだあとに通報で隠れたお題を、開いたままの画面の保存で気づかずに公開へ戻さないため。
+// 更新時刻を送ってこない古い画面からは、隠れたお題を公開に戻す保存だけを断る。表にない標準のお題は 0。
+const SAVE_ALLOWED = `(question_catalog.updated_at = ? OR (? IS NULL
+        AND (question_catalog.status <> 'quarantined' OR ? <> 'approved')))`;
+
+// 運営が公開に戻した時刻を残す（保存と同じ一括の中で、保存より先に流す）。通報はこの時刻より後のものだけを数える。
+export function questionReportReviewStatement(db, questionId, status, reviewedAt, expectedUpdatedAt) {
+  return db.prepare(`
+    INSERT INTO question_report_reviews (question_id, reviewed_at)
+    SELECT question_id, ? FROM question_catalog
+    WHERE question_id = ? AND status <> 'approved' AND ? = 'approved' AND ${SAVE_ALLOWED}
+    ON CONFLICT(question_id) DO UPDATE SET reviewed_at = excluded.reviewed_at
+  `).bind(reviewedAt, questionId, status, expectedUpdatedAt, expectedUpdatedAt, status);
+}
+
+export function saveQuestionCatalogStatement(db, questionId, sourceKind, sourceRef, title, category, choicesJson, status, useChallenge, useLive, createdAt, updatedAt, expectedUpdatedAt) {
   return db.prepare(`
     INSERT INTO question_catalog
       (question_id, source_kind, source_ref, title, category, choices_json, status,
@@ -89,7 +106,9 @@ export function saveQuestionCatalogRow(db, questionId, sourceKind, sourceRef, ti
       quarantine_reason = CASE WHEN excluded.status = 'quarantined' THEN question_catalog.quarantine_reason ELSE '' END,
       previous_status = CASE WHEN excluded.status = 'quarantined' THEN question_catalog.previous_status ELSE '' END,
       updated_at = excluded.updated_at
-  `).bind(questionId, sourceKind, sourceRef, title, category, choicesJson, status, useChallenge, useLive, createdAt, updatedAt).run();
+    WHERE ${SAVE_ALLOWED}
+  `).bind(questionId, sourceKind, sourceRef, title, category, choicesJson, status, useChallenge, useLive, createdAt, updatedAt,
+    expectedUpdatedAt, expectedUpdatedAt, status);
 }
 
 export function readQuestionCatalogRowForOperations(db, questionId) {

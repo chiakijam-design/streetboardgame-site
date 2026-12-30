@@ -15,7 +15,8 @@ export async function recordQuestionSelections(env, cards, mode, now = Date.now(
   if (!await ensureQuestionTrendSchema(env)) return false;
   const questionIds = [...new Set((cards || [])
     .map((card) => String(card?.sourceId || card?.id || ''))
-    .filter((id) => QUESTION_ID_PATTERN.test(id)))];
+    // 2026-12-31：自作・編集のお題（USR…）は毎回ちがう番号で、だれの集計にも出ないので数えない
+    .filter((id) => QUESTION_ID_PATTERN.test(id) && !id.startsWith('USR')))];
   if (!questionIds.length) return false;
   const normalizedMode = mode === 'live' ? 'live' : 'challenge';
   const weekStart = startOfJstWeek(now);
@@ -32,10 +33,12 @@ export async function recordQuestionSelections(env, cards, mode, now = Date.now(
 
 export async function getQuestionTrendMetrics(env, language = 'ja', now = Date.now()) {
   if (!await ensureQuestionTrendSchema(env)) {
-    return { weeklySelections: [], recentApprovals: [], liveResponses: [] };
+    return { weeklySelections: [], recentApprovals: [] };
   }
   const weekStart = startOfJstWeek(now);
   const english = language === 'en';
+  // 2026-12-31：「新着」は追加した日の順（前は直した日の順で、古いお題の誤字を直すと新着に出た）。
+  // 運営がはじめて直した標準のお題は、足した日が分からないので 0 で入っていて、ここには出ない（src/questions/api.js）
   const [weeklyResult, recentResult] = await Promise.all([
     env.REMOTE_DB.prepare(`
       SELECT question_id, SUM(selected_count) AS selected_count
@@ -46,14 +49,14 @@ export async function getQuestionTrendMetrics(env, language = 'ja', now = Date.n
       LIMIT 30
     `).bind(weekStart).all(),
     env.REMOTE_DB.prepare(`
-      SELECT question_id, updated_at AS added_at
+      SELECT question_id, created_at AS added_at
       FROM question_catalog
-      WHERE status = 'approved'
+      WHERE status = 'approved' AND created_at > 0
         AND (
           (? = 1 AND (question_id LIKE 'CUSEN%' OR question_id LIKE 'EN%'))
           OR (? = 0 AND question_id NOT LIKE 'CUSEN%' AND question_id NOT LIKE 'EN%')
         )
-      ORDER BY updated_at DESC, question_id ASC
+      ORDER BY created_at DESC, question_id ASC
       LIMIT 30
     `).bind(english ? 1 : 0, english ? 1 : 0).all(),
   ]);
@@ -66,8 +69,6 @@ export async function getQuestionTrendMetrics(env, language = 'ja', now = Date.n
       questionId: String(row.question_id),
       addedAt: Math.max(0, Number(row.added_at) || 0),
     })),
-    // LIVE was removed on 2026-11-15; there are no live answer distributions.
-    liveResponses: [],
   };
 }
 
@@ -98,25 +99,7 @@ export function buildRecentQuestionGroups(cards, metrics = {}, limit = 4) {
   const recent = takeCards((metrics.recentApprovals || [])
     .sort((left, right) => Number(right.addedAt) - Number(left.addedAt)));
 
-  const liveSplit = takeCards((metrics.liveResponses || [])
-    .map((row) => ({ ...row, ...liveSplitDetails(row.optionCounts) }))
-    .filter((row) => row.totalAnswers >= 3 && row.activeChoices >= 2)
-    .sort((left, right) => right.diversity - left.diversity
-      || right.totalAnswers - left.totalAnswers));
-
-  return { weekly, lowSkip, recent, liveSplit };
-}
-
-export function liveSplitDetails(optionCounts) {
-  const counts = Array.from({ length: 5 }, (_, index) => (
-    Math.max(0, Number(optionCounts?.[index]) || 0)
-  ));
-  const totalAnswers = counts.reduce((sum, count) => sum + count, 0);
-  const activeChoices = counts.filter((count) => count > 0).length;
-  const diversity = totalAnswers
-    ? 1 - counts.reduce((sum, count) => sum + (count / totalAnswers) ** 2, 0)
-    : 0;
-  return { optionCounts: counts, totalAnswers, activeChoices, diversity };
+  return { weekly, lowSkip, recent };
 }
 
 export async function ensureQuestionTrendSchema(env) {

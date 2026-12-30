@@ -9,11 +9,13 @@ export function insertQuestionReport(db, reportId, questionId, reason, detail, r
   `).bind(reportId, questionId, reason, detail, reportedAt, ipHash).run();
 }
 
+// 2026-12-31：運営が公開に戻したあとに届いた通報だけを数える（前は、見直しずみの古い通報でまた隠れていた）。
 export function countQuestionReports(db, questionId) {
   return db.prepare(`
     SELECT COUNT(DISTINCT ip_hash) AS report_count,
       SUM(CASE WHEN reason IN ('personal-information','sexual-content','bullying','discrimination') THEN 1 ELSE 0 END) AS serious_count
-    FROM question_reports WHERE question_id = ?
+    FROM question_reports WHERE question_id = ?1
+      AND reported_at > COALESCE((SELECT reviewed_at FROM question_report_reviews WHERE question_id = ?1), 0)
   `).bind(questionId).first();
 }
 

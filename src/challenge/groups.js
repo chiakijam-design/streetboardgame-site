@@ -50,7 +50,8 @@ export async function leaveGroup(env, code) {
 // D1 のないとき（手元の試し用サーバー）だけ
 async function kvQuizzes(env, code, now) {
   const own = (await env.CHALLENGE_KV.get(kvKey(code), { type: 'json' })) || {};
-  const codes = own.group ? (await env.CHALLENGE_KV.get(kvKey(own.group), { type: 'json' }))?.codes || [] : own.codes || [];
+  const joined = own.group ? (await env.CHALLENGE_KV.get(kvKey(own.group), { type: 'json' }))?.codes || [] : [];
+  const codes = [...new Set([...joined, ...(own.codes || [])])];
   const rooms = await Promise.all(codes.filter((item) => item !== code).slice(0, GROUP_LIST_LIMIT)
     .map(async (item) => [item, await env.CHALLENGE_KV.get(`challenge:${item}`, { type: 'json' })]));
   return rooms.filter(([, room]) => room && Number(room.expiresAt) > now)

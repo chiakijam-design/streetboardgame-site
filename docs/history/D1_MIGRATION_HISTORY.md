@@ -71,3 +71,7 @@ ledger now represents which current files have been realized.
 ## 2026-12-24
 
 - `migrations/0037_challenge_group_links.sql`：「この仲間のクイズ」の印の表 `challenge_group_links`（クイズの番号・仲間のもとの番号・日時だけ）を足した。足すだけで、既存の表は変えていない。本番には書き出しで控えを取ってから `wrangler d1 migrations apply --remote` で当てた。
+
+## 2026-12-31
+
+- `migrations/0038_question_report_reviews.sql`：運営がお題を公開に戻した時刻の表 `question_report_reviews`（お題の番号・時刻だけ）を足す。通報の数は、この時刻より後の分だけを数える。足すだけで、既存の表は変えない。サーバーも同じ文（`CREATE TABLE IF NOT EXISTS`）で用意するので、Worker の出し直しと当てる順番はどちらが先でもよい。

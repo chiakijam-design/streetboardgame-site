@@ -9,7 +9,7 @@ import { ensureQuestionSchema } from '../db/question-schema.js';
 import { questionSubmissionInsertStatement, readPendingQuestionSubmissionsPage, readQuestionSubmissionsForOperations, countPendingQuestionSubmissions, readQuestionSubmissionForReview, questionSubmissionReviewStatement } from '../db/question-submissions.js';
 import { questionSubmissionFlagsInsertStatement } from '../db/question-submission-flags.js';
 import { isSubmissionSourceMode, sourceModeLanguage, catalogIdPrefix, catalogIdLanguage } from './question-language.js';
-import { readPublicQuestionCatalog, readNonApprovedQuestionIds, readQuestionCatalogForOperations, readQuestionCatalogReportTarget, quarantineQuestionCatalogRow, approvedQuestionCatalogInsertStatement, saveQuestionCatalogRow, readQuestionCatalogRowForOperations } from '../db/question-catalog.js';
+import { readPublicQuestionCatalog, readNonApprovedQuestionIds, readQuestionCatalogForOperations, readQuestionCatalogReportTarget, quarantineQuestionCatalogRow, approvedQuestionCatalogInsertStatement, questionReportReviewStatement, saveQuestionCatalogStatement, readQuestionCatalogRowForOperations } from '../db/question-catalog.js';
 import { readQuestionSelectionStats, addQuestionSelectionStatAfterInsert, readQuestionSelectionStatsForOperations } from '../db/question-selection-stats.js';
 import { insertQuestionSelectionEventWithinLimit, readQuestionSelectionEventKey } from '../db/question-selection-events.js';
 import { insertQuestionReport, countQuestionReports, readQuestionReportsForOperations } from '../db/question-reports.js';
@@ -357,7 +357,7 @@ async function reportCatalogQuestion(request, env, questionId) {
       metadata: { questionId, reason, reportCount, seriousCount },
     }).catch(() => {});
   }
-  return json({ questionId, duplicate, reportCount, quarantined: quarantine });
+  return json({ questionId, duplicate, reportCount, quarantined: quarantine || current.status === 'quarantined' });
 }
 
 async function listQuestionReports(env) {
@@ -469,7 +469,9 @@ async function saveCatalogQuestion(request, env, questionId) {
   const sourceRef = sanitizeShortText(body.sourceRef, 80) || questionId;
   const status = normalizeCatalogStatus(body.status);
   const now = Date.now();
-  await saveQuestionCatalogRow(
+  // 2026-12-31：画面が読んだときの更新時刻。送ってこない古い画面は null（隠れたお題を公開に戻す保存だけ断る）
+  const expectedUpdatedAt = Number.isFinite(body.updatedAt) ? body.updatedAt : null;
+  const saved = await env.REMOTE_DB.batch([questionReportReviewStatement(env.REMOTE_DB, questionId, status, now, expectedUpdatedAt), saveQuestionCatalogStatement(
     env.REMOTE_DB,
     questionId,
     sourceKind,
@@ -480,9 +482,12 @@ async function saveCatalogQuestion(request, env, questionId) {
     status,
     status === 'approved' ? 1 : 0,
     status === 'approved' ? 1 : 0,
+    // 標準のお題をはじめて直したときの行。足した日ではないので「新着」に出さない（2026-12-31）
+    sourceKind === 'static' ? 0 : now,
     now,
-    now,
-  );
+    expectedUpdatedAt,
+  )]);
+  if (Number(saved?.[1]?.meta?.changes || 0) < 1) throw apiError('question-catalog-conflict', 409);
   return json({ question: await catalogQuestionForOperations(env, questionId) });
 }
 
@@ -525,8 +530,9 @@ function normalizeSourceMode(value) {
 }
 
 function normalizeCatalogStatus(value) {
-  if (value === 'held' || value === 'disabled' || value === 'quarantined') return value;
-  return 'approved';
+  // 2026-12-31：知らない値・抜けた値は断る（前は「採用（公開）」として保存していた）
+  if (['approved', 'held', 'disabled', 'quarantined'].includes(value)) return value;
+  throw apiError('question-status-invalid', 400);
 }
 
 function sanitizeShortText(value, maxLength) {
