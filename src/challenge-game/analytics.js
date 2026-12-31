@@ -62,7 +62,7 @@ function currentAdCandidate() {
   trackLibraryBrowse();
   if (state.loading || state.editingQuestion) return null;
   const blocking = {
-    isCreatingQuestions: ['creator-edit', 'creator-answer'].includes(state.mode),
+    isCreatingQuestions: state.mode === 'creator-edit',
     isAnsweringQuestions: state.mode === 'participant-answer',
   };
   if (state.mode === 'result' && state.result) {

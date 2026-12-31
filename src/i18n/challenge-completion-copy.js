@@ -44,11 +44,11 @@ export function challengeCompletionCopy(locale, count, maximum = 10) {
   const copy = CHALLENGE_COMPLETION_COPY[locale] || CHALLENGE_COMPLETION_COPY.en;
   let label = count === 0 ? copy.zero : count === 1 ? copy.one : copy.other;
   if (locale === 'ar' && count === 2) label = 'إنشاء اختبار من سؤالين';
-  let help = copy.help.replaceAll('{max}', String(maximum));
+  let help = copy.help.split('{max}').join(String(maximum));
   // A role swap can have a one-question ceiling; do not promise more questions.
-  if (maximum === 1 && !['ja', 'ko', 'zh-Hans', 'zh-Hant'].includes(locale)) help = copy.one.replaceAll('{count}', '1') + '.';
+  if (maximum === 1 && !['ja', 'ko', 'zh-Hans', 'zh-Hant'].includes(locale)) help = copy.one.split('{count}').join('1') + '.';
   if (locale === 'ar' && maximum === 2) help = 'يمكنك البدء بسؤال واحد وإضافة سؤال آخر.';
-  return {label: label.replaceAll('{count}', String(count)), help};
+  return {label: label.split('{count}').join(String(count)), help};
 }
 
 // 2026-11-22（Gemini 見直し6）：途中の問題を飛ばした・直したあと、後ろに答えた問題が残っているときの案内（後ろを黙って消さない）
@@ -88,5 +88,5 @@ zh-Hans|选择Q{n}的答案后，可连同后面的题目一起完成。
 zh-Hant|選擇Q{n}的答案後，可連同後面的題目一起完成。`;
 export const CHALLENGE_GAP_COPY = Object.freeze(Object.fromEntries(gapRows.split(String.fromCharCode(10)).map(row => { const [locale, text] = row.split('|'); return [locale, text]; })));
 export function challengeGapCopy(locale, questionNumber) {
-  return (CHALLENGE_GAP_COPY[locale] || CHALLENGE_GAP_COPY.en).replaceAll('{n}', String(questionNumber));
+  return (CHALLENGE_GAP_COPY[locale] || CHALLENGE_GAP_COPY.en).split('{n}').join(String(questionNumber));
 }

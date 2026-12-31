@@ -427,6 +427,8 @@ async function retryChallenge(request, env, code) {
   const participant = await readParticipant(env, code, token, room);
   if (!participant) return jsonResponse({ error: 'participant-forbidden' }, 403);
   if (participant.completedAt == null) {
+    // 2026-12-31：再挑戦は始まったのに返事だけ途切れて、押し直したとき。まだ1問も答えていなければ、同じ成功の返事を返す
+    if (!participant.answers?.length) return jsonResponse({ participant: publicParticipant(participant) });
     return jsonResponse({ error: 'answers-not-submitted' }, 409);
   }
 

@@ -73,7 +73,6 @@
         window.scrollTo({ left: 0, top, behavior: 'auto' });
         verifyTimer = window.setTimeout(() => {
           if (isViewportShifted()) {
-            document.dispatchEvent(new CustomEvent('watachan:save-before-viewport-reload'));
             resetButton.textContent = '再読み込みして復元中…';
             window.setTimeout(() => window.location.reload(), 80);
             return;

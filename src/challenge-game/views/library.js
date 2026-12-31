@@ -55,8 +55,8 @@ function libraryView() {
         ${packs.map((pack, packIndex) => {
           const cards = questionCatalogReady ? questionPackCards(allCards, pack.slug, isEnglish, QUESTION_COUNT) : [];
           return `<article class="challenge-library-card challenge-pack-card" data-pack="${escapeHtml(pack.slug)}">
-              <img src="${escapeHtml(pack.image)}" width="640" height="360" loading="${packIndex === 0 ? 'eager' : 'lazy'}" fetchpriority="${packIndex === 0 ? 'high' : 'auto'}" decoding="async"
-                alt="${escapeHtml(isEnglish ? currentLocale === 'en' ? pack.title + ' illustration' : translateText(pack.title) : pack.title + 'のイメージ画像')}">
+              <a class="challenge-pack-image" href="${languagePrefix}/challenge?pack=${encodeURIComponent(pack.slug)}" tabindex="-1"><img src="${escapeHtml(pack.image)}" width="640" height="360" loading="${packIndex === 0 ? 'eager' : 'lazy'}" fetchpriority="${packIndex === 0 ? 'high' : 'auto'}" decoding="async"
+                alt="${escapeHtml(isEnglish ? currentLocale === 'en' ? pack.title + ' illustration' : translateText(pack.title) : pack.title + 'のイメージ画像')}"></a><!-- 2026-12-31：絵を押しても、下のボタンと同じくこの10問で作る画面へ進む -->
             <div class="challenge-pack-copy">
               <span class="challenge-pack-count">10問パック</span>
               <h2>${['ja', 'en', 'es', 'pt'].includes(currentLocale) ? `<a href="${languagePrefix}/challenge/library/${encodeURIComponent(pack.slug)}" style="color:inherit;text-decoration:underline;text-underline-offset:.18em">${escapeHtml(pack.title)}</a>` : escapeHtml(pack.title)}</h2><!-- 2026-11-22（Gemini 見直し24）：題からパックの詳しいページ（会話のネタ・送り方）へ -->

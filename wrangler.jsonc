@@ -5,7 +5,7 @@
   "compatibility_date": "2025-01-01",
   "main": "./_worker.js",
   // Workers / Durable Objectsの例外ログを保存する。Invocation LogsはリクエストURLを含むため、
-  // 遠隔プレイの権限クエリを保存しないよう無効化する。重大イベントはD1とWebhookへ全件記録する。
+  // 遠隔プレイの権限クエリを保存しないよう無効化する。重大イベントも Workers のログだけに残す（src/ops/events.js。D1 や Webhook へは送らない）。
   "observability": {
     "enabled": true,
     "logs": {

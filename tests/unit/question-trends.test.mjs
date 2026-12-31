@@ -5,7 +5,6 @@ import test from 'node:test';
 import {
   buildRecentQuestionGroups,
   getQuestionTrendMetrics,
-  liveSplitDetails,
   recordQuestionSelections,
   startOfJstWeek,
 } from '../../src/questions/trends.js';
@@ -73,23 +72,11 @@ test('採用済みカードだけから4分類を作り、無効IDは結果へ�
       { questionId: 'Q2', addedAt: 200 },
       { questionId: 'Q1', addedAt: 100 },
     ],
-    liveResponses: [
-      { questionId: 'Q1', optionCounts: [2, 2, 2, 2, 2] },
-      { questionId: 'Q2', optionCounts: [9, 1, 0, 0, 0] },
-      { questionId: 'DISABLED', optionCounts: [2, 2, 2, 2, 2] },
-    ],
   });
   assert.deepEqual(groups.weekly.map(({ card }) => card.id), ['Q1', 'Q2']);
   assert.deepEqual(groups.lowSkip.map(({ card }) => card.id), ['Q1', 'Q2']);
   assert.deepEqual(groups.recent.map(({ card }) => card.id), ['Q2', 'Q1']);
-  assert.deepEqual(groups.liveSplit.map(({ card }) => card.id), ['Q1', 'Q2']);
   assert.equal(Object.values(groups).flat().some(({ card }) => card.id === 'DISABLED'), false);
-  assert.deepEqual(liveSplitDetails([2, 2, 2, 2, 2]), {
-    optionCounts: [2, 2, 2, 2, 2],
-    totalAnswers: 10,
-    activeChoices: 5,
-    diversity: 0.7999999999999999,
-  });
 });
 
 test('作成回数を週単位で保存し、最近の採用だけを返す（LIVE回答分散は2026-11-15に廃止）', async () => {
@@ -110,7 +97,8 @@ test('作成回数を週単位で保存し、最近の採用だけを返す（LI
   const env = { REMOTE_DB: d1Adapter(sqlite) };
   const now = Date.parse('2026-07-27T12:00:00+09:00');
 
-  await recordQuestionSelections(env, [{ id: 'Q1' }, { id: 'Q2' }], 'challenge', now);
+  // 2026-12-31：自作・編集のお題（USR…）は数えない
+  await recordQuestionSelections(env, [{ id: 'Q1' }, { id: 'Q2' }, { id: 'USR17670000000001' }], 'challenge', now);
   await recordQuestionSelections(env, [{ id: 'Q1' }], 'live', now);
 
   const metrics = await getQuestionTrendMetrics(env, 'ja', now);
@@ -118,6 +106,10 @@ test('作成回数を週単位で保存し、最近の採用だけを返す（LI
     { questionId: 'Q1', selectedCount: 2 },
     { questionId: 'Q2', selectedCount: 1 },
   ]);
-  assert.deepEqual(metrics.recentApprovals, [{ questionId: 'Q1', addedAt: 300 }]);
-  assert.deepEqual(metrics.liveResponses, []);
+  // 2026-12-31：新着は追加した日（100）。あとで直しただけ（300）では新着に上がらない。運営がはじめて直した標準のお題（0）は入れない
+  assert.deepEqual(metrics.recentApprovals, [{ questionId: 'Q1', addedAt: 100 }]);
+  insert.run('Q3', 'Q3', 'あとで足した', 'approved', 250, 250);
+  sqlite.prepare("INSERT INTO question_catalog VALUES ('Q4', 'static', 'Q4', '標準', 'テスト', '[]', 'approved', 1, 1, 0, 900)").run();
+  assert.deepEqual((await getQuestionTrendMetrics(env, 'ja', now)).recentApprovals.map((row) => row.questionId), ['Q3', 'Q1']);
+  assert.equal('liveResponses' in metrics, false);
 });

@@ -12,6 +12,11 @@ export function saveAdminSessionToken(csrfToken, rememberDevice) {
 }
 
 export async function restoreAdminSessionToken() {
+  return await restoreAdminSession() === 200;
+}
+
+// サーバーに残っているログインを確かめ、あれば鍵の控えを入れ直す。返すのは応答の番号（200 は残っている・401 は残っていない）。
+async function restoreAdminSession() {
   const response = await fetch('/api/questions/admin/session', {
     method: 'GET',
     credentials: 'same-origin',
@@ -19,22 +24,32 @@ export async function restoreAdminSessionToken() {
     cache: 'no-store',
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.csrfToken) return false;
+  if (!response.ok) return response.status;
+  if (!data.csrfToken) return 401;
   saveAdminSessionToken(data.csrfToken, Boolean(data.trusted));
-  return true;
+  return 200;
 }
 
+// 解除できたら true。通信の失敗などで解除できなかったら false（端末の印も残し、もう一度押せるようにする）。
 export async function revokeAdminSession({ all = false } = {}) {
+  // 画面を開き直した直後などで鍵の控えがないときも、残っているログインを確かめてから解除する
+  if (!getAdminSessionToken()) {
+    const status = await restoreAdminSession().catch(() => 0);
+    if (status !== 200 && status !== 401) return false;
+  }
   const csrfToken = getAdminSessionToken();
   if (csrfToken) {
-    await fetch(`/api/questions/admin/session/${all ? 'logout-all' : 'logout'}`, {
+    const response = await fetch(`/api/questions/admin/session/${all ? 'logout-all' : 'logout'}`, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json', 'x-admin-csrf': csrfToken },
       body: '{}',
     }).catch(() => null);
+    // 401 は、もうログインが切れている
+    if (!response || (!response.ok && response.status !== 401)) return false;
   }
   clearAdminSessionToken();
+  return true;
 }
 
 export function clearAdminSessionToken() {

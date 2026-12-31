@@ -160,7 +160,9 @@ export async function handleContactApi(request, env, now = Date.now()) {
   } catch (error) {
     console.error('contact-mail-error', String(error?.message || error).slice(0, 200));
   }
-  await db.prepare('UPDATE contact_messages SET mail_status = ?, resend_id = ? WHERE id = ?').bind(status, resendId, id).run();
+  // 2026-12-31：お問い合わせは保存ずみなので、この印だけの失敗は記録に残し、送った人には成功を返す（前は送り直しで2通になった）
+  await db.prepare('UPDATE contact_messages SET mail_status = ?, resend_id = ? WHERE id = ?').bind(status, resendId, id).run()
+    .catch((error) => console.error('contact-status-update-failed', String(error?.message || error).slice(0, 200)));
   // The message is stored either way, so the visitor sees success.
   return reply({ ok: true });
 }

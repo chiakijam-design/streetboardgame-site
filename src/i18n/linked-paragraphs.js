@@ -105,7 +105,8 @@ export function localizeLinkedDom(root, locale) {
     }
     const template = paragraphs.get(key.trim())?.[locale];
     if (!template) continue;
-    element.replaceChildren(...template.split(/(\{\d+\})/g).map(part =>
+    element.textContent = '';
+    element.append(...template.split(/(\{\d+\})/g).map(part =>
       /^\{\d+\}$/.test(part) ? links[Number(part.slice(1, -1))] : part));
   }
 }

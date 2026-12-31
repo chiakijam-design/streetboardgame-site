@@ -871,10 +871,6 @@ test('採用済みのお題だけを実データのある最近人気として�
         { questionId: 'Q226', addedAt: 300 },
         { questionId: 'Q214', addedAt: 200 },
       ],
-      liveResponses: [
-        { questionId: 'DISABLED', optionCounts: [2, 2, 2, 2, 2] },
-        { questionId: 'Q267', optionCounts: [3, 3, 2, 2, 2] },
-      ],
     }),
   }));
 

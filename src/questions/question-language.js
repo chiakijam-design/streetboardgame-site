@@ -39,6 +39,12 @@ export function catalogIdLanguage(id) {
   return match && OTHER_LOCALES.has(match[1]) ? match[1] : 'ja';
 }
 
+// 言語の日本語の名前（運営の画面と控えの CSV）
+export function languageNameJa(language) {
+  if (!language || language === 'ja') return '日本語';
+  try { return new Intl.DisplayNames(['ja'], { type: 'language' }).of(language) || language; } catch { return language; }
+}
+
 export function catalogLanguagesFor(locale) {
   if (locale === 'ja') return ['ja'];
   if (locale === 'en') return ['en'];

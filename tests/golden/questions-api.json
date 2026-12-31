@@ -87,19 +87,18 @@
         "weeklySelections": [],
         "recentApprovals": [
           {
-            "questionId": "Q405",
-            "addedAt": 1785026775000
+            "questionId": "Q525",
+            "addedAt": 1785024518767
           },
           {
             "questionId": "Q419",
-            "addedAt": 1785026775000
+            "addedAt": 1785024134305
           },
           {
-            "questionId": "Q525",
-            "addedAt": 1785026775000
+            "questionId": "Q405",
+            "addedAt": 1785024089186
           }
-        ],
-        "liveResponses": []
+        ]
       }
     },
     {
@@ -112,8 +111,7 @@
       },
       "body": {
         "weeklySelections": [],
-        "recentApprovals": [],
-        "liveResponses": []
+        "recentApprovals": []
       }
     },
     {

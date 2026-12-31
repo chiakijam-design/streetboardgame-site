@@ -34,6 +34,10 @@ export async function ensureQuestionSchema(db) {
       )`),
       db.prepare(`CREATE INDEX IF NOT EXISTS idx_question_reports_question
         ON question_reports (question_id, reported_at)`),
+      // 2026-12-31：運営が公開に戻した時刻（通報はこれより後のものだけを数える）。migrations/0038 と同じ文
+      db.prepare(`CREATE TABLE IF NOT EXISTS question_report_reviews (
+        question_id TEXT PRIMARY KEY, reviewed_at INTEGER NOT NULL
+      )`),
       db.prepare(`CREATE TABLE IF NOT EXISTS question_selection_stats (
         question_id TEXT NOT NULL, mode TEXT NOT NULL,
         shown_count INTEGER NOT NULL DEFAULT 0, skip_count INTEGER NOT NULL DEFAULT 0,

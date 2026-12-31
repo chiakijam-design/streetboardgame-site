@@ -84,16 +84,8 @@ function Girl({
   );
 }
 
-function girlVariantForScore(score, total = 5) {
-  const pct = score / total;
-  if (pct >= 1)    return 'happy';
-  if (pct >= 0.6)  return 'smile';
-  if (pct >= 0.4)  return 'wink';
-  return 'pout';
-}
-
 Object.assign(window, {
-  Girl, girlVariantForScore,
+  Girl,
 });
 
 })();

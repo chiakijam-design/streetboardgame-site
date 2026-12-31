@@ -149,6 +149,13 @@ footer a {
   letter-spacing: -0.03em;
 }
 
+/* 2026-12-31：幅320では、uk の「Помаранчевий」がまだ2pxほど枠の外へ出る。字の下限（12px）は守り、字の間だけ詰める */
+@media (max-width: 340px) {
+  :where(html[lang="uk"]) .challenge-color-choice span {
+    letter-spacing: -0.06em;
+  }
+}
+
 .challenge-answer-pad-heading small,
 .challenge-answer-pad > p,
 .challenge-choice small,

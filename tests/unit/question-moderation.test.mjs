@@ -489,3 +489,12 @@ function d1(sqlite) {
     },
   };
 }
+
+test('英語のふつうの言葉の中の av に「性的内容」の印を付けない（AV は今までどおり付ける・2026-12-31）', () => {
+  const flags = (title, choices = []) => scanQuestionSafety({ title, choices }).moderationFlags;
+  for (const title of ['What is my favorite food?', 'Where do I want to travel?', 'What would I never have?', '¿Dónde voy a viajar en Navidad?', 'David の好きなもの', 'Java と Python']) {
+    assert.deepEqual(flags(title), [], title);
+  }
+  for (const title of ['好きなAV女優は？', 'AVを見る？', 'ＡＶ動画', '見たいのはAV', 'av']) assert.deepEqual(flags(title), ['sexual-content'], title);
+  assert.deepEqual(flags('どれが好き？', ['映画', 'AV', '音楽', '本', '旅行']), ['sexual-content']);
+});

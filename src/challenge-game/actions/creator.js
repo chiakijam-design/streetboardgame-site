@@ -120,8 +120,13 @@ function saveCreatorQuestionEdit() {
 function cancelCreatorQuestionEdit() {
   captureCreatorConsent();
   const cards = state.cards.slice();
-  if (state.editingOriginalCard) cards[state.questionIndex] = state.editingOriginalCard;
-  const next = { cards, editingQuestion: false, editingOriginalCard: null, error: '' };
+  const answers = state.answers.slice();
+  // 2026-12-31：問題と一緒に答えも元へ戻す（途中で「自分のお題」を開くと、書きかけの保存で答えが消えていた）。
+  if (state.editingOriginalCard) {
+    cards[state.questionIndex] = state.editingOriginalCard;
+    if (Number.isInteger(state.editingOriginalAnswer)) answers[state.questionIndex] = state.editingOriginalAnswer;
+  }
+  const next = { cards, answers, editingQuestion: false, editingOriginalCard: null, error: '' };
   saveCreatorDraft({ ...state, ...next });
   setState(next);
   document.querySelector('[data-action="edit-question"]')?.focus();

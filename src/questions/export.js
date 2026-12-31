@@ -1,3 +1,5 @@
+import { catalogIdLanguage, languageNameJa } from './question-language.js';
+
 export const QUESTION_BACKUP_HEADERS = [
   '状態',
   '問題ID',
@@ -69,7 +71,8 @@ function questionBackupRow(question) {
     question?.title || '',
     ...choices,
     question?.category || 'みんなのお題',
-    question?.language === 'en' || String(question?.id || '').startsWith('CUSEN') ? '英語' : '日本語',
+    // 2026-12-31：スペイン語などのお題も「日本語」と書いていた
+    languageNameJa(question?.language && question.language !== 'ja' ? question.language : catalogIdLanguage(question?.id)),
     question?.sourceKind === 'custom' ? '採用した自作' : question?.sourceKind === 'candidate' ? '新規候補' : '標準のお題',
     question?.sourceRef || '',
     approved ? '使用' : '停止',
@@ -88,11 +91,11 @@ function csvLine(values) {
 function csvCell(value) {
   const original = String(value ?? '');
   const text = /^\s*[=+\-@]/.test(original) ? `'${original}` : original;
-  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
 function isoDate(value) {
-  if (value == null || value === '') return '';
+  if (value == null || value === '' || Number(value) === 0) return ''; // 0 は、足した日が分からない標準のお題
   const date = new Date(Number(value));
   return Number.isNaN(date.getTime()) ? '' : date.toISOString();
 }

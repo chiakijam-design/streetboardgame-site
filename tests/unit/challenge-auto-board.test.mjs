@@ -57,7 +57,8 @@ for(const engine of ['KV','D1'])for(const count of [1,2,3,9,10])test(`${engine} 
     assert.equal((await api(path+'/answer',{questionIndex:count-1,choice:count===1?0:1},token)).status,200,'duplicate final answer is idempotent');
     let board=(await api(path+'/ranking')).body.participants;assert.deepEqual(board,[{name:'SyntheticA',score:1}]);
     assert.equal((await api(path+'/retry',{boardPolicy:AUTOMATIC_BOARD_POLICY},token)).status,200);
-    assert.equal((await api(path+'/retry',{boardPolicy:AUTOMATIC_BOARD_POLICY},token)).status,409);
+    // 2026-12-31：返事だけ途切れて押し直したとき（まだ0問）は、同じ成功を返す
+    assert.equal((await api(path+'/retry',{boardPolicy:AUTOMATIC_BOARD_POLICY},token)).status,200);
     assert.deepEqual((await api(path+'/ranking')).body.participants,board,'retry does not hide a completed best');
     assert.equal((await api(path+'/submit',{answers:Array(count).fill(1)},token)).status,200);
     assert.equal((await api(path+'/result',undefined,token)).body.score,0,'result retains actual low score');

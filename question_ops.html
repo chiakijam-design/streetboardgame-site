@@ -40,6 +40,9 @@
     </section>
     <div id="authStatus" class="status" role="status" aria-live="polite" hidden></div>
     <div id="dashboard" hidden>
+      <section class="panel" id="quarantineNotice" role="status" hidden>
+        <div class="actions"><strong id="quarantineNoticeText"></strong><button class="button compact danger" id="showQuarantined">隠れたお題を見る</button></div>
+      </section>
       <section class="panel">
         <div class="panel-head">
           <div>
@@ -69,6 +72,7 @@
             <option value="approved" selected>採用のみ</option>
             <option value="held">保留のみ</option>
             <option value="disabled">無効化のみ</option>
+            <option value="quarantined">隔離のみ</option>
             <option value="similar">類似候補のみ</option>
             <option value="quality">品質要確認のみ</option>
             <option value="custom">採用した自作のみ</option>
@@ -93,6 +97,6 @@
     </div>
   </main>
 <script data-build-entry="prototype_common_data" src="/dist/prototype_common_data-6WKKYLSF.js"></script>
-  <script data-build-entry="question_ops" src="/dist/question_ops-CNSY2GBH.js"></script>
+  <script data-build-entry="question_ops" src="/dist/question_ops-3Y5RQBSL.js"></script>
 </body>
 </html>

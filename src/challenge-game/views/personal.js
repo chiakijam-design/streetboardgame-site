@@ -5,6 +5,7 @@ import { personalQuestionCopy } from '../../i18n/personal-question-copy.js';
 import { personalHistoryCopy, personalCompactCopy } from '../../i18n/personal-question-history-copy.js';
 import { personalBatchCopy } from '../../i18n/personal-question-batch-copy.js';
 import { personalAutosaveCopy } from '../../i18n/personal-question-autosave-copy.js';
+import { copyPlainData } from '../../core/old-browsers.js';
 import { QUESTION_PUBLICATION_NOTICE, QUESTION_REVIEW_CRITERIA } from '../../questions/safety.js';
 import { jaPhraseHtml } from '../../i18n/question-consent-copy.js';
 import { currentLocale, translateText } from '../../i18n/runtime.js';
@@ -135,7 +136,7 @@ function bindPersonalLibrary() {
     app.querySelectorAll(`[data-personal-${attribute}]`).forEach(button => button.addEventListener('click', () => {
       const item = loaded.items[Number(button.getAttribute(`data-personal-${attribute}`))];
       if (!item) return;
-      if (action === 'edit') return personalPatch({ personalView: 'edit', personalEditId: item.id, personalEditor: structuredClone(item), personalMessage: '', personalError: '' }, '#personal-question');
+      if (action === 'edit') return personalPatch({ personalView: 'edit', personalEditId: item.id, personalEditor: copyPlainData(item), personalMessage: '', personalError: '' }, '#personal-question');
       if (action === 'history') return personalPatch({ personalView: 'history', personalHistoryId: item.id, personalMessage: '', personalError: '' });
       if (action === 'delete') {
         if (!window.confirm(personalQuestionCopy(currentLocale, 'confirm'))) return;

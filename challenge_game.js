@@ -58,7 +58,7 @@ import './src/challenge-game/views/personal.js';
 import { questionView } from './src/challenge-game/views/question.js';
 import { manageView } from './src/challenge-game/views/manage.js';
 import { joinView } from './src/challenge-game/views/join.js';
-import { resultView, stopResultFeedbackSequence, startResultFeedbackSequence, celebratePerfectResult, stopPerfectCelebration } from './src/challenge-game/views/result.js';
+import { resultView, stopResultFeedbackSequence, startResultFeedbackSequence, shownResultKey, celebratePerfectResult, stopPerfectCelebration } from './src/challenge-game/views/result.js';
 import { rankingView } from './src/challenge-game/views/board.js';
 import { libraryView, scheduleLibraryTrends } from './src/challenge-game/views/library.js';
 import { bindEvents } from './src/challenge-game/events.js';
@@ -67,7 +67,7 @@ import './src/challenge-game/actions/participant.js';
 import { invitationImage, invitationKey, prepareInvitationImage } from './src/challenge-game/actions/share.js';
 import { loadRoom, loadManageRoom, loadRanking } from './src/challenge-game/actions/load.js';
 
-export { COLORS, COLOR_NAMES, PARTICIPANTS_STEP, QUESTION_COUNT, AUTOMATIC_BOARD_POLICY, CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_STATE_KEY, RESULT_GIRL_IMAGE_SRC, RESULT_QR_IMAGE_SRC, quizFeedbackSoundPlayer, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, setState, render, reportQuestion };
+export { COLORS, COLOR_NAMES, PARTICIPANTS_STEP, QUESTION_COUNT, AUTOMATIC_BOARD_POLICY, CHALLENGE_SHARE_VERSION, CREATOR_DRAFT_KEY, MANAGE_HISTORY_KEY, MANAGE_STATE_KEY, RESULT_GIRL_IMAGE_SRC, RESULT_QR_IMAGE_SRC, quizFeedbackSoundPlayer, app, allCards, roomCode, preferredCardId, preferredPackSlug, state, questionCatalogReady, questionShownAt, setState, render, reportQuestion };
 
 const COLORS = ['#77bb62', '#3f78bd', '#f5c83b', '#d3313b', '#ef8730'];
 const COLOR_NAMES = ['緑', '青', '黄', '赤', '橙'];
@@ -131,7 +131,7 @@ let state = {
   rankingSelf: null,
   participantsShown: PARTICIPANTS_STEP,
   library: [],
-  questionTrends: { weeklySelections: [], recentApprovals: [], liveResponses: [] },
+  questionTrends: { weeklySelections: [], recentApprovals: [] },
   questionTrendsLoaded: false,
   result: null,
   resultImageUrl: '',
@@ -153,6 +153,7 @@ state.personalEditId = '';
 state.personalMessage = '';
 state.personalError = '';
 let lastQuestionViewportKey = '';
+let questionShownAt = 0; // 今の問題が画面に出た時刻（二度押しの見分けに使う）
 let questionCatalogReady = false;
 
 function initialMode() {
@@ -199,24 +200,22 @@ function render() {
   // いちばん上の結果カード（理解度・称号）から見せる。シェアの欄はそこから下へスクロールして見る。
   const enteringResult = Boolean(viewKey) && !sameView && state.mode === 'result';
   if (sameView && state.mode === 'result') {
-    state.resultShareIncludeScore = app.querySelector('#result-share-include-score')?.checked ?? state.resultShareIncludeScore;
     state.resultDetailsOpen = app.querySelector('.challenge-result-details')?.open ?? state.resultDetailsOpen;
   }
   app.dataset.viewKey = viewKey;
   protectUserCopy([...collectProtectedUserCopy(state, allCards, hasTranslation), ...state.cards.filter(card => card.personalQuestion).flatMap(card => [card.title, ...card.choices])]);
   document.documentElement.dataset.challengeMode = state.mode;
   const questionViewportKey = !state.editingQuestion
-    && ['creator-edit', 'creator-answer', 'participant-answer'].includes(state.mode)
+    && ['creator-edit', 'participant-answer'].includes(state.mode)
     ? `${state.mode}:${state.questionIndex}`
     : '';
   const body = state.loading
     ? loadingView()
     : state.mode === 'create' ? createStartView()
       : state.mode === 'creator-edit' ? creatorEditView()
-        : state.mode === 'creator-answer' ? questionView(true)
         : state.mode === 'manage' ? manageView()
           : state.mode === 'join' ? joinView()
-            : state.mode === 'participant-answer' ? questionView(false)
+            : state.mode === 'participant-answer' ? questionView()
               : state.mode === 'result' ? resultView()
                 : state.mode === 'ranking' ? rankingView()
                   : state.mode === 'library' ? libraryView()
@@ -245,8 +244,8 @@ function render() {
     && !state.resultImageBusy && !state.resultImageError) {
     prepareResultImage();
   }
-  if (state.mode === 'result' && state.result && celebratedResult !== state.result && isPerfectResult(state.result)) {
-    celebratedResult = state.result;
+  if (state.mode === 'result' && state.result && celebratedResult !== shownResultKey() && isPerfectResult(state.result)) {
+    celebratedResult = shownResultKey();
     celebratePerfectResult();
   }
   if (state.mode === 'result' && state.result && (state.resultImageUrl || state.resultImageError)) {
@@ -256,6 +255,7 @@ function render() {
     stopResultFeedbackSequence();
   }
   if (questionViewportKey && questionViewportKey !== lastQuestionViewportKey) {
+    questionShownAt = performance.now();
     // 2026-11-27（Codex 見直し 11/26 ①-5）：同じ画面のまま次（前）の問題へ進んだときは、押したボタンが消えるので、
     // 新しい問題の見出しへフォーカスを移す（キーボード・読み上げで続きが分かるように）。画面に入った最初はそのまま。
     const movedQuestion = lastQuestionViewportKey.split(':')[0] === state.mode;
@@ -296,7 +296,8 @@ async function reportQuestion(button) {
   }
 }
 
-let celebratedResult = null;
+// 2026-12-31：お祝いは1回の挑戦に1回だけ（ボードを更新すると結果の入れ物が新しくなり、紙吹雪と小窓がまた出ていた）。
+let celebratedResult = '';
 
 
 async function bootChallenge() {
@@ -326,7 +327,9 @@ async function bootChallenge() {
   if (!(await catalogLoad)) {
     // 2026-12-05（F1 Codex 01）：トップから名前を入れて来た人も、審査の状態が読めないときは問題を出さず、
     // 名前を入れたままの開始画面と再読み込みだけにする（停止したお題を同梱のデータから出さない）。
-    setState({ error: 'question-catalog-unavailable', cards: [], answers: [], mode: state.mode === 'creator-edit' ? 'create' : state.mode });
+    // 2026-12-31：読み込みを待つ間に打った名前も残す（描き直しで消えていた）。
+    const creatorName = document.getElementById('creator-name')?.value || state.creatorName;
+    setState({ creatorName, error: 'question-catalog-unavailable', cards: [], answers: [], mode: state.mode === 'creator-edit' ? 'create' : state.mode });
     app.querySelectorAll('button[data-action]').forEach((button) => { button.disabled = true; });
     // 2026-11-22（Gemini 見直し32）：押せるボタンが1つもない状態にしない
     const alertBox = app.querySelector('.challenge-error');

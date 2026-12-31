@@ -12,6 +12,7 @@ import { getChallengeReviewLines, getChallengeReviewLinesEnglish } from '../../c
 import { isEnglish, languagePrefix, currentLocale, translateText } from '../../i18n/runtime.js';
 import { trackAnalyticsEvent } from '../../analytics/events.js';
 import { COLORS, QUESTION_COUNT, app, state } from '../../../challenge_game.js';
+import { dailyResultAttempt } from '../actions/participant.js';
 import { escapeHtml, numberedCopy, localizedResultTier, errorMessage } from '../copy.js';
 import { trackShareButtonPress } from '../analytics.js';
 import { resultSharePayload } from '../result-image.js';
@@ -19,7 +20,7 @@ import { errorView } from './common.js';
 import { understandingBoard } from './board.js';
 import { groupListView } from './group.js';
 
-export { resultView, stopResultFeedbackSequence, startResultFeedbackSequence, celebratePerfectResult, stopPerfectCelebration };
+export { resultView, stopResultFeedbackSequence, startResultFeedbackSequence, shownResultKey, celebratePerfectResult, stopPerfectCelebration };
 
 let resultFeedbackKey = '';
 
@@ -230,13 +231,18 @@ const PERFECT_POPUP_DELAY_MS = 3500;
 let perfectPopupTimer = 0;
 let closePerfectPopup = () => {};
 
+// 部屋と何回目の挑戦かの印。もう一度・次の人のときだけ変わり、ボードの更新では変わらない。
+function shownResultKey() {
+  return state.result ? `${state.result.code}:${dailyResultAttempt}` : '';
+}
+
 function celebratePerfectResult() {
-  const shown = state.result;
+  const shown = shownResultKey();
   launchConfetti(document);
   playFanfare(window);
   clearTimeout(perfectPopupTimer);
   perfectPopupTimer = setTimeout(() => {
-    if (state.mode !== 'result' || state.result !== shown) return;
+    if (state.mode !== 'result' || shownResultKey() !== shown) return;
     trackAnalyticsEvent('result_share_action', { game_type: 'challenge', action: 'perfect-popup', outcome: 'shown' });
     closePerfectPopup = showPerfectSharePopup(document, {
       locale: currentLocale,

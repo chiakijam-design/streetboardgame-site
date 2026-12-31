@@ -123,6 +123,8 @@ function verifySameOrigin(request) {
   if (!origin || origin !== expected) throw authError('admin-origin-invalid', 403);
 }
 
+// 2026-12-31：この下の LIVE_KV は、D1 のない手元の試験用サーバー（tools/test-server.mjs）と単体テストだけが使う。
+// 本番（wrangler.jsonc）にはなく、本番はいつも D1 の admin_sessions を使う。
 async function saveAdminSession(env, record) {
   if (env?.REMOTE_DB) {
     await ensureAdminSessionSchema(env);

@@ -35,4 +35,4 @@ zh-Hant|使用選取的{count}題繼續|最多選擇{max}題，隨後依序選�
 export const PERSONAL_BATCH_COPY = Object.freeze(Object.fromEntries(rows.split('\n').map(row => {
   const [locale,apply,help]=row.split('|');if(!help)throw new Error('Missing batch copy '+locale);return [locale,{apply,help}];
 })));
-export const personalBatchCopy = (locale,key,values={}) => Object.entries(values).reduce((text,[key,value])=>text.replaceAll('{'+key+'}',String(value)),(PERSONAL_BATCH_COPY[locale] || PERSONAL_BATCH_COPY.en)[key]);
+export const personalBatchCopy = (locale,key,values={}) => Object.entries(values).reduce((text,[key,value])=>text.split('{'+key+'}').join(String(value)),(PERSONAL_BATCH_COPY[locale] || PERSONAL_BATCH_COPY.en)[key]);

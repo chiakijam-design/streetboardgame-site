@@ -10,7 +10,7 @@ export function translateCurrentSiteCopy(value, locale, translate) {
   const guide='みんなに挑戦してもらう｜1〜10問クイズの遊び方・作り方';
   if(text===guide+'。'+BOARD_COPY.ja.notice)return translate(guide.replace('1〜10問','10問')).replace(/10/g,'1–10')+'. '+boardCopy(locale,'notice');
   if (text.includes('1〜10問')) {
-    const old=text.replaceAll('1〜10問','10問');
+    const old=text.split('1〜10問').join('10問');
     const translated=translate(old);
     if(translated!==old)return translated.replace(/10/g,'1–10');
   }

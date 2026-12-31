@@ -126,30 +126,6 @@ const REVIEW_VARIANTS = Object.freeze({
     '{participant}さんの読みは、{creator}さんに対して{score}/10問正解。称号は「{title}」です。',
     '今回の答え合わせで見えた、{participant}さんと{creator}さんの理解度は「{title}」。',
   ],
-  hit: [
-    '特に「{hit}」では、普段の会話や行動をしっかり覚えているようです。',
-    '「{hit}」まわりは得意分野。{creator}さんらしさをかなり読めています。',
-    '当たった問題を見ると、「{hit}」への観察力が強めです。',
-  ],
-  miss: [
-    '一方で「{miss}」には、まだ知らなかった一面が残っています。',
-    '次に話してみたいのは「{miss}」。意外な答えほど会話が盛り上がりそうです。',
-    '「{miss}」のズレは、これから理解度を伸ばせるポイントです。',
-  ],
-  close: {
-    low: [
-      '今は発見が多い段階。答え合わせをきっかけに、次は一気に点数が伸びそうです。',
-      '知らない部分が多いぶん、これから聞ける話題もたくさんあります。',
-    ],
-    mid: [
-      '分かるところと意外なところがちょうど半々。ズレまで楽しめる結果です。',
-      '基本はつかめています。外した答えを覚えれば、次は上級者が見えてきます。',
-    ],
-    high: [
-      '相手らしさをかなり正確につかめています。普段からよく見ている証拠です。',
-      '理解度はかなり高め。残った小さな意外性も、ふたりの面白さです。',
-    ],
-  },
 });
 
 export function getChallengeResultTier(score, total = 10) {
@@ -213,7 +189,7 @@ export function getChallengeReviewLines(result = {}) {
     ? `「${context.hit || hitTitle}」。${creator}さんらしさをよく読めています。`
     : `今回は10問すべてが新しい発見。答え合わせから10個の話題が見つかりました。`;
   const missLine = context.score < 10
-    ? `「${context.miss || missed.at(-1)?.card?.title}」。まだ知らなかった一面が見つかりました。`
+    ? `「${context.miss || missed[missed.length - 1]?.card?.title}」。まだ知らなかった一面が見つかりました。`
     : `今回は外した問題なし。${creator}さんの好みや考え方まで、${participant}さんの読みが届いています。`;
   const nextTopic = String(
     missed[0]?.card?.title

@@ -13,7 +13,9 @@ export function workersDevAdminResponse(request, url, path) {
   const isWorkersDevHost = url.hostname.endsWith('.workers.dev');
   const isAdminSurface = /^\/question-ops(?:\/|$)/.test(path)
     || /^\/api\/(?:admin|questions\/admin)(?:\/|$)/.test(path);
-  if (isWorkersDevHost && isAdminSurface) {
+  // 2026-12-31：運営の住所の区切りを「%2F」などで書くと、前に置いた Cloudflare Access の決まりに当たらないおそれがある。
+  // 運営の画面と API の正しい住所に「%」は入らないので、入っていれば断る。
+  if (isAdminSurface && (isWorkersDevHost || url.pathname.includes('%'))) {
     return new Response(request.method === 'HEAD' ? null : 'Not Found', {
       status: 404,
       headers: {

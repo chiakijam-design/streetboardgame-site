@@ -8,6 +8,7 @@ import {
 import { OPERATIONS_PAGE_SIZE, pageWindow } from './src/questions/operations-pagination.js';
 import { withSavedCatalog, withReviewedSubmission } from './src/questions/operations-state.js';
 import { downloadQuestionBackup } from './src/questions/export.js';
+import { languageNameJa } from './src/questions/question-language.js';
 import {
   clearAdminSessionToken,
   getAdminSessionToken,
@@ -54,6 +55,19 @@ document.getElementById('pendingPrevious').addEventListener('click', () => loadP
 document.getElementById('pendingNext').addEventListener('click', () => loadPendingPage(pendingOffset + (overview.submissions || []).length));
 document.getElementById('saveAllQuestions').addEventListener('click', saveAllQuestions);
 document.getElementById('exportQuestionsCsv').addEventListener('click', exportQuestionsCsv);
+document.getElementById('showQuarantined').addEventListener('click', () => {
+  document.getElementById('questionSearch').value = '';
+  document.getElementById('questionFilter').value = 'quarantined';
+  catalogPage = 0;
+  renderAllQuestions();
+  document.getElementById('questionFilter').scrollIntoView({ block: 'center' });
+});
+// 2026-12-31：未保存の直しがあるときだけ、閉じる・読み込み直す前に確かめる
+window.addEventListener('beforeunload', (event) => {
+  if (!hasUnsavedEdits()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
 void restoreAdminSessionToken().then((restored) => { if (restored) void loadOverview(); });
 
 async function loadOverview({ snapshot = null } = {}) {
@@ -86,6 +100,7 @@ async function loadOverview({ snapshot = null } = {}) {
     renderPending();
     renderAllQuestions();
     showStatus('読み込みました。問題は50問ずつ表示します。ページを移動しても未保存の編集は保持されます。');
+    return true;
   } catch (error) {
     if (error.name === 'AbortError' || controller.signal.aborted) return;
     if (error.status === 401) clearAdminSessionToken();
@@ -120,7 +135,7 @@ async function loadPendingPage(offset) {
     renderPending();
     showStatus('審査待ちのページを表示しました。未保存の編集はこの画面を閉じるまで保持されます。');
   } catch (error) {
-    if (error.name !== 'AbortError' && !controller.signal.aborted) showStatus(humanError(error), true);
+    if (error.name !== 'AbortError' && !controller.signal.aborted) showFailure(error);
   } finally {
     if (loadController === controller) { setLoading(false); loadController = null; }
   }
@@ -149,10 +164,57 @@ function setLoading(value) {
   updatePageControls();
 }
 
+function hasDirtyRow(rows) {
+  return rows.some((row) => row.classList.contains('dirty') || row.querySelector('.dirty'));
+}
+
+function hasUnsavedEdits() {
+  return dirtyQuestionIds.size > 0 || [...catalogRowCache.values(), ...pendingRowCache.values()].some(hasDirtyRow);
+}
+
 function discardCleanCachedRows(cache) {
   for (const [id, rows] of cache) {
-    if (!rows.some((row) => row.classList.contains('dirty') || row.querySelector('.dirty'))) cache.delete(id);
+    if (!hasDirtyRow(rows)) cache.delete(id);
   }
+}
+
+// 2026-12-31：操作の失敗を必ず画面に出す。ログインが切れたときは認証の欄を出し、直しかけの行はそのまま残す
+// （認証し直して読み込むと、未保存の行は残ったまま続けられる）。
+function showFailure(error) {
+  if (error?.status === 401) {
+    clearAdminSessionToken();
+    setAuthenticatedUi(false);
+    authPanel.scrollIntoView({ block: 'start' });
+  }
+  showStatus(humanError(error), true);
+}
+
+// ほかの画面や通報で先に変わっていたお題は、保存せずに最新の内容へ読み直す（ほかの行の直しは残す）
+async function handleSaveFailure(error, id) {
+  if (error?.message !== 'question-catalog-conflict') return showFailure(error);
+  const title = catalogRowCache.get(String(id))?.[0]?.querySelector('[data-field="title"]')?.value.trim() || id;
+  dirtyQuestionIds.delete(String(id));
+  catalogRowCache.delete(String(id));
+  await reloadAfterConflict(title);
+}
+
+async function reloadAfterConflict(title) {
+  const reloaded = await loadOverview();
+  if (!getAdminSessionToken()) return;
+  showStatus(reloaded
+    ? `「${title}」はほかで変わっていたので、保存していません。最新の内容を読み直しました。もう一度直してください。`
+    : `「${title}」はほかで変わっていたので、保存していません。読み直しもできませんでした。通信を確かめて、画面を開き直してください。`, true);
+}
+
+// 比較欄の1枚を、最新の内容で描き直す（同じ行のほかの直しは残す）
+function redrawComparisonCard(card) {
+  const comparisonId = card.closest('[data-comparison]')?.dataset.comparison;
+  const item = allQuestions.find((question) => String(question.id) === card.dataset.compareCatalog);
+  if (!comparisonId || !item) return;
+  const holder = document.createElement('div');
+  holder.innerHTML = comparisonCard(html(card.querySelector('.pill').textContent), item, comparisonId);
+  bindComparisonEditors(holder);
+  card.replaceWith(holder.firstElementChild);
 }
 
 function updatePageControls() {
@@ -206,8 +268,12 @@ function setAuthenticatedUi(authenticated) {
 }
 
 async function forgetAdminSession() {
+  // 2026-12-31：サーバーで解除できなかったときは「解除しました」と出さない（共用の端末で次の人が入れてしまう）
+  if (!await revokeAdminSession()) {
+    showStatus('この端末の認証を解除できませんでした。通信を確かめて、もう一度押してください。', true);
+    return;
+  }
   loadController?.abort();
-  await revokeAdminSession();
   tokenInput.value = '';
   otpInput.value = '';
   dashboard.hidden = true;
@@ -216,8 +282,8 @@ async function forgetAdminSession() {
   overview = { catalog: [], submissions: [], selectionStats: [] };
   hasLoadedOverview = false;
   catalogRowCache.clear(); pendingRowCache.clear(); dirtyQuestionIds.clear();
-  document.getElementById('allQuestions').replaceChildren();
-  document.getElementById('pendingSubmissions').replaceChildren();
+  document.getElementById('allQuestions').textContent = '';
+  document.getElementById('pendingSubmissions').textContent = '';
   showStatus('この端末に保存した管理認証を解除しました。');
 }
 
@@ -255,10 +321,7 @@ function bindPendingRows(target) {
 // （審査のときに本文の言語を確かめられるように。採用するとその言語の画面だけに出る）。
 function submissionSourceLabel(item) {
   if (String(item.sourceMode || '').startsWith('live-challenge')) return 'LIVE版から（過去の投稿）';
-  const language = item.language || 'ja';
-  let name = language === 'ja' ? '日本語' : language;
-  try { name = new Intl.DisplayNames(['ja'], { type: 'language' }).of(language) || name; } catch { /* 名前が出せないときは言語の記号 */ }
-  return `クイズ（${name}）から`;
+  return `クイズ（${languageNameJa(item.language)}）から`;
 }
 
 function pendingRow(item) {
@@ -308,6 +371,9 @@ function renderAllQuestions() {
   const heldCount = allQuestions.filter((item) => item.status === 'held').length;
   const disabledCount = allQuestions.filter((item) => item.status === 'disabled').length;
   const quarantinedCount = allQuestions.filter((item) => item.status === 'quarantined').length;
+  document.querySelector('#questionFilter option[value="quarantined"]').textContent = `隔離のみ（${quarantinedCount}問）`;
+  document.getElementById('quarantineNotice').hidden = quarantinedCount === 0;
+  document.getElementById('quarantineNoticeText').textContent = `通報で隠れたお題が${quarantinedCount}問あります。`;
   const similarCount = allQuestions.filter((item) => (similarityMatches.get(String(item.id)) || []).length).length;
   const qualityReviewCount = allQuestions.filter((item) => assessQuestionQuality(item, {
     similarMatches: similarityMatches.get(String(item.id)) || [],
@@ -368,7 +434,7 @@ function questionRow(item) {
   const status = normalizeCatalogStatus(item.status);
   const matches = topMatches(id);
   return `
-    <tr data-catalog="${attr(id)}" data-status-row="${status}">
+    <tr data-catalog="${attr(id)}" data-status-row="${status}" data-updated-at="${Number(item.updatedAt) || 0}">
       <td class="status-col"><label class="status-choice"><input type="radio" name="status-${attr(id)}" data-status value="approved" ${status === 'approved' ? 'checked' : ''}><span>採用</span></label></td>
       <td class="status-col"><label class="status-choice held"><input type="radio" name="status-${attr(id)}" data-status value="held" ${status === 'held' ? 'checked' : ''}><span>保留</span></label></td>
       <td class="status-col"><label class="status-choice disabled"><input type="radio" name="status-${attr(id)}" data-status value="disabled" ${status === 'disabled' ? 'checked' : ''}><span>無効</span></label></td>
@@ -469,16 +535,27 @@ function bindModerationActions(container) {
       ? 'disabled'
       : ['approved', 'held', 'disabled'].includes(current.previousStatus) ? current.previousStatus : 'approved';
     const radio = row.querySelector(`[data-status][value="${targetStatus}"]`);
+    const before = { status: row.dataset.statusRow, checked: row.querySelector('[data-status]:checked') };
     if (radio) radio.checked = true;
     row.dataset.statusRow = targetStatus;
-    await saveQuestion(id);
+    if (await saveQuestion(id)) return;
+    // 保存できなかったら、行の見た目を元に戻す
+    if (radio) radio.checked = false;
+    if (before.checked) before.checked.checked = true;
+    row.dataset.statusRow = before.status;
   }));
   container.querySelectorAll('[data-question-reporter-action]').forEach((button) => button.addEventListener('click', async () => {
     const action = button.dataset.questionReporterAction === 'restore' ? 'restore' : 'restrict';
     if (action === 'restrict' && !confirm('この通報者からの通報を30日間制限しますか？')) return;
-    await adminApi(`/api/questions/admin/reporters/${button.dataset.reporterHash}/${action}`, {
-      method: 'POST', body: JSON.stringify({ reason: '運営判断による通報制限' }),
-    });
+    if (loading) return;
+    try {
+      await adminApi(`/api/questions/admin/reporters/${button.dataset.reporterHash}/${action}`, {
+        method: 'POST', body: JSON.stringify({ reason: '運営判断による通報制限' }),
+      });
+    } catch (error) {
+      showFailure(error);
+      return;
+    }
     await loadOverview();
   }));
 }
@@ -510,7 +587,7 @@ function comparisonCard(label, item, comparisonId) {
   const status = normalizeCatalogStatus(catalogItem.status);
   const radioName = `compare-status-${comparisonId}-${catalogItem.id}`;
   return `
-    <div class="comparison-card" data-compare-catalog="${attr(catalogItem.id)}" data-status-row="${status}">
+    <div class="comparison-card" data-compare-catalog="${attr(catalogItem.id)}" data-status-row="${status}" data-updated-at="${Number(catalogItem.updatedAt) || 0}">
       <div class="comparison-card-head">
         <span class="pill similar">${label}</span>
         <span class="pill">${html(catalogItem.id)}</span>
@@ -623,18 +700,21 @@ async function review(id, decision) {
     }
   } catch (error) {
     alert(humanError(error));
+    if (error.status === 401) showFailure(error);
   } finally {
     setLoading(false);
   }
 }
 
+// 保存できたら true。1行だけの保存（reload）の失敗はここで画面に出し、まとめて保存の失敗は呼ぶ側へ渡す。
 async function saveQuestion(id, { reload = true } = {}) {
-  if (loading) return;
+  if (loading) return false;
   const row = document.querySelector(`[data-catalog="${CSS.escape(id)}"]`) || catalogRowCache.get(String(id))?.[0];
   const current = allQuestions.find((item) => String(item.id) === String(id));
-  if (!row || !current) return;
+  if (!row || !current) return false;
   const body = {
     ...readQuestionRow(row),
+    updatedAt: Number(row.dataset.updatedAt) || 0,
     // 2026-12-05（F1 Gemini 6）：分類は元のお題のまま送る（前は保存のたびに全部「みんなのお題」に書き換わった）
     category: current.category || 'みんなのお題',
     sourceKind: current.sourceKind,
@@ -645,8 +725,13 @@ async function saveQuestion(id, { reload = true } = {}) {
   let result;
   try {
     result = await adminApi(`/api/questions/admin/catalog/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) });
+  } catch (error) {
+    if (!reload) throw error;
+    setLoading(false);
+    await handleSaveFailure(error, id);
+    return false;
   } finally { setLoading(false); }
-  if (!getAdminSessionToken()) return;
+  if (!getAdminSessionToken()) return false;
   const snapshot = withSavedCatalog(overview, result.question);
   if (snapshot) overview = snapshot;
   else needsFullOverviewRefresh = true;
@@ -656,6 +741,7 @@ async function saveQuestion(id, { reload = true } = {}) {
     showStatus(`「${body.title}」を${statusLabel(body.status)}として保存しました。`);
     await loadOverview({ snapshot: needsFullOverviewRefresh ? null : overview });
   }
+  return true;
 }
 
 async function saveComparisonQuestion(card) {
@@ -667,6 +753,7 @@ async function saveComparisonQuestion(card) {
   const button = card.querySelector('[data-compare-save]');
   const body = {
     ...readQuestionRow(card),
+    updatedAt: Number(card.dataset.updatedAt) || 0,
     category: current.category || 'みんなのお題',
     sourceKind: current.sourceKind,
     sourceRef: current.sourceRef || current.id,
@@ -684,15 +771,21 @@ async function saveComparisonQuestion(card) {
     const snapshot = withSavedCatalog(overview, result.question);
     if (snapshot) overview = snapshot;
     card.classList.remove('dirty');
+    card.dataset.updatedAt = Number(result.question?.updatedAt) || 0;
     showStatus(`比較欄の「${body.title}」を${statusLabel(body.status)}として保存しました。`);
     setLoading(false);
     await loadOverview({ snapshot: snapshot && !needsFullOverviewRefresh ? overview : null });
   } catch (error) {
-    button.disabled = false;
-    button.textContent = 'この問題を保存';
-    showStatus(humanError(error), true);
+    setLoading(false);
+    if (error.message === 'question-catalog-conflict') {
+      card.classList.remove('dirty');
+      await reloadAfterConflict(body.title);
+      redrawComparisonCard(card);
+    } else showFailure(error);
   } finally {
     setLoading(false);
+    button.disabled = false;
+    button.textContent = 'この問題を保存';
   }
 }
 
@@ -703,15 +796,17 @@ async function saveAllQuestions() {
   const button = document.getElementById('saveAllQuestions');
   button.disabled = true;
   button.textContent = `保存中 0/${ids.length}`;
+  let savingId = '';
   try {
     for (let index = 0; index < ids.length; index += 1) {
-      await saveQuestion(ids[index], { reload: false });
+      savingId = ids[index];
+      await saveQuestion(savingId, { reload: false });
       button.textContent = `保存中 ${index + 1}/${ids.length}`;
     }
     showStatus(`${ids.length}問の変更を保存しました。`);
     await loadOverview({ snapshot: needsFullOverviewRefresh ? null : overview });
   } catch (error) {
-    showStatus(humanError(error), true);
+    await handleSaveFailure(error, savingId);
     updateBulkButton();
   }
 }
@@ -887,6 +982,7 @@ function humanError(error) {
     'admin-2fa-not-configured': '本番の管理者二要素認証が未設定です。',
     'question-invalid': '問題文と5つの選択肢をすべて入力してください。',
     'question-personal-information-detected': '本名・学校名・SNS ID・電話番号・住所らしい内容が含まれています。',
+    'question-catalog-conflict': 'ほかで変わりました。読み直してください。',
     'submission-already-reviewed': 'このお題はすでに審査済みです。',
   };
   return messages[error?.message] || '処理に失敗しました。入力と通信状態を確認してください。';

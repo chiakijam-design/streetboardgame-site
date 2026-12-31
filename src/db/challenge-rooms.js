@@ -10,10 +10,12 @@ export function insertChallengeRoomRow(db, code, creatorName, cardsJson, answerK
 }
 
 // 作った人への「新しく◯人が答えました」（2026-12-24）：クイズごとの、答え終えた人数だけ
+// 2026-12-31：回答管理（countChallengeParticipants）と同じ数え方。「もう一度」の途中の人も、前に答え終えていれば数える
 export function readCompletedCounts(db, codes, now) {
   return db.prepare(`
       SELECT r.code, r.manage_token_hash,
-        (SELECT COUNT(*) FROM challenge_participants p WHERE p.room_code = r.code AND p.completed_at IS NOT NULL) AS completed
+        (SELECT COUNT(*) FROM challenge_participants p WHERE p.room_code = r.code
+          AND (p.completed_at IS NOT NULL OR p.board_best_score IS NOT NULL)) AS completed
       FROM challenge_rooms r WHERE r.code IN (${codes.map(() => '?').join(',')}) AND r.expires_at > ?
     `).bind(...codes, now).all();
 }

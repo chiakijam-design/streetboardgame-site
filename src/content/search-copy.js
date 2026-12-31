@@ -46,14 +46,14 @@ export const SEARCH_META = Object.freeze({
   '/challenge/library': Object.freeze({
     ja: ['友達クイズの問題・お題一覧｜無料の10問パック｜わたし理解度診断', '友達クイズにそのまま使える問題とお題の一覧。初対面・学校・食べもの・休日・価値観・思い出など、9つの10問パックから選べます。無料・登録不要で、問題も選択肢も書きかえられます。'],
     en: ['Friend Quiz Questions: 9 Free 10-Question Packs | Know Me Quiz', 'Ready-to-use questions for a friend quiz about yourself: school, food, days off, values, memories and more. Free, no sign-up, every question editable.'],
-    es: ['Preguntas para un quiz de amigos: 9 paquetes de 10 | ¿Cuánto me conoces?', 'Preguntas listas para un quiz de amigos sobre ti: escuela, comida, días libres, valores, recuerdos y más. Gratis, sin registro, y todas se pueden editar.'],
-    pt: ['Perguntas para quiz de amigos: 9 pacotes de 10 | Quanto você me conhece?', 'Perguntas prontas para um quiz de amigos sobre você: escola, comida, dias de folga, valores, memórias e mais. Grátis, sem cadastro, e dá para editar todas.'],
+    es: ['Preguntas para un quiz de amigos: 9 paquetes gratis de 10', 'Preguntas listas para un quiz de amigos sobre ti: escuela, comida, días libres, valores, recuerdos y más. Gratis, sin registro, y todas se pueden editar.'],
+    pt: ['Perguntas para quiz de amigos: 9 pacotes grátis de 10', 'Perguntas prontas para um quiz de amigos sobre você: escola, comida, dias de folga, valores, memórias e mais. Grátis, sem cadastro, e dá para editar todas.'],
   }),
   '/about': Object.freeze({
     ja: ['わたし理解度診断とは？友達に答えを当ててもらう無料クイズの紹介', '「わたし理解度診断」は、自分のことを友達に当ててもらう無料の友達クイズです。大切にしていること、理解度ボードのしくみ、運営者、感想・お問い合わせの送り方を紹介します。'],
     en: ['What Is the Know Me Quiz? A Free Quiz Your Friends Answer About You', 'The Know Me Quiz is a free friend quiz: your friends guess your answers. See the idea behind it, how the leaderboard works, who runs it, and how to contact us.'],
-    es: ['¿Qué es este quiz? El quiz gratis en el que tus amigos adivinan tus respuestas', 'La idea de ¿Cuánto me conoces?, lo que valoramos, cómo funciona la tabla de clasificación, quién lo gestiona y cómo enviar comentarios o consultas.'],
-    pt: ['O que é este quiz? O quiz grátis em que seus amigos adivinham suas respostas', 'A ideia do Quanto você me conhece?, o que valorizamos, como funciona o ranking, quem administra o site e como enviar comentários ou dúvidas.'],
+    es: ['Quiz gratis de amigos: qué es y cómo funciona', 'La idea de ¿Cuánto me conoces?, lo que valoramos, cómo funciona la tabla de clasificación, quién lo gestiona y cómo enviar comentarios o consultas.'],
+    pt: ['Quiz grátis de amigos: o que é e como funciona', 'A ideia do Quanto você me conhece?, o que valorizamos, como funciona o ranking, quem administra o site e como enviar comentários ou dúvidas.'],
   }),
 });
 
