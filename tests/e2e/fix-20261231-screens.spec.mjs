@@ -132,6 +132,28 @@ test('トップの見本カードと、パックの絵を押すと、作る画�
   await expect(page).toHaveURL(/\/challenge\?pack=/);
 });
 
+test('トップの番号つきの4つの箱は、番号・文字・はしのどこを押しても作る画面へ進む', async ({ page }) => {
+  for (const [path, target] of [['/', '/challenge'], ['/en', '/en/challenge']]) {
+    for (let index = 0; index < 4; index += 1) {
+      await page.goto(`${path}?analytics=exclude`);
+      const step = page.getByTestId('top-common-rule-step').nth(index);
+      await expect(page.getByTestId('top-common-rule-step')).toHaveCount(4);
+      await step.scrollIntoViewIfNeeded();
+      const box = await step.boundingBox();
+      // 番号の丸・文字・右のはし・番号の丸
+      const x = [box.x + 24, box.x + 90, box.x + box.width - 5, box.x + 24][index];
+      await page.mouse.click(x, box.y + box.height / 2);
+      await expect(page).toHaveURL(new RegExp(`${target}$`));
+    }
+  }
+  // 読み上げとキーボードには、これまでどおり文だけが届く
+  await page.goto('/?analytics=exclude');
+  const steps = page.getByTestId('top-common-rules');
+  await expect(steps.getByRole('listitem')).toHaveCount(4);
+  await expect(steps.getByRole('link')).toHaveCount(0);
+  expect(await steps.locator('a').evaluateAll((links) => links.map((link) => link.tabIndex))).toEqual([-1, -1, -1, -1]);
+});
+
 test('お問い合わせは、送ったあとに次の文を書くともう1通送れる', async ({ page }) => {
   let sent = 0;
   await page.route('**/api/contact', async (route) => { sent += 1; await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });

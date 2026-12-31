@@ -200,6 +200,7 @@ function Rules() {
     <ol style={{ display: 'grid', gap: 8, margin: '14px 0 0', padding: 0, listStyle: 'none' }}>
       {steps.map((step, index) => (
         <li key={step} data-testid="top-common-rule-step" style={{
+          position: 'relative',
           display: 'grid',
           gridTemplateColumns: '34px minmax(0,1fr)',
           gap: 10,
@@ -225,6 +226,8 @@ function Rules() {
             color: index === 1 ? theme.white : theme.black,
           }}>{index + 1}</b>
           <span>{step}</span>
+          {/* 2026-12-31：箱を押す人がいるので、箱全体を作る画面へのリンクにする（見た目は同じ。キーボードと読み上げは上のボタンを使う） */}
+          <a href="/challenge" tabIndex={-1} aria-hidden="true" style={{ position: 'absolute', top: -2, right: -2, bottom: -2, left: -2, borderRadius: 12 }} />
         </li>
       ))}
     </ol>
